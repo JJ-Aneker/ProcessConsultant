@@ -24,11 +24,11 @@ npm run dev
 Usuario IAM `bedrock-api` (clave + secreto), región `eu-south-2`, API Converse y modelos
 `eu.anthropic.*`, igual que `TheJTool/api/_lib/bedrockClient.js`.
 
-En `.env` (copia de `.env.example`):
+La app tiene su propio `.env` (copia de `.env.example`), con los mismos valores que TheJTool:
 
-- `AWS_ENV_DESDE=../TheJTool/.env` → lee de ahí `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`
-  y `AWS_REGION`. No hace falta copiar la clave. Si las pones directamente en este `.env`,
-  tienen prioridad.
+- `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION` y las tres de Supabase
+  (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_KEY`).
+- Opcional: `ENV_DESDE=../TheJTool/.env` toma de ahí las claves que falten en este `.env`.
 - `BEDROCK_MODEL_ID` admite los nombres cortos de TheJTool (`claude-sonnet-5-5`,
   `claude-opus-5-5`, `claude-haiku-5-5`…) o un id completo. Por defecto, `claude-sonnet-5-5`.
 - `BEDROCK_MOCK=true` → no llama a Bedrock; devuelve un ejemplo fijo. Para probar la interfaz sin coste.
