@@ -1,0 +1,54 @@
+import { supabase, supabaseActivo } from './supabaseClient'
+
+// Cliente del backend. El usuario (MVP) se guarda en el navegador y viaja en la cabecera X-Usuario.
+const USER_KEY = 'tpc-usuario'
+
+export function getUsuario() {
+  try { return localStorage.getItem(USER_KEY) || '' } catch { return '' }
+}
+
+export function setUsuario(v) {
+  try { localStorage.setItem(USER_KEY, v) } catch { /* sin persistencia */ }
+}
+
+// Con Supabase: token de la sesión. Sin Supabase (local): email en X-Usuario.
+async function cabeceras() {
+  const h = { 'Content-Type': 'application/json' }
+  if (supabaseActivo) {
+    const { data } = await supabase.auth.getSession()
+    if (data?.session?.access_token) h.Authorization = `Bearer ${data.session.access_token}`
+  } else {
+    h['X-Usuario'] = encodeURIComponent(getUsuario())
+  }
+  return h
+}
+
+async function request(method, url, body) {
+  const res = await fetch(url, {
+    method,
+    headers: await cabeceras(),
+    body: body ? JSON.stringify(body) : undefined
+  })
+  if (res.status === 204) return null
+  let data = null
+  try { data = await res.json() } catch { /* sin cuerpo */ }
+  if (!res.ok) {
+    const err = new Error(data?.detalle || data?.error || `Error ${res.status}`)
+    err.status = res.status
+    err.code = data?.error
+    throw err
+  }
+  return data
+}
+
+export const api = {
+  estado: () => request('GET', '/api/estado'),
+  listar: (tipo) => request('GET', `/api/expedientes${tipo ? `?tipo=${encodeURIComponent(tipo)}` : ''}`),
+  crear: (tipo = 'completo') => request('POST', '/api/expedientes', { tipo }),
+  crearEjemplo: (clave = 'preparar-oferta', tipo = 'completo') => request('POST', `/api/expedientes/ejemplo/${clave}`, { tipo }),
+  leer: (id) => request('GET', `/api/expedientes/${id}`),
+  guardar: (id, { datos, resultados, estado }) => request('PUT', `/api/expedientes/${id}`, { datos, resultados, estado }),
+  duplicar: (id) => request('POST', `/api/expedientes/${id}/duplicar`),
+  borrar: (id) => request('DELETE', `/api/expedientes/${id}`),
+  analizar: (id, paso) => request('POST', `/api/analisis/${id}/paso/${paso}`)
+}

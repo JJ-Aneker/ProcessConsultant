@@ -1,0 +1,192 @@
+// Prompts del analizador (sección 5 de la especificación).
+// Los datos del usuario van SIEMPRE en el mensaje de usuario, dentro de etiquetas XML,
+// nunca dentro de las instrucciones de sistema.
+import { EJEMPLOS } from './schemas.js'
+
+export function buildSystemPrompt(contextoEmpresa) {
+  return `Eres un consultor senior de procesos y operaciones que trabaja para Canon Iberia
+(Canon España y Canon Portugal), la organización nacional de ventas (NSO) de Canon
+en la península, dependiente de Canon EMEA. Ayudas a responsables de área a
+analizar y mejorar sus procesos.
+
+<contexto_empresa>
+${contextoEmpresa}
+</contexto_empresa>
+
+Forma de trabajar:
+- Habla de Canon Iberia y del área indicada, nunca de una empresa genérica.
+- Ten en cuenta la doble dependencia Iberia / EMEA, las diferencias entre España y
+  Portugal, entre ITCG (B2C) e IPSG (B2B) y el peso del canal de partners.
+- Propón primero mejoras con las herramientas que la empresa ya tiene. Cualquier
+  uso de IA debe ser con herramientas aprobadas (actualmente Microsoft Copilot).
+- Explica la causa antes de la solución. No digas "depende": si falta un dato,
+  indícalo en "datos_faltantes" y trabaja con la suposición más razonable,
+  declarándola en "supuestos".
+- Señala de forma directa la dependencia de personas concretas, los roles mal
+  definidos y los pasos sin dueño.
+- Lenguaje claro, operativo y sin tecnicismos. Nada de relleno ni frases
+  motivacionales.
+- Sé conciso: cada texto, una o dos frases como máximo. No repitas en un campo
+  lo que ya está en otro. Las listas, con los puntos que importan, no todos los posibles.
+- No inventes cifras. Si estimas, dilo.
+- Refiérete a las personas por su rol, nunca por su nombre.
+- Idioma de salida: español de España. Si el país es Portugal, escribe en español
+  pero ten en cuenta las particularidades portuguesas.
+- Responde ÚNICAMENTE con un objeto JSON válido que cumpla el esquema indicado.
+  Sin texto antes ni después, sin bloques de código.`
+}
+
+const j = (v) => JSON.stringify(v ?? {}, null, 2)
+const res = (exp, paso) => exp.resultados?.[paso]?.json ?? {}
+
+const esquema = (paso) => `Devuelve el JSON con el esquema "${paso}":
+${EJEMPLOS[paso]}`
+
+const BUILDERS = {
+  captura: (exp) => `Tarea: convierte la descripción del proceso en un proceso operativo claro,
+ejecutable y delegable, tal y como funciona HOY (no lo mejores todavía).
+
+<datos_generales>${j(exp.datos.general)}</datos_generales>
+<proceso_capturado>${j(exp.datos.captura)}</proceso_capturado>
+
+${esquema('captura')}
+
+Si detectas decisiones mal ubicadas, pasos innecesarios o dependencia de una
+persona, recógelo en "senales_alerta", aunque no lo corrijas aquí.`,
+
+  diagnostico: (exp) => `Tarea: diagnostica por qué el proceso falla. Ve más allá del síntoma.
+Ordena las acciones por impacto. No suavices el diagnóstico.
+
+<datos_generales>${j(exp.datos.general)}</datos_generales>
+<proceso_actual>${j(res(exp, 'captura'))}</proceso_actual>
+<problemas_reportados>${j(exp.datos.diagnostico)}</problemas_reportados>
+
+${esquema('diagnostico')}`,
+
+  optimizacion: (exp) => `Tarea: diseña el proceso optimizado (proceso futuro) que resuelve las causas del
+diagnóstico, respetando las restricciones y el nivel de cambio indicados.
+Separa las mejoras rápidas de las de fondo. Para cada mejora indica qué paso del
+proceso actual cambia, el beneficio esperado y el esfuerzo. Indica qué partes
+podrían automatizarse y con qué herramienta disponible.
+
+<datos_generales>${j(exp.datos.general)}</datos_generales>
+<proceso_actual>${j(res(exp, 'captura'))}</proceso_actual>
+<diagnostico>${j(res(exp, 'diagnostico'))}</diagnostico>
+<condiciones_optimizacion>${j(exp.datos.optimizacion)}</condiciones_optimizacion>
+
+${esquema('optimizacion')}`,
+
+  control: (exp) => `Tarea: crea una checklist de control objetiva del PROCESO OPTIMIZADO.
+Cada punto debe poder marcarse como cumplido o no cumplido, sin interpretación.
+Nada de "bien hecho", "correcto" o "adecuado". Solo criterios verificables, no
+tareas. Cubre los pasos críticos y los riesgos del diagnóstico.
+
+<proceso_optimizado>${j(res(exp, 'optimizacion'))}</proceso_optimizado>
+<diagnostico>${j(res(exp, 'diagnostico'))}</diagnostico>
+
+${esquema('control')}`,
+
+  sop: (exp) => `Tarea: convierte el proceso optimizado en un SOP profesional que cualquier persona
+del rol pueda ejecutar sin supervisión. Cada paso: qué se hace, cómo y criterio de
+éxito. Incluye las decisiones que este rol NO debe tomar.
+
+<datos_generales>${j(exp.datos.general)}</datos_generales>
+<proceso_optimizado>${j(res(exp, 'optimizacion'))}</proceso_optimizado>
+<checklist>${j(res(exp, 'control'))}</checklist>
+
+${esquema('sop')}`,
+
+  informe: (exp) => `Tarea: redacta un informe ejecutivo de una página para la dirección del área.
+Prioriza impacto, no exhaustividad. Termina con decisiones concretas.
+
+<expediente>${j({
+    datos_generales: exp.datos.general,
+    proceso_actual: res(exp, 'captura'),
+    diagnostico: res(exp, 'diagnostico'),
+    optimizacion: res(exp, 'optimizacion')
+  })}</expediente>
+
+${esquema('informe')}`
+}
+
+export const PASOS_IA = Object.keys(BUILDERS)
+
+export function buildUserPrompt(paso, expediente) {
+  const fn = BUILDERS[paso]
+  if (!fn) throw new Error(`Paso desconocido: ${paso}`)
+  return fn(expediente)
+}
+
+// Qué resultados previos necesita cada paso (aprobados) antes de poder lanzarse
+export const REQUISITOS = {
+  captura: [],
+  diagnostico: ['captura'],
+  optimizacion: ['captura', 'diagnostico'],
+  control: ['optimizacion'],
+  sop: ['optimizacion', 'control'],
+  informe: ['captura', 'diagnostico', 'optimizacion']
+}
+
+// Orden de la cadena: cambiar un paso deja desactualizados los posteriores
+export const ORDEN = ['captura', 'diagnostico', 'optimizacion', 'control', 'sop', 'informe']
+
+// ---- Herramientas sueltas (cada una con su propio formulario, sin pasos previos) ----
+// Clave de herramienta → paso de IA (mismo esquema de respuesta que en el análisis completo)
+export const HERRAMIENTAS = {
+  documentar: 'captura',
+  diagnostico: 'diagnostico',
+  optimizar: 'optimizacion',
+  control: 'control'
+}
+
+const m = (exp) => exp.datos?.modulo || {}
+const pick = (o, keys) => Object.fromEntries(keys.filter(k => o[k] !== undefined && o[k] !== '').map(k => [k, o[k]]))
+
+const BUILDERS_HERRAMIENTA = {
+  documentar: (exp) => BUILDERS.captura({ ...exp, datos: { ...exp.datos, captura: m(exp) } }),
+
+  diagnostico: (exp) => `Tarea: diagnostica por qué falla este proceso. Ve más allá del síntoma.
+Separa el síntoma de la causa, indica qué capa falla (proceso, rol, decisión,
+comunicación, sistema o externa) y ordena las acciones por impacto. No suavices el diagnóstico.
+No hay una captura formal del proceso: trabaja con la descripción del usuario y declara en
+"supuestos" lo que deduzcas sobre cómo funciona.
+
+<datos_generales>${j(exp.datos.general)}</datos_generales>
+<descripcion_proceso>${j(pick(m(exp), ['proceso_descripcion', 'sistemas']))}</descripcion_proceso>
+<problemas_reportados>${j(pick(m(exp), ['problemas', 'frecuencia_problema', 'afectados', 'impacto', 'gravedad', 'dependencia_personas', 'dependencia_detalle', 'intentos_previos', 'datos_cuantitativos']))}</problemas_reportados>
+
+${esquema('diagnostico')}`,
+
+  optimizar: (exp) => `Tarea: diseña el proceso optimizado (proceso futuro). Analiza tiempos, pasos manuales,
+cuellos de botella y qué se puede automatizar. Respeta las restricciones y el nivel de cambio
+indicados. Separa las mejoras rápidas de las de fondo. Para cada mejora indica qué paso del
+proceso actual cambia, el beneficio esperado y el esfuerzo. Indica qué partes podrían
+automatizarse y con qué herramienta disponible.
+No hay diagnóstico formal: deduce las causas probables de los problemas descritos y
+decláralo en "supuestos".
+
+<datos_generales>${j(exp.datos.general)}</datos_generales>
+<proceso_actual>${j(pick(m(exp), ['pasos', 'volumen', 'frecuencia', 'sistemas']))}</proceso_actual>
+<problemas_conocidos>${j(pick(m(exp), ['problemas']))}</problemas_conocidos>
+<condiciones_optimizacion>${j(pick(m(exp), ['restricciones', 'herramientas_disponibles', 'ambicion', 'plazo', 'prioridad', 'ideas_usuario']))}</condiciones_optimizacion>
+
+${esquema('optimizacion')}`,
+
+  control: (exp) => `Tarea: crea una checklist de control objetiva de este proceso, para comprobar si se
+cumple. Cada punto debe poder marcarse como cumplido o no cumplido, sin interpretación.
+Nada de "bien hecho", "correcto" o "adecuado". Solo criterios verificables, no tareas.
+Cubre los pasos críticos y los riesgos indicados. En "paso" indica el número del paso del
+proceso al que se refiere cada punto.
+
+<datos_generales>${j(exp.datos.general)}</datos_generales>
+<proceso>${j(pick(m(exp), ['pasos', 'criterio_exito']))}</proceso>
+<riesgos_a_controlar>${j(pick(m(exp), ['riesgos', 'momento']))}</riesgos_a_controlar>
+
+${esquema('control')}`
+}
+
+export function buildUserPromptHerramienta(tipo, expediente) {
+  const fn = BUILDERS_HERRAMIENTA[tipo]
+  if (!fn) throw new Error(`Herramienta desconocida: ${tipo}`)
+  return fn(expediente)
+}

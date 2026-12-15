@@ -1,0 +1,59 @@
+# Environment variables
+.env
+*.env
+.env.local
+.env.*.local
+
+# Dependencies
+node_modules/
+yarn.lock
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*.sublime-project
+*.sublime-workspace
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Build outputs
+dist/
+build/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+dev-server.log
+server.log
+
+# Temporary test files
+test_*.js
+test_*.jsx
+test_*.csv
+verify_*.js
+preview-*.js
+screenshot.js
+test-results/
+
+# Output files
+output/
+
+# Configuración personal de Claude Code
+.claude/settings.local.json
+
+# Tokens y documentos de clientes (no deben subirse nunca)
+QUESTIONNAIRE_JWT.txt
+*_JWT.txt
+docs/ejemplos-source/
+
+# Datos locales del analizador
+data/
+logs/
+
+# Documentos de terceros (no se suben al repositorio)
+documents/*.pdf

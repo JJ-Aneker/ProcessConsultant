@@ -1,0 +1,334 @@
+import { useState, useEffect } from 'react'
+import { BrowserRouter, Routes, Route, useNavigate, useLocation, useParams } from 'react-router-dom'
+import { Layout, Menu, Dropdown, Spin } from 'antd'
+import {
+  HomeOutlined,
+  FolderOpenOutlined,
+  BgColorsOutlined,
+  LogoutOutlined,
+  MenuFoldOutlined,
+  MenuOutlined,
+  SunOutlined,
+  MoonOutlined,
+  FileTextOutlined,
+  CheckOutlined
+} from '@ant-design/icons'
+import { useTheme } from './hooks/useTheme'
+import { getUsuario, setUsuario } from './services/api'
+import { supabase, supabaseActivo } from './services/supabaseClient'
+import './styles/design-tokens.css'
+import './styles/analizador.css'
+
+import Home from './views/Home'
+import Expedientes from './views/Expedientes'
+import Expediente from './views/Expediente'
+import Consulta from './views/Consulta'
+import { LISTA_HERRAMIENTAS, HERRAMIENTAS } from './config/herramientas'
+import Identificacion from './views/Identificacion'
+import Placeholder from './views/Placeholder'
+
+const { Content } = Layout
+
+const MOBILE_BREAKPOINT = 768
+const APP_NAME = 'theJay'
+const APP_SUBTITLE = 'Process Consultant'
+
+const getMenuItems = () => [
+  { key: 'home', icon: <HomeOutlined />, label: 'Inicio', path: '/' },
+  { type: 'divider' },
+  { key: 'analisis-header', type: 'group', label: 'Análisis completo' },
+  { key: 'expedientes', icon: <FolderOpenOutlined />, label: 'Mis análisis', path: '/expedientes' },
+  { type: 'divider' },
+  { key: 'herramientas-header', type: 'group', label: 'Módulos de análisis' },
+  ...LISTA_HERRAMIENTAS.map(h => ({ key: `h-${h.key}`, icon: h.icon, label: h.corto, path: `/herramientas/${h.key}` }))
+]
+
+// Historial de una herramienta: se remonta al cambiar de herramienta
+function HerramientaRoute() {
+  const { tipo } = useParams()
+  if (!HERRAMIENTAS[tipo]) return <Placeholder title="Herramienta no encontrada" status="—" />
+  return <Expedientes key={tipo} tipo={tipo} />
+}
+
+function AppContent() {
+  const [collapsed, setCollapsed] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('sidebar_collapsed')) || false } catch { return false }
+  })
+  const [isMobile, setIsMobile] = useState(() => window.innerWidth < MOBILE_BREAKPOINT)
+  const [mobileOpen, setMobileOpen] = useState(false)
+
+  const navigate = useNavigate()
+  const location = useLocation()
+  const { themeMode, setThemeMode } = useTheme()
+  // Con Supabase el usuario sale de la sesión; sin Supabase, del email guardado en el navegador
+  const [usuario, setUsuarioState] = useState(() => (supabaseActivo ? null : getUsuario()))
+  const [comprobandoSesion, setComprobandoSesion] = useState(supabaseActivo)
+
+  useEffect(() => {
+    if (!supabaseActivo) return
+    const aplicar = (session) => {
+      const email = session?.user?.email || ''
+      setUsuario(email)
+      setUsuarioState(email)
+    }
+    supabase.auth.getSession().then(({ data }) => {
+      aplicar(data?.session)
+      setComprobandoSesion(false)
+    })
+    const { data: sub } = supabase.auth.onAuthStateChange((_evento, session) => aplicar(session))
+    return () => sub?.subscription?.unsubscribe()
+  }, [])
+
+  useEffect(() => {
+    const onResize = () => {
+      const mobile = window.innerWidth < MOBILE_BREAKPOINT
+      setIsMobile(mobile)
+      if (!mobile) setMobileOpen(false)
+    }
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [])
+
+  const handleSidebarToggle = (value) => {
+    setCollapsed(value)
+    try { localStorage.setItem('sidebar_collapsed', JSON.stringify(value)) } catch { /* sin persistencia */ }
+  }
+
+  if (comprobandoSesion) {
+    return <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', background: 'var(--bg-page)' }}><Spin size="large" /></div>
+  }
+
+  if (!usuario) {
+    return <Identificacion onListo={(u) => { setUsuario(u); setUsuarioState(u) }} />
+  }
+
+  const menuItems = getMenuItems()
+
+  const getSelectedKey = () => {
+    if (location.pathname.startsWith('/expedientes')) return ['expedientes']
+    const h = location.pathname.match(/^\/herramientas\/([^/]+)/)
+    if (h) return [`h-${h[1]}`]
+    if (location.pathname.startsWith('/consultas/') && location.state?.tipo) return [`h-${location.state.tipo}`]
+    const item = menuItems.find(m => m.path === location.pathname)
+    return item ? [item.key] : ['home']
+  }
+
+  const handleMenuClick = (e) => {
+    const item = menuItems.find(m => m.key === e.key)
+    if (item) {
+      navigate(item.path)
+      if (isMobile) setMobileOpen(false)
+    }
+  }
+
+  // Menú del pie de la barra lateral: apariencia y usuario (como en TheJTool)
+  const temas = [
+    { key: 'theme-dark', icon: <MoonOutlined />, label: 'Oscuro' },
+    { key: 'theme-light', icon: <SunOutlined />, label: 'Claro' },
+    { key: 'theme-executive', icon: <FileTextOutlined />, label: 'Informe ejecutivo' }
+  ].map(item => {
+    const mode = item.key.replace('theme-', '')
+    return {
+      ...item,
+      label: (
+        <span style={{ display: 'flex', alignItems: 'center', gap: 8, justifyContent: 'space-between', minWidth: 150 }}>
+          {item.label}
+          {themeMode === mode && <CheckOutlined style={{ color: 'var(--accent-primary-text)' }} />}
+        </span>
+      ),
+      onClick: () => setThemeMode(mode)
+    }
+  })
+
+  const footerMenuItems = [
+    { key: 'theme', icon: <BgColorsOutlined />, label: 'Apariencia', children: temas },
+    { type: 'divider' },
+    {
+      key: 'logout',
+      icon: <LogoutOutlined />,
+      label: supabaseActivo ? 'Cerrar sesión' : 'Cambiar de usuario',
+      onClick: async () => {
+        if (supabaseActivo) await supabase.auth.signOut()
+        setUsuario('')
+        setUsuarioState('')
+        navigate('/')
+      }
+    }
+  ]
+
+  const sidebarWidth = isMobile ? 240 : (collapsed ? 'var(--sidebar-collapsed)' : 'var(--sidebar-expanded)')
+
+  return (
+    <div style={{ display: 'flex', height: '100vh', overflow: 'hidden', background: 'var(--bg-page)', color: 'var(--text-primary)' }}>
+
+      {isMobile && mobileOpen && (
+        <div
+          onClick={() => setMobileOpen(false)}
+          style={{ position: 'fixed', inset: 0, zIndex: 99, background: 'rgba(0,0,0,0.45)' }}
+        />
+      )}
+
+      {/* Barra lateral */}
+      <div
+        style={{
+          height: '100vh',
+          position: 'fixed',
+          left: 0, top: 0, bottom: 0,
+          zIndex: 100,
+          background: 'var(--bg-sidebar)',
+          borderRight: isMobile ? '1px solid var(--sidebar-border)' : 'none',
+          transition: isMobile ? 'transform 250ms ease' : 'var(--sidebar-transition)',
+          transform: isMobile && !mobileOpen ? 'translateX(-100%)' : 'translateX(0)',
+          display: 'flex',
+          flexDirection: 'column',
+          width: sidebarWidth,
+          overflow: 'hidden'
+        }}
+      >
+        <div style={{
+          padding: '12px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: (!isMobile && collapsed) ? 'center' : 'space-between',
+          minHeight: '48px',
+          flexShrink: 0
+        }}>
+          <div
+            onClick={() => !isMobile && collapsed && handleSidebarToggle(false)}
+            style={{ cursor: (!isMobile && collapsed) ? 'pointer' : 'default' }}
+          >
+            <img
+              src="/assets/images/logo.png"
+              alt={APP_NAME}
+              style={{ width: '37px', height: '50px', borderRadius: 'var(--radius-md)', objectFit: 'cover', flexShrink: 0 }}
+            />
+          </div>
+          {(isMobile || !collapsed) && (
+            <>
+              <div style={{ flex: 1, marginLeft: '12px', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '4px' }}>
+                <span style={{ color: 'var(--sidebar-fg-active)', fontSize: '30px', fontWeight: '600', lineHeight: '1' }}>{APP_NAME}</span>
+                <span style={{ color: 'var(--accent-primary-text)', fontSize: '11px', letterSpacing: '0.5px', lineHeight: '1' }}>{APP_SUBTITLE}</span>
+              </div>
+              <button
+                onClick={() => isMobile ? setMobileOpen(false) : handleSidebarToggle(true)}
+                className="sidebar-icon-btn"
+                aria-label="Contraer menú"
+                style={{
+                  background: 'none', border: 'none', cursor: 'pointer',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  padding: '4px', marginLeft: '8px'
+                }}
+              >
+                <MenuFoldOutlined style={{ fontSize: 16 }} />
+              </button>
+            </>
+          )}
+        </div>
+
+        <div style={{ flex: 1, overflow: 'auto', scrollbarWidth: 'thin' }}>
+          <Menu
+            theme="dark"
+            mode="inline"
+            selectedKeys={getSelectedKey()}
+            onClick={handleMenuClick}
+            items={menuItems.map(({ path, ...rest }) => rest)}
+            style={{ background: 'var(--bg-sidebar)', borderRight: 'none', margin: 0 }}
+            inlineCollapsed={!isMobile && collapsed}
+          />
+        </div>
+
+        {/* Pie: apariencia */}
+        <Dropdown menu={{ items: footerMenuItems }} placement="topLeft" trigger={['click']}>
+          <div
+            className="sidebar-user"
+            style={{
+              padding: '12px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: (!isMobile && collapsed) ? 'center' : 'flex-start',
+              gap: '12px',
+              cursor: 'pointer',
+              flexShrink: 0
+            }}
+          >
+            <div style={{
+              width: '32px', height: '32px', borderRadius: '50%',
+              background: 'var(--accent-primary)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              color: 'white', fontSize: '12px', fontWeight: '600', flexShrink: 0
+            }}>
+              {usuario.substring(0, 1).toUpperCase()}
+            </div>
+            {(isMobile || !collapsed) && (
+              <div style={{ fontSize: '12px', color: 'var(--sidebar-fg)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1 }}>
+                {usuario}
+              </div>
+            )}
+          </div>
+        </Dropdown>
+      </div>
+
+      {/* Contenido */}
+      <div style={{
+        marginLeft: isMobile ? 0 : (collapsed ? 'var(--sidebar-collapsed)' : 'var(--sidebar-expanded)'),
+        flex: 1,
+        display: 'flex',
+        flexDirection: 'column',
+        transition: isMobile ? 'none' : 'var(--sidebar-transition)',
+        background: 'var(--bg-page)',
+        minWidth: 0
+      }}>
+        {isMobile && (
+          <div style={{
+            height: 48,
+            background: 'var(--bg-sidebar)',
+            borderBottom: '1px solid var(--sidebar-border)',
+            display: 'flex',
+            alignItems: 'center',
+            padding: '0 12px',
+            gap: 12,
+            flexShrink: 0,
+            zIndex: 10
+          }}>
+            <button
+              onClick={() => setMobileOpen(true)}
+              aria-label="Abrir menú"
+              style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--sidebar-fg-active)', display: 'flex', alignItems: 'center', padding: '4px' }}
+            >
+              <MenuOutlined style={{ fontSize: 20 }} />
+            </button>
+            <img src="/assets/images/logo.png" alt="" style={{ width: 28, height: 38, objectFit: 'cover', borderRadius: 4 }} />
+            <span style={{ color: 'var(--sidebar-fg-active)', fontSize: 18, fontWeight: 600 }}>{APP_NAME}</span>
+          </div>
+        )}
+
+        <Content className="app-panel" style={{
+          padding: isMobile ? '12px' : '20px 28px',
+          background: 'var(--bg-canvas)',
+          flex: 1,
+          display: 'flex',
+          flexDirection: 'column',
+          minHeight: 0,
+          overflow: 'auto'
+        }}>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/expedientes" element={<Expedientes key="completo" tipo="completo" />} />
+            <Route path="/expedientes/:id" element={<Expediente />} />
+            <Route path="/herramientas/:tipo" element={<HerramientaRoute />} />
+            <Route path="/consultas/:id" element={<Consulta />} />
+            <Route path="*" element={<Placeholder title="Página no encontrada" status="—" />} />
+          </Routes>
+        </Content>
+      </div>
+    </div>
+  )
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AppContent />
+    </BrowserRouter>
+  )
+}

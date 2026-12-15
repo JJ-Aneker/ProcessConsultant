@@ -1,0 +1,86 @@
+# TheJ Process Consultant · Analizador de procesos Canon Iberia
+
+MVP según `documents/especificacion-analizador-procesos.md`. Estética de TheJTool (theJay).
+
+Un responsable de área describe un proceso en 6 pasos guiados y la IA (AWS Bedrock), con el
+contexto de `documents/Contexto de empresa Canon Iberia.md`, devuelve: proceso actual,
+diagnóstico, proceso optimizado, checklist de control, SOP e informe ejecutivo.
+
+## Arrancar en local
+
+```powershell
+npm install
+copy .env.example .env    # solo la primera vez; luego edita .env
+npm run dev
+```
+
+- Web: http://localhost:5180 (5173 = TheJTool, 5174 = Mebuki)
+- Backend: http://localhost:3010
+
+`npm run dev` arranca los dos a la vez.
+
+### Bedrock: misma clave y método que TheJTool
+
+Usuario IAM `bedrock-api` (clave + secreto), región `eu-south-2`, API Converse y modelos
+`eu.anthropic.*`, igual que `TheJTool/api/_lib/bedrockClient.js`.
+
+En `.env` (copia de `.env.example`):
+
+- `AWS_ENV_DESDE=../TheJTool/.env` → lee de ahí `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`
+  y `AWS_REGION`. No hace falta copiar la clave. Si las pones directamente en este `.env`,
+  tienen prioridad.
+- `BEDROCK_MODEL_ID` admite los nombres cortos de TheJTool (`claude-sonnet-5-5`,
+  `claude-opus-5-5`, `claude-haiku-5-5`…) o un id completo. Por defecto, `claude-sonnet-5-5`.
+- `BEDROCK_MOCK=true` → no llama a Bedrock; devuelve un ejemplo fijo. Para probar la interfaz sin coste.
+
+Cada llamada queda en `logs/llamadas.log` con tokens, tiempo y coste estimado en USD.
+
+## Estructura
+
+```
+server/
+  app.js       API (expedientes + /api/analisis/:id/paso/:paso); la usa también Vercel
+  index.js     servidor local (API + frontend compilado)
+  auth.js      login: token de Supabase o email en local
+  store*.js    análisis en Supabase (pc_expedientes) o en archivos (data/)
+  prompts.js   instrucciones de sistema y prompts por paso (sección 5 de la especificación)
+  schemas.js   esquemas JSON de respuesta + validación (sección 6)
+  bedrock.js   llamada Converse, limpieza de ```, validación Ajv y un reintento
+  logger.js    logs/llamadas.log (paso, modelo, tokens, ms, validación)
+  mock.js      respuestas de ejemplo del modo simulado
+src/
+  config/formularios.js   campos de los pasos 0-3
+  config/pasos.jsx        pasos, requisitos y estados
+  views/Expediente.jsx    asistente de 6 pasos
+  views/Expedientes.jsx   lista: buscar, duplicar, borrar
+  components/resultados/  tarjetas y tablas editables de cada resultado
+  utils/exportMarkdown.js exportación a Markdown
+```
+
+## Login y datos
+
+- **Con Supabase** (el mismo proyecto que TheJTool): login con email y contraseña de TheJTool,
+  solo usuarios aprobados (`profiles.approved`), y los análisis se guardan en la tabla
+  `pc_expedientes`. Antes de usarlo, ejecuta una vez
+  `supabase/migrations/20261215_process_consultant.sql` en Supabase → SQL Editor.
+- **Sin Supabase** (solo en local): se entra con el email y los análisis van a `data/`.
+- En Vercel el modo sin Supabase está bloqueado, para que la app no quede abierta.
+
+## Publicar en Vercel
+
+1. Importa el repositorio `JJ-Aneker/ProcessConsultant` en Vercel (framework: Vite).
+2. Variables de entorno (las mismas que TheJTool):
+   - `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_KEY`
+   - `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION=eu-south-2`
+   - `BEDROCK_MODEL_ID=claude-sonnet-5-5`, `BEDROCK_MAX_TOKENS=16000`
+3. Despliega. Toda la API va en una función (`api/index.js`) con 300 s de límite
+   (`vercel.json`), que incluye el documento de contexto de empresa.
+
+Después, en Supabase → Authentication → URL Configuration, añade la URL de Vercel si
+quieres que funcionen los enlaces de correo (recuperar contraseña).
+
+## Pendiente (fuera de este MVP)
+
+- Login corporativo (Entra ID / SSO).
+- Exportar a Word (.docx) y PDF.
+- Lo de la sección 11 de la especificación.
