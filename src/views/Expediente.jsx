@@ -3,8 +3,9 @@ import { useParams, useNavigate, useSearchParams } from 'react-router-dom'
 import { Button, Alert, Spin, Tag, Tooltip, App as AntdApp } from 'antd'
 import {
   ArrowLeftOutlined, DownloadOutlined, ThunderboltOutlined, CheckOutlined,
-  ReloadOutlined, ArrowRightOutlined, LockOutlined, EditOutlined, UpOutlined
+  ReloadOutlined, ArrowRightOutlined, LockOutlined, EditOutlined, UpOutlined, FileWordOutlined
 } from '@ant-design/icons'
+import ExportarWord from '../components/ExportarWord'
 import { api } from '../services/api'
 import { PASOS, REQUISITOS, ORDEN_IA, NOMBRE_IA, BOTON_IA, estadoPaso } from '../config/pasos'
 import { faltantes } from '../config/formularios'
@@ -70,6 +71,7 @@ export default function Expediente() {
   const [ejecutando, setEjecutando] = useState(null)
   const [errores, setErrores] = useState({})
   const [formAbierto, setFormAbierto] = useState({})
+  const [wordAbierto, setWordAbierto] = useState(false)
 
   const expRef = useRef(null)
   const timer = useRef(null)
@@ -281,7 +283,7 @@ export default function Expediente() {
             )}
 
             <Comunes json={r.json} set={set} readOnly={ocupado} onCompletar={completar} />
-            <Vista json={r.json} set={set} readOnly={ocupado} marcas={r.marcas} onMarcas={cambiarMarcas} />
+            <Vista json={r.json} set={set} readOnly={ocupado} marcas={r.marcas} onMarcas={cambiarMarcas} resultados={exp.resultados} />
           </div>
         )}
       </div>
@@ -289,6 +291,7 @@ export default function Expediente() {
   }
 
   const hayResultado = pasoDef.ia.some(k => exp.resultados?.[k]?.json)
+  const hayAlgunResultado = ORDEN_IA.some(k => exp.resultados?.[k]?.json)
   const mostrarForm = !hayResultado || formAbierto[paso] === true
 
   const todosAprobados = pasoDef.ia.length > 0 && pasoDef.ia.every(k => exp.resultados?.[k]?.aprobado && !exp.resultados?.[k]?.desactualizado)
@@ -310,8 +313,12 @@ export default function Expediente() {
         </div>
         <div className="header-actions">
           <Button icon={<DownloadOutlined />} onClick={() => descargarMarkdown(exp)}>Exportar Markdown</Button>
+          <Tooltip title={hayAlgunResultado ? null : 'Todavía no hay resultados que exportar'}>
+            <Button type="primary" icon={<FileWordOutlined />} disabled={!hayAlgunResultado} onClick={() => guardarYa().catch(() => {}).finally(() => setWordAbierto(true))}>Exportar Word</Button>
+          </Tooltip>
         </div>
       </div>
+      <ExportarWord exp={exp} open={wordAbierto} onClose={() => setWordAbierto(false)} />
 
       <BarraPasos exp={exp} actual={paso} onIr={irA} />
 
@@ -369,8 +376,8 @@ export default function Expediente() {
         )}
         {todosAprobados && paso === 5 && (
           <Alert type="success" showIcon message="Análisis completado"
-            description="Puedes exportarlo a Markdown desde el botón de arriba."
-            action={<Button icon={<DownloadOutlined />} onClick={() => descargarMarkdown(exp)}>Exportar</Button>} />
+            description="Descárgalo como documento Word, con portada, gráficos e índice, o en Markdown."
+            action={<Button type="primary" icon={<FileWordOutlined />} onClick={() => setWordAbierto(true)}>Exportar Word</Button>} />
         )}
       </div>
     </div>

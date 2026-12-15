@@ -10,6 +10,7 @@ import { requireUsuario, modoAuth } from './auth.js'
 import { EJEMPLOS, ejemploHerramienta } from './ejemplos.js'
 import { buildSystemPrompt, buildUserPrompt, buildUserPromptHerramienta, HERRAMIENTAS, PASOS_IA, REQUISITOS, ORDEN } from './prompts.js'
 import { ejecutarPaso, ValidacionError, isMock, modelId, credencialesOk } from './bedrock.js'
+import portadas from './portadas.js'
 
 // Contexto de empresa: se lee una vez al arrancar
 const NOMBRE_CONTEXTO = process.env.CONTEXTO_EMPRESA_PATH || 'documents/Contexto de empresa Canon Iberia.md'
@@ -62,6 +63,10 @@ app.get('/api/estado', (req, res) => {
 // ---- Expedientes ----
 app.use('/api/expedientes', requireUsuario)
 app.use('/api/analisis', requireUsuario)
+app.use('/api/portadas', requireUsuario, (req, res, next) => portadas(req, res, err => {
+  if (err) { console.error(err); return res.status(500).json({ error: 'interno', detalle: err.message }) }
+  next()
+}))
 
 const TIPOS = ['completo', ...Object.keys(HERRAMIENTAS)]
 

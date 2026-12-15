@@ -75,7 +75,7 @@ Tipos: `texto` (una línea), `area` (texto largo), `select`, `multi` (selección
 |---|---|---|---|---|
 | `nombre_proceso` | Nombre del proceso | texto | sí | Ej.: «Alta de pedidos de partners» |
 | `area_negocio` | Área de negocio | select | sí | ITCG · IPSG · Transversal (ambas) |
-| `funcion` | Función | select | sí | Business Operations · Finance · RRHH · Service · Legal y cumplimiento · Marketing · Ventas · Supply chain y logística · IT · Sostenibilidad · Otra |
+| `funcion` | Función | select | sí | Business Operations · Finance · Finance · Bid Center · RRHH · Service · Legal y cumplimiento · Marketing · Ventas · Supply chain y logística · IT · Sostenibilidad · Otra |
 | `funcion_otra` | ¿Cuál? | texto | si `funcion = Otra` | |
 | `pais` | País | select | sí | España · Portugal · Ambos |
 | `rol_usuario` | Tu papel en el proceso | select | sí | Responsable del proceso · Lo ejecuto · Lo superviso · Lo recibo (cliente interno) |
@@ -211,8 +211,23 @@ podrían automatizarse y con qué herramienta disponible.
 <diagnostico>{{resultados.diagnostico.json}}</diagnostico>
 <condiciones_optimizacion>{{datos.optimizacion}}</condiciones_optimizacion>
 
+{{instrucciones de oportunidades de IA}}
+
 Devuelve el JSON con el esquema "optimizacion":
 {{esquema optimizacion}}
+```
+
+Instrucciones de oportunidades de IA (también en la herramienta suelta «Optimizar»):
+
+```
+Propón entre 2 y 5 casos de uso concretos de IA. Para cada uno: pasos del proceso
+futuro a los que ayuda, herramienta (primero las aprobadas: Microsoft Copilot en
+Outlook, Teams, Word o Excel, y las que el usuario dice tener; el resto va como
+"requiere_aprobacion"), qué hace, ahorro estimado en minutos por ejecución y qué
+revisa o decide una persona. Precios, descuentos, condiciones contractuales y
+decisiones ante el cliente o EMEA las toma siempre una persona. Nada de datos
+personales ni confidenciales en herramientas no aprobadas. Las oportunidades
+entran en el plan de implantación con su id (IA1, IA2…).
 ```
 
 ### 5.6 Paso 4 · Checklist de control (Prompt «8» de la guía)
@@ -250,6 +265,8 @@ Devuelve el JSON con el esquema "sop":
 ```
 Tarea: redacta un informe ejecutivo de una página para la dirección del área.
 Prioriza impacto, no exhaustividad. Termina con decisiones concretas.
+En "apuesta_ia", resume qué aporta la IA a partir de "oportunidades_ia": beneficio
+total esperado y por qué caso empezar (más ahorro, herramienta aprobada, esfuerzo bajo).
 
 <expediente>{{datos.general + resultados.captura + diagnostico + optimizacion}}</expediente>
 
@@ -309,7 +326,7 @@ Todos los esquemas incluyen al final estos tres campos comunes:
 {
   "resumen": "string",
   "proceso_futuro": [
-    { "n": 1, "accion": "string", "rol": "string", "sistema": "string",
+    { "n": 1, "accion": "string", "rol": "string", "sistema": "string", "tiempo_min": 0,
       "automatizable": false, "herramienta": "string", "cambio": "nuevo|modificado|igual" }
   ],
   "pasos_eliminados": [ { "paso_actual": 0, "motivo": "string" } ],
@@ -323,7 +340,15 @@ Todos los esquemas incluyen al final estos tres campos comunes:
     "tiempo_antes_min": 0, "tiempo_despues_min": 0,
     "estimado": true
   },
-  "plan_implantacion": [ { "fase": "string", "acciones": ["M1"], "plazo": "string" } ],
+  "oportunidades_ia": [
+    { "id": "IA1", "titulo": "string", "pasos": [0],
+      "tipo": "asistente|automatizacion|extraccion|analisis|generacion",
+      "herramienta": "string", "que_hace": "string", "beneficio": "string",
+      "ahorro_min": 0, "esfuerzo": "alto|medio|bajo",
+      "disponibilidad": "aprobada|requiere_aprobacion",
+      "supervision": "qué revisa o decide una persona" }
+  ],
+  "plan_implantacion": [ { "fase": "string", "acciones": ["M1", "IA1"], "plazo": "string" } ],
   "riesgos_cambio": ["string"]
 }
 ```
@@ -361,7 +386,8 @@ Todos los esquemas incluyen al final estos tres campos comunes:
   "que_no_funciona": ["string"],
   "decisiones_ahora": [ { "decision": "string", "por_que": "string" } ],
   "decisiones_pueden_esperar": ["string"],
-  "riesgos_30_90_dias": ["string"]
+  "riesgos_30_90_dias": ["string"],
+  "apuesta_ia": "qué aporta la IA a este proceso y por qué caso empezar"
 }
 ```
 
@@ -399,13 +425,19 @@ paso ∈ captura | diagnostico | optimizacion | control | sop | informe
 - Barra de progreso con los 6 pasos y su estado: pendiente · hecho · aprobado · desactualizado.
 - Cada formulario con textos de ayuda y ejemplos en gris. Botón «Analizar» activo solo con los obligatorios completos.
 - Resultados presentados como tarjetas y tablas, no como JSON:
-  - Captura: tabla de pasos + lista de señales de alerta destacadas.
-  - Diagnóstico: causas agrupadas por capa + tabla de acciones con impacto/esfuerzo (opcional: matriz 2x2 impacto × esfuerzo).
-  - Optimización: comparativa antes/después + tabla de mejoras (rápidas / de fondo) + plan por fases.
+  - Captura: mapa interactivo del flujo (un carril por rol) + tiempo por paso y por rol + tabla de pasos + señales de alerta destacadas.
+  - Diagnóstico: causas por capa (gráfico y lista) + matriz interactiva impacto × esfuerzo + tabla de acciones.
+  - Optimización: flujo actual/optimizado conmutable (mejoras, pasos eliminados, IA y automatización resaltados) + antes/después (total y por rol) + tabla de mejoras + tarjetas de oportunidades de IA con ahorro estimado + hoja de ruta por fases.
   - Control: checklist con casillas.
+  - Informe ejecutivo: visión general (indicadores, flujo, antes/después, causas, prioridades, ahorro con IA, hoja de ruta) + texto del informe + apartado «Inteligencia artificial: por dónde empezar».
+  - Los gráficos usan solo los colores de `design-tokens.css` (variables `--viz-*`) y funcionan en los tres temas.
+  - La exportación a Markdown incluye el flujo como diagrama Mermaid.
 - Siempre visibles, si vienen con contenido: «Supuestos» y «Datos que faltan», con un botón para volver al formulario y completarlos.
 - Edición en línea de los resultados antes de aprobarlos.
-- Exportar el expediente: Markdown y Word (.docx). PDF opcional.
+- Exportar el expediente: Markdown y Word (.docx). PDF opcional. El Word usa el estilo
+  del Document Generator de TheJTool (Montserrat y Tungsten, rojo Canon, cabecera y pie)
+  y sus portadas de Supabase (bucket `document-uploads`). Se puede exportar el expediente
+  completo o solo el informe ejecutivo, con o sin gráficos.
 - Lista de expedientes del usuario: buscar, duplicar, borrar.
 
 ---

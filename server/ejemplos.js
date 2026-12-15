@@ -20,7 +20,7 @@ export const EJEMPLOS = {
         { paso: 'Hacer la configuración y calcular la producción mensual estimada', quien: 'Preventa', sistema: 'Excel', tiempo_min: 120 },
         { paso: 'Calcular precio de equipo, servicio (clic) y financiación', quien: 'Comercial', sistema: 'Excel de pricing', tiempo_min: 90 },
         { paso: 'Si el descuento supera lo permitido, pedir aprobación al jefe de ventas', quien: 'Comercial', sistema: 'Email', tiempo_min: 30 },
-        { paso: 'Si el descuento es muy alto, el jefe de ventas lo escala a Deal Desk de EMEA', quien: 'Jefe de ventas', sistema: 'Herramienta EMEA', tiempo_min: 45 },
+        { paso: 'Si es una operación Tender, el jefe de ventas la pasa a Bid Center, que pide a EMEA la ayuda económica (fondos Tender)', quien: 'Bid Center', sistema: 'Herramienta EMEA', tiempo_min: 45 },
         { paso: 'Pedir a Finance la cuota de renting si el cliente quiere financiación', quien: 'Comercial', sistema: 'Email', tiempo_min: 20 },
         { paso: 'Redactar la oferta en la plantilla de Word copiando precios y textos', quien: 'Comercial', sistema: 'Word', tiempo_min: 60 },
         { paso: 'Revisar condiciones especiales con Legal si el cliente pide cambios en el contrato', quien: 'Legal', sistema: 'Email', tiempo_min: 60 },
@@ -37,7 +37,8 @@ export const EJEMPLOS = {
         { rol: 'Jefe de ventas', equipo: 'Ventas IPSG', tipo: 'Interno Canon' },
         { rol: 'Analista de Finance', equipo: 'Finance', tipo: 'Interno Canon' },
         { rol: 'Abogado', equipo: 'Legal y cumplimiento', tipo: 'Interno Canon' },
-        { rol: 'Deal Desk', equipo: 'Pricing EMEA', tipo: 'EMEA' },
+        { rol: 'Gestor de Bid Center', equipo: 'Finance · Bid Center', tipo: 'Interno Canon' },
+        { rol: 'Aprobador de fondos Tender', equipo: 'EMEA', tipo: 'EMEA' },
         { rol: 'Sales Administration', equipo: 'Ventas IPSG', tipo: 'Interno Canon' },
         { rol: 'Gestor de Business Operations', equipo: 'Business Operations', tipo: 'Interno Canon' },
         { rol: 'Cliente', equipo: 'Compras / Producción del cliente', tipo: 'Cliente' }
@@ -55,7 +56,7 @@ export const EJEMPLOS = {
       impacto: ['Tiempo', 'Errores', 'Retrasos al cliente', 'Coste'],
       gravedad: 4,
       dependencia_personas: 'Sí, de pocas personas',
-      dependencia_detalle: 'Los dos técnicos de preventa (configuración y cálculo de producción) y el jefe de ventas que conoce cómo plantear los casos a Deal Desk de EMEA.',
+      dependencia_detalle: 'Los dos técnicos de preventa (configuración y cálculo de producción) y el jefe de ventas que sabe qué operaciones pasar a Bid Center para pedir fondos Tender a EMEA.',
       intentos_previos: 'Se hizo una plantilla de Word común hace dos años, pero cada comercial la ha ido modificando. Se propuso un Excel de pricing único, pero no se mantuvo actualizado.',
       datos_cuantitativos: 'Tiempo medio estimado: 7 días laborables. Aproximadamente 1 de cada 10 ofertas se rehace por error de precio. Las escaladas a EMEA tardan entre 3 y 7 días.'
     },
@@ -82,7 +83,7 @@ export function ejemploHerramienta(ej, tipo) {
   if (tipo === 'documentar') modulo = structuredClone(c)
   if (tipo === 'diagnostico') {
     modulo = {
-      proceso_descripcion: `El comercial registra la oportunidad en SFDC, pide la configuración a preventa, calcula el precio en su Excel, pide aprobación del descuento (y a veces a Deal Desk de EMEA), redacta la oferta en Word, la revisa Legal si hay cambios de contrato y se envía firmada. Si se gana, pasa a CPQ para aprobar producto y precio, y Business Operations da de alta el pedido en Oracle R12 para facturarlo. ${c.descripcion_libre}`,
+      proceso_descripcion: `El comercial registra la oportunidad en SFDC, pide la configuración a preventa, calcula el precio en su Excel, pide aprobación del descuento (y, si es una operación Tender, Bid Center pide a EMEA la ayuda económica), redacta la oferta en Word, la revisa Legal si hay cambios de contrato y se envía firmada. Si se gana, pasa a CPQ para aprobar producto y precio, y Business Operations da de alta el pedido en Oracle R12 para facturarlo. ${c.descripcion_libre}`,
       sistemas: structuredClone(c.sistemas),
       ...structuredClone(d)
     }

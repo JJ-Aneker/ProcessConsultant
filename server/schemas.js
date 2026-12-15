@@ -38,7 +38,7 @@ export const EJEMPLOS = {
   optimizacion: `{
   "resumen": "string",
   "proceso_futuro": [
-    { "n": 1, "accion": "string", "rol": "string", "sistema": "string",
+    { "n": 1, "accion": "string", "rol": "string", "sistema": "string", "tiempo_min": 0,
       "automatizable": false, "herramienta": "string", "cambio": "nuevo|modificado|igual" }
   ],
   "pasos_eliminados": [ { "paso_actual": 0, "motivo": "string" } ],
@@ -52,7 +52,15 @@ export const EJEMPLOS = {
     "tiempo_antes_min": 0, "tiempo_despues_min": 0,
     "estimado": true
   },
-  "plan_implantacion": [ { "fase": "string", "acciones": ["M1"], "plazo": "string" } ],
+  "oportunidades_ia": [
+    { "id": "IA1", "titulo": "nombre corto del caso de uso", "pasos": [0],
+      "tipo": "asistente|automatizacion|extraccion|analisis|generacion",
+      "herramienta": "string", "que_hace": "string", "beneficio": "string",
+      "ahorro_min": 0, "esfuerzo": "alto|medio|bajo",
+      "disponibilidad": "aprobada|requiere_aprobacion",
+      "supervision": "qué revisa o decide una persona" }
+  ],
+  "plan_implantacion": [ { "fase": "string", "acciones": ["M1", "IA1"], "plazo": "string" } ],
   "riesgos_cambio": ["string"]${COMUNES_EJEMPLO}
 }`,
   control: `{
@@ -78,7 +86,8 @@ export const EJEMPLOS = {
   "que_no_funciona": ["string"],
   "decisiones_ahora": [ { "decision": "string", "por_que": "string" } ],
   "decisiones_pueden_esperar": ["string"],
-  "riesgos_30_90_dias": ["string"]${COMUNES_EJEMPLO}
+  "riesgos_30_90_dias": ["string"],
+  "apuesta_ia": "qué aporta la IA a este proceso y por qué caso empezar, en 2-3 frases"${COMUNES_EJEMPLO}
 }`
 }
 
@@ -120,10 +129,23 @@ export const SCHEMAS = {
   }),
   optimizacion: conComunes({
     resumen: str,
-    proceso_futuro: { ...arr(obj({ n: { type: 'number' }, accion: str, rol: str, sistema: str, automatizable: bool, herramienta: str, cambio: { type: 'string', enum: ['nuevo', 'modificado', 'igual'] } }, ['n', 'accion', 'rol', 'cambio'])), minItems: 1 },
+    proceso_futuro: { ...arr(obj({ n: { type: 'number' }, accion: str, rol: str, sistema: str, tiempo_min: num, automatizable: bool, herramienta: str, cambio: { type: 'string', enum: ['nuevo', 'modificado', 'igual'] } }, ['n', 'accion', 'rol', 'cambio'])), minItems: 1 },
     pasos_eliminados: arr(obj({ paso_actual: { type: 'number' }, motivo: str })),
     mejoras: arr(obj({ id: str, tipo: { type: 'string', enum: ['rapida', 'fondo'] }, descripcion: str, pasos_afectados: arr({ type: 'number' }), beneficio: str, esfuerzo: nivel, plazo: str, requiere_emea: bool }, ['id', 'tipo', 'descripcion', 'beneficio', 'esfuerzo'])),
     comparativa: obj({ pasos_antes: num, pasos_despues: num, tiempo_antes_min: num, tiempo_despues_min: num, estimado: bool }, ['pasos_antes', 'pasos_despues']),
+    oportunidades_ia: arr(obj({
+      id: str,
+      titulo: str,
+      pasos: arr({ type: 'number' }),
+      tipo: { type: 'string', enum: ['asistente', 'automatizacion', 'extraccion', 'analisis', 'generacion'] },
+      herramienta: str,
+      que_hace: str,
+      beneficio: str,
+      ahorro_min: num,
+      esfuerzo: nivel,
+      disponibilidad: { type: 'string', enum: ['aprobada', 'requiere_aprobacion'] },
+      supervision: str
+    }, ['id', 'titulo', 'tipo', 'herramienta', 'que_hace', 'beneficio', 'esfuerzo', 'disponibilidad', 'supervision'])),
     plan_implantacion: arr(obj({ fase: str, acciones: strArr, plazo: str })),
     riesgos_cambio: strArr
   }),
@@ -150,6 +172,7 @@ export const SCHEMAS = {
     que_no_funciona: strArr,
     decisiones_ahora: arr(obj({ decision: str, por_que: str })),
     decisiones_pueden_esperar: strArr,
-    riesgos_30_90_dias: strArr
+    riesgos_30_90_dias: strArr,
+    apuesta_ia: str
   })
 }

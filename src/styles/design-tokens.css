@@ -67,6 +67,28 @@
   --chart-axis: rgba(255, 255, 255, 0.1);
   --chart-label: rgba(255, 255, 255, 0.3);
 
+  /* Visualizaciones del analizador (flujo, barras, matrices) - Dark */
+  --viz-1: #7C89F2;
+  --viz-2: #2DB8A6;
+  --viz-3: #E8A43C;
+  --viz-4: #E06AA0;
+  --viz-5: #5EADEB;
+  --viz-6: #A88AF0;
+  --viz-7: #86BD5E;
+  --viz-8: #D0936A;
+  --viz-antes: #6B6F7A;
+  --viz-despues: #7C89F2;
+  --viz-ia: #B48CFF;
+  --viz-nuevo: #5EADEB;
+  --viz-modificado: #E8A43C;
+  --viz-igual: #6B6F7A;
+  --viz-eliminado: #FF6B6B;
+  --viz-flecha: rgba(255, 255, 255, 0.35);
+  --viz-carril: rgba(255, 255, 255, 0.025);
+  --viz-carril-alt: rgba(255, 255, 255, 0.05);
+  --viz-pista: rgba(255, 255, 255, 0.06);
+  --viz-zona-prioritaria: rgba(124, 137, 242, 0.12);
+
   /* Sombras - Dark */
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
   --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.35);
@@ -177,6 +199,28 @@
   --chart-axis: rgba(0, 0, 0, 0.08);
   --chart-label: rgba(0, 0, 0, 0.35);
 
+  /* Visualizaciones del analizador (flujo, barras, matrices) - Light */
+  --viz-1: #4E5FD4;
+  --viz-2: #13877A;
+  --viz-3: #B7701A;
+  --viz-4: #B83F78;
+  --viz-5: #2E7DC0;
+  --viz-6: #7350CC;
+  --viz-7: #4C8A2B;
+  --viz-8: #9A5B33;
+  --viz-antes: #A3A6AD;
+  --viz-despues: #4E5FD4;
+  --viz-ia: #7C3AED;
+  --viz-nuevo: #2E7DC0;
+  --viz-modificado: #B7701A;
+  --viz-igual: #A3A6AD;
+  --viz-eliminado: #DC2626;
+  --viz-flecha: rgba(0, 0, 0, 0.35);
+  --viz-carril: rgba(0, 0, 0, 0.015);
+  --viz-carril-alt: rgba(0, 0, 0, 0.04);
+  --viz-pista: rgba(0, 0, 0, 0.05);
+  --viz-zona-prioritaria: rgba(78, 95, 212, 0.08);
+
   /* Sombras - Light */
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06);
   --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
@@ -237,6 +281,28 @@
   --shadow-sm: 0 1px 2px rgba(28, 27, 25, 0.06);
   --shadow-md: 0 4px 12px rgba(28, 27, 25, 0.08);
   --shadow-lg: 0 12px 28px rgba(28, 27, 25, 0.12);
+
+  /* Visualizaciones del analizador - Executive (tinta, granate y tonos tierra) */
+  --viz-1: #8E2A24;
+  --viz-2: #2F6B5E;
+  --viz-3: #A8701A;
+  --viz-4: #6B4E8E;
+  --viz-5: #3D6A8F;
+  --viz-6: #8A5A3C;
+  --viz-7: #5E7A3A;
+  --viz-8: #9B3D5A;
+  --viz-antes: #B3ADA3;
+  --viz-despues: #8E2A24;
+  --viz-ia: #6B4E8E;
+  --viz-nuevo: #3D6A8F;
+  --viz-modificado: #A8701A;
+  --viz-igual: #B3ADA3;
+  --viz-eliminado: #B42318;
+  --viz-flecha: rgba(28, 27, 25, 0.40);
+  --viz-carril: rgba(28, 27, 25, 0.015);
+  --viz-carril-alt: rgba(28, 27, 25, 0.045);
+  --viz-pista: rgba(28, 27, 25, 0.06);
+  --viz-zona-prioritaria: rgba(142, 42, 36, 0.07);
 }
 
 /* Reset body */

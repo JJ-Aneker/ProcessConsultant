@@ -79,8 +79,17 @@ src/
 Después, en Supabase → Authentication → URL Configuration, añade la URL de Vercel si
 quieres que funcionen los enlaces de correo (recuperar contraseña).
 
+## Exportar a Word
+
+El botón «Exportar Word» (en el expediente y en las herramientas sueltas) genera el
+.docx en el navegador con el estilo del Document Generator de TheJTool. Las portadas
+son las mismas: las PNG del bucket `document-uploads` de Supabase (`/api/portadas`).
+Se pueden elegir, subir una nueva, usar la de por defecto o ninguna. Los gráficos se
+incluyen como imágenes con la paleta ejecutiva. Al abrir el documento, Word pide
+actualizar campos para rellenar el índice.
+
 ## Pendiente (fuera de este MVP)
 
 - Login corporativo (Entra ID / SSO).
-- Exportar a Word (.docx) y PDF.
+- Exportar a PDF.
 - Lo de la sección 11 de la especificación.

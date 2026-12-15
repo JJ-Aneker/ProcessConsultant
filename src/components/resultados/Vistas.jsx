@@ -1,6 +1,10 @@
-import { Table, Tag, Checkbox, Select, Switch } from 'antd'
-import { WarningOutlined } from '@ant-design/icons'
+import { Table, Tag, Checkbox, Select, Switch, Collapse } from 'antd'
+import { WarningOutlined, RobotOutlined } from '@ant-design/icons'
 import { EText, EPara, ENum, EList, Seccion, TagNivel, setIn } from './comunes'
+import VisionGeneral, { Flujo } from '../graficos/VisionGeneral'
+import { TiempoPorPaso, TiempoPorRol, CausasPorCapa, MatrizImpactoEsfuerzo, AntesDespues, HojaDeRuta, AhorroIA, TagDisponibilidad } from '../graficos/Graficos'
+import { TIPO_IA, mapaColoresRol } from '../graficos/datos'
+import '../../styles/graficos.css'
 
 // Columna de tabla con celda editable
 const col = (title, key, set, readOnly, arrKey, opts = {}) => ({
@@ -26,7 +30,7 @@ const tabla = (data, columns) => (
     className="res-tabla"
     size="small"
     pagination={false}
-    rowKey={(_r, i) => i}
+    rowKey="_i"
     dataSource={(data || []).map((r, i) => ({ ...r, _i: i }))}
     columns={columns}
     scroll={{ x: 'max-content' }}
@@ -50,8 +54,19 @@ const TIPO_ALERTA = {
 }
 
 export function CapturaView({ json, set, readOnly }) {
+  const colores = mapaColoresRol(json.pasos || [])
   return (
     <>
+      {(json.pasos || []).length > 0 && (
+        <div className="viz-bloque">
+          <Flujo actual={json.pasos} />
+          <div className="viz-rejilla">
+            <TiempoPorPaso pasos={json.pasos} colores={colores} />
+            <TiempoPorRol pasos={json.pasos} colores={colores} />
+          </div>
+        </div>
+      )}
+
       {(json.senales_alerta || []).length > 0 && (
         <Seccion titulo="Señales de alerta" tono="alerta">
           <ul className="res-alertas">
@@ -107,29 +122,6 @@ export function CapturaView({ json, set, readOnly }) {
 const CAPAS = { proceso: 'Proceso', rol: 'Roles', decision: 'Decisiones', comunicacion: 'Comunicación', sistema: 'Sistemas', externa: 'Externa (EMEA, partners, clientes)' }
 const NIVELES = ['alto', 'medio', 'bajo']
 
-function Matriz({ acciones }) {
-  const celdas = [
-    { titulo: 'Hacer ya', sub: 'Impacto alto · esfuerzo bajo', f: a => a.impacto === 'alto' && a.esfuerzo !== 'alto' },
-    { titulo: 'Planificar', sub: 'Impacto alto · esfuerzo alto', f: a => a.impacto === 'alto' && a.esfuerzo === 'alto' },
-    { titulo: 'Si sobra tiempo', sub: 'Impacto medio/bajo · esfuerzo bajo', f: a => a.impacto !== 'alto' && a.esfuerzo !== 'alto' },
-    { titulo: 'Descartar por ahora', sub: 'Impacto medio/bajo · esfuerzo alto', f: a => a.impacto !== 'alto' && a.esfuerzo === 'alto' }
-  ]
-  return (
-    <div className="res-matriz">
-      {celdas.map(c => {
-        const items = (acciones || []).filter(c.f)
-        return (
-          <div key={c.titulo} className="res-matriz-celda">
-            <div className="res-matriz-titulo">{c.titulo}</div>
-            <div className="res-matriz-sub">{c.sub}</div>
-            {items.length ? items.map((a, i) => <div key={i} className="res-matriz-item">{a.prioridad}. {a.accion}</div>) : <div className="res-empty">—</div>}
-          </div>
-        )
-      })}
-    </div>
-  )
-}
-
 export function DiagnosticoView({ json, set, readOnly }) {
   const causas = (json.causas || []).map((c, i) => ({ ...c, _i: i }))
   const capas = [...new Set(causas.map(c => c.capa))]
@@ -138,6 +130,13 @@ export function DiagnosticoView({ json, set, readOnly }) {
       <Seccion titulo="Qué está pasando">
         <EPara value={json.resumen} readOnly={readOnly} onChange={v => set(['resumen'], v)} />
       </Seccion>
+
+      <div className="viz-bloque">
+        <div className="viz-rejilla">
+          <CausasPorCapa causas={json.causas} />
+          <MatrizImpactoEsfuerzo acciones={json.acciones} />
+        </div>
+      </div>
 
       <Seccion titulo="Causas, por capa">
         {capas.map(capa => (
@@ -164,7 +163,6 @@ export function DiagnosticoView({ json, set, readOnly }) {
           col('Esfuerzo', 'esfuerzo', set, readOnly, 'acciones', { select: NIVELES, tag: v => <TagNivel value={v} />, width: 100 }),
           col('Responsable', 'responsable_sugerido', set, readOnly, 'acciones')
         ])}
-        <div style={{ marginTop: 16 }}><Matriz acciones={json.acciones} /></div>
       </Seccion>
 
       <Seccion titulo="Si no se corrige en 90 días" tono="alerta">
@@ -201,7 +199,36 @@ function Comparativa({ c = {}, set, readOnly }) {
   )
 }
 
-export function OptimizacionView({ json, set, readOnly }) {
+function OportunidadesIA({ items = [], set, readOnly }) {
+  if (!items.length) return <p className="res-empty">La IA no ha propuesto oportunidades para este proceso.</p>
+  return (
+    <div className="ia-tarjetas">
+      {items.map((o, i) => (
+        <div key={o.id || i} className={`ia-tarjeta ${o.disponibilidad === 'aprobada' ? '' : 'pendiente'}`}>
+          <div className="ia-tarjeta-cab">
+            <span className="ia-tarjeta-id"><RobotOutlined /> {o.id}</span>
+            <span className="ia-tarjeta-titulo"><EText strong value={o.titulo} readOnly={readOnly} onChange={v => set(['oportunidades_ia', i, 'titulo'], v)} /></span>
+          </div>
+          <div className="ia-tarjeta-herr"><EText value={o.herramienta} readOnly={readOnly} onChange={v => set(['oportunidades_ia', i, 'herramienta'], v)} /> · {TIPO_IA[o.tipo] || o.tipo}</div>
+          <div><EText value={o.que_hace} readOnly={readOnly} onChange={v => set(['oportunidades_ia', i, 'que_hace'], v)} /></div>
+          <div className="ia-tarjeta-campo"><span>Beneficio: </span><EText value={o.beneficio} readOnly={readOnly} onChange={v => set(['oportunidades_ia', i, 'beneficio'], v)} /></div>
+          <div className="ia-tarjeta-campo"><span>Supervisión humana: </span><EText value={o.supervision} readOnly={readOnly} onChange={v => set(['oportunidades_ia', i, 'supervision'], v)} /></div>
+          <div className="ia-tarjeta-campo"><span>Ahorro estimado: </span><ENum value={o.ahorro_min} readOnly={readOnly} onChange={v => set(['oportunidades_ia', i, 'ahorro_min'], v)} /> min por ejecución</div>
+          <div className="ia-tarjeta-pie">
+            <TagDisponibilidad value={o.disponibilidad} />
+            <span className="res-campo-label">Esfuerzo</span> <TagNivel value={o.esfuerzo} />
+            {(o.pasos || []).length > 0 && <Tag>Pasos {o.pasos.join(', ')}</Tag>}
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+export function OptimizacionView({ json, set, readOnly, resultados }) {
+  const actual = resultados?.captura?.json?.pasos || []
+  const futuro = json.proceso_futuro || []
+  const colores = mapaColoresRol(actual, futuro)
   const mejoras = (json.mejoras || []).map((m, i) => ({ ...m, _i: i }))
   const tablaMejoras = (tipo) => {
     const filas = mejoras.filter(m => m.tipo === tipo)
@@ -227,12 +254,23 @@ export function OptimizacionView({ json, set, readOnly }) {
         <Comparativa c={json.comparativa} set={set} readOnly={readOnly} />
       </Seccion>
 
+      {futuro.length > 0 && (
+        <div className="viz-bloque">
+          <Flujo actual={actual} futuro={futuro} mejoras={json.mejoras || []} oportunidadesIA={json.oportunidades_ia || []} pasosEliminados={json.pasos_eliminados || []} vistaInicial="futuro" />
+          <div className="viz-rejilla">
+            <AntesDespues c={json.comparativa} pasosActual={actual} pasosFuturo={futuro} colores={colores} />
+            <AhorroIA oportunidades={json.oportunidades_ia} />
+          </div>
+        </div>
+      )}
+
       <Seccion titulo="Proceso futuro">
         {tabla(json.proceso_futuro, [
           { title: '#', dataIndex: 'n', key: 'n', width: 40 },
           col('Acción', 'accion', set, readOnly, 'proceso_futuro'),
           col('Rol', 'rol', set, readOnly, 'proceso_futuro'),
           col('Sistema', 'sistema', set, readOnly, 'proceso_futuro'),
+          col('Min', 'tiempo_min', set, readOnly, 'proceso_futuro', { numero: true, width: 70 }),
           col('Automatizable', 'automatizable', set, readOnly, 'proceso_futuro', { bool: true, width: 100 }),
           col('Herramienta', 'herramienta', set, readOnly, 'proceso_futuro'),
           col('Cambio', 'cambio', set, readOnly, 'proceso_futuro', { select: ['nuevo', 'modificado', 'igual'], tag: v => <Tag color={COLOR_CAMBIO[v]}>{v}</Tag>, width: 120 })
@@ -252,15 +290,35 @@ export function OptimizacionView({ json, set, readOnly }) {
       <Seccion titulo="Mejoras rápidas">{tablaMejoras('rapida')}</Seccion>
       <Seccion titulo="Mejoras de fondo">{tablaMejoras('fondo')}</Seccion>
 
+      {json.oportunidades_ia !== undefined && (
+        <Seccion titulo={<span><RobotOutlined /> Oportunidades de IA</span>} tono="ia">
+          <OportunidadesIA items={json.oportunidades_ia} set={set} readOnly={readOnly} />
+        </Seccion>
+      )}
+
       <Seccion titulo="Plan de implantación">
-        <ol className="res-fases">
-          {(json.plan_implantacion || []).map((f, i) => (
-            <li key={i}>
-              <div><EText strong value={f.fase} readOnly={readOnly} onChange={v => set(['plan_implantacion', i, 'fase'], v)} /> · <EText value={f.plazo} readOnly={readOnly} onChange={v => set(['plan_implantacion', i, 'plazo'], v)} /></div>
-              <div className="res-fase-acc">{(f.acciones || []).map(a => <Tag key={a}>{a}</Tag>)}</div>
-            </li>
-          ))}
-        </ol>
+        <HojaDeRuta plan={json.plan_implantacion} mejoras={json.mejoras} oportunidades={json.oportunidades_ia} />
+        {!readOnly && (json.plan_implantacion || []).length > 0 && (
+          <Collapse
+            ghost
+            size="small"
+            style={{ marginTop: 8 }}
+            items={[{
+              key: 'editar',
+              label: 'Editar nombres y plazos de las fases',
+              children: (
+                <ol className="res-fases">
+                  {json.plan_implantacion.map((f, i) => (
+                    <li key={i}>
+                      <div><EText strong value={f.fase} readOnly={readOnly} onChange={v => set(['plan_implantacion', i, 'fase'], v)} /> · <EText value={f.plazo} readOnly={readOnly} onChange={v => set(['plan_implantacion', i, 'plazo'], v)} /></div>
+                      <div className="res-fase-acc">{(f.acciones || []).map(a => <Tag key={a}>{a}</Tag>)}</div>
+                    </li>
+                  ))}
+                </ol>
+              )
+            }]}
+          />
+        )}
       </Seccion>
 
       <Seccion titulo="Riesgos del cambio">
@@ -340,12 +398,24 @@ export function SopView({ json, set, readOnly }) {
 }
 
 // ---------- 5b · Informe ejecutivo ----------
-export function InformeView({ json, set, readOnly }) {
+export function InformeView({ json, set, readOnly, resultados }) {
   return (
     <>
       <Seccion titulo={<EText value={json.titulo} readOnly={readOnly} onChange={v => set(['titulo'], v)} />}>
         <EPara value={json.resumen_ejecutivo} readOnly={readOnly} onChange={v => set(['resumen_ejecutivo'], v)} />
       </Seccion>
+
+      {resultados && (
+        <Seccion titulo="Visión general">
+          <VisionGeneral resultados={resultados} />
+        </Seccion>
+      )}
+
+      {json.apuesta_ia !== undefined && (
+        <Seccion titulo={<span><RobotOutlined /> Inteligencia artificial: por dónde empezar</span>} tono="ia">
+          <EPara value={json.apuesta_ia} readOnly={readOnly} onChange={v => set(['apuesta_ia'], v)} />
+        </Seccion>
+      )}
       <div className="res-dos">
         <Seccion titulo="Qué funciona"><EList items={json.que_funciona} readOnly={readOnly} onChange={v => set(['que_funciona'], v)} /></Seccion>
         <Seccion titulo="Qué no funciona"><EList items={json.que_no_funciona} readOnly={readOnly} onChange={v => set(['que_no_funciona'], v)} /></Seccion>

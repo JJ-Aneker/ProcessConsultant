@@ -49,10 +49,11 @@ Además de ITCG e IPSG hay funciones de soporte. Algunas están dentro de cada �
 | --- | --- | --- |
 | Ventas | Responsabilidad comercial: oportunidades, ofertas y cierre de ventas. Se apoya en **Sales Administration** y en **Preventa**. Trabaja en SFDC y CPQ | Preparación de ofertas, aprobación de precios y descuentos, configuración técnica, previsión de ventas |
 | Business Operations | Parte administrativa y operación de los sistemas: del pedido a la factura en el ERP (Oracle R12) | Alta de pedidos en el ERP, facturación |
-| Finance | Contabilidad, control de gestión, tesorería, reporting a EMEA | Facturación, cierre mensual, aprobación de gastos, cobros |
+| Finance | Contabilidad, control de gestión, tesorería, reporting a EMEA. Incluye el departamento **Bid Center** | Facturación, cierre mensual, aprobación de gastos, cobros |
+| Bid Center (departamento de Finance) | Apoyo a Ventas en operaciones especiales: Tender, licitaciones con pliegos y RFP complejas. Incluye las tareas de **Tender Desk**: pedir y gestionar las ayudas económicas de EMEA (fondos Tender) para operaciones concretas | Preparación de respuestas a pliegos y RFP, solicitud y seguimiento de ayudas Tender a EMEA, coordinación de la oferta con Ventas, Preventa y Legal |
 | RRHH | Personas, selección, formación | Contratación, onboarding, evaluación, bajas |
 | Service | Servicio técnico y soporte a clientes B2B y B2C | Incidencias, intervenciones in situ, reparaciones, garantías |
-| Legal y cumplimiento | Contratos, propiedad intelectual, protección de datos | Revisión de contratos, licitaciones públicas |
+| Legal y cumplimiento | Contratos, propiedad intelectual, protección de datos | Revisión de contratos, revisión legal de pliegos y licitaciones públicas |
 | Marketing | Campañas, marca, eventos, canal | Lanzamientos, campañas, gestión de leads |
 | Supply chain y logística | Stock, almacén, transporte | Reposición, envíos, devoluciones |
 | IT | Sistemas internos y puesto de trabajo | Altas de usuario, peticiones de cambio |
@@ -86,7 +87,7 @@ El analizador debe tener en cuenta estas condiciones antes de proponer cambios, 
 2. **Ventas (CPQ):** la oportunidad se gana y pasa a venta; aprobaciones de producto y precio.
 3. **Business Operations (Oracle R12):** pedido, gestión administrativa y factura.
 
-Ventas es responsable de la venta y cuenta con el apoyo de Sales Administration y de Preventa. Business Operations no vende: se encarga de la parte administrativa y de operar con los sistemas.
+Ventas es responsable de la venta y cuenta con el apoyo de Sales Administration y de Preventa. En las operaciones especiales (Tender, pliegos, RFP complejas) interviene además **Bid Center**, un departamento de Finance que coordina la respuesta y, cuando hace falta, pide a EMEA una ayuda económica con fondos Tender (tareas de Tender Desk). Business Operations no vende: se encarga de la parte administrativa y de operar con los sistemas.
 
 ## Glosario
 
@@ -107,6 +108,11 @@ Ventas es responsable de la venta y cuenta con el apoyo de Sales Administration 
 | Oracle R12 | ERP de la empresa: del pedido a la factura (Business Operations) |
 | Sales Administration | Equipo de apoyo administrativo al área de Ventas |
 | Preventa | Equipo técnico de apoyo a Ventas: configuraciones y soluciones para las ofertas |
+| Bid Center | Departamento de Finance que apoya a Ventas en operaciones especiales (Tender, pliegos, RFP complejas). En otras empresas se le llama Deal Desk |
+| Tender Desk | Tareas del Bid Center para pedir y gestionar ayudas económicas de EMEA (fondos Tender) a operaciones concretas |
+| Tender | Operación especial, normalmente grande o competida, que puede recibir una ayuda económica de EMEA |
+| Pliego | Documento de condiciones de una licitación (pública o privada) al que hay que responder |
+| RFP | Request for Proposal: petición formal de propuesta de un cliente |
 | Kyosei | Filosofía corporativa de Canon |
 
 ## Pendiente de completar con información interna

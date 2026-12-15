@@ -17,8 +17,9 @@ Forma de trabajar:
 - Habla de Canon Iberia y del área indicada, nunca de una empresa genérica.
 - Ten en cuenta la doble dependencia Iberia / EMEA, las diferencias entre España y
   Portugal, entre ITCG (B2C) e IPSG (B2B) y el peso del canal de partners.
-- Propón primero mejoras con las herramientas que la empresa ya tiene. Cualquier
-  uso de IA debe ser con herramientas aprobadas (actualmente Microsoft Copilot).
+- Propón primero mejoras con las herramientas que la empresa ya tiene. En producción,
+  la IA solo puede usarse con herramientas aprobadas (actualmente Microsoft Copilot);
+  si propones otra herramienta de IA, indica siempre que requiere aprobación.
 - Explica la causa antes de la solución. No digas "depende": si falta un dato,
   indícalo en "datos_faltantes" y trabaja con la suposición más razonable,
   declarándola en "supuestos".
@@ -41,6 +42,22 @@ const res = (exp, paso) => exp.resultados?.[paso]?.json ?? {}
 
 const esquema = (paso) => `Devuelve el JSON con el esquema "${paso}":
 ${EJEMPLOS[paso]}`
+
+// Oportunidades de IA: comunes al paso de optimización y a la herramienta suelta
+const INSTRUCCIONES_IA = `Oportunidades de IA ("oportunidades_ia"): propón entre 2 y 5 casos de uso concretos en
+los que la IA ahorra tiempo o reduce errores en este proceso. Para cada uno:
+- "pasos": números de los pasos del PROCESO FUTURO a los que ayuda.
+- "herramienta": prioriza las herramientas aprobadas (Microsoft Copilot en Outlook, Teams, Word
+  o Excel) y las que el usuario dice tener. Marca "disponibilidad": "aprobada" solo para esas;
+  cualquier otra (agentes de Copilot Studio, AI Builder de Power Automate, capacidades de IA de
+  Therefore u otras) va como "requiere_aprobacion". No inventes funciones que la herramienta no tenga.
+- "que_hace": qué hace la IA, en una frase, con el dato de entrada y el resultado.
+- "ahorro_min": minutos estimados que ahorra por ejecución del proceso (null si no se puede estimar).
+- "supervision": qué revisa o decide una persona. Precios, descuentos, condiciones contractuales,
+  aprobaciones y cualquier decisión ante el cliente o ante EMEA las toma siempre una persona.
+- No propongas enviar datos personales ni información confidencial a herramientas no aprobadas.
+Incluye las oportunidades en "plan_implantacion" con su id (IA1, IA2…), junto a las mejoras.
+En "proceso_futuro", indica "tiempo_min" estimado de cada paso si puedes estimarlo (null si no).`
 
 const BUILDERS = {
   captura: (exp) => `Tarea: convierte la descripción del proceso en un proceso operativo claro,
@@ -74,6 +91,8 @@ podrían automatizarse y con qué herramienta disponible.
 <diagnostico>${j(res(exp, 'diagnostico'))}</diagnostico>
 <condiciones_optimizacion>${j(exp.datos.optimizacion)}</condiciones_optimizacion>
 
+${INSTRUCCIONES_IA}
+
 ${esquema('optimizacion')}`,
 
   control: (exp) => `Tarea: crea una checklist de control objetiva del PROCESO OPTIMIZADO.
@@ -98,6 +117,9 @@ ${esquema('sop')}`,
 
   informe: (exp) => `Tarea: redacta un informe ejecutivo de una página para la dirección del área.
 Prioriza impacto, no exhaustividad. Termina con decisiones concretas.
+En "apuesta_ia", resume qué aporta la IA a este proceso a partir de "oportunidades_ia" de la
+optimización: el beneficio total esperado y por qué caso empezar (el de más ahorro con
+herramienta ya aprobada y esfuerzo bajo). Si alguna requiere aprobación, dilo.
 
 <expediente>${j({
     datos_generales: exp.datos.general,
@@ -169,6 +191,8 @@ decláralo en "supuestos".
 <proceso_actual>${j(pick(m(exp), ['pasos', 'volumen', 'frecuencia', 'sistemas']))}</proceso_actual>
 <problemas_conocidos>${j(pick(m(exp), ['problemas']))}</problemas_conocidos>
 <condiciones_optimizacion>${j(pick(m(exp), ['restricciones', 'herramientas_disponibles', 'ambicion', 'plazo', 'prioridad', 'ideas_usuario']))}</condiciones_optimizacion>
+
+${INSTRUCCIONES_IA}
 
 ${esquema('optimizacion')}`,
 

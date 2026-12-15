@@ -13,6 +13,30 @@ const tabla = (cabeceras, filas) => {
 }
 const sino = (b) => (b ? 'Sí' : 'No')
 
+// Diagrama del flujo en Mermaid (se ve como gráfico en GitHub, Notion, Obsidian, VS Code…)
+const mmd = (t) => String(t ?? '').replace(/["[\]{}()<>|#;]/g, ' ').replace(/\s+/g, ' ').trim()
+function mermaidFlujo(pasos = [], marcar = () => '') {
+  if (!pasos.length) return ''
+  const roles = []
+  pasos.forEach(p => { const r = p.rol || 'Sin rol'; if (!roles.includes(r)) roles.push(r) })
+  const id = (i) => `P${i}`
+  const out = ['```mermaid', 'flowchart LR']
+  roles.forEach((rol, ri) => {
+    out.push(`  subgraph R${ri}["${mmd(rol)}"]`)
+    pasos.forEach((p, i) => {
+      if ((p.rol || 'Sin rol') !== rol) return
+      const texto = `${p.n}. ${mmd(p.accion)}${p.tiempo_min ? ` · ${p.tiempo_min} min` : ''}${marcar(p)}`
+      out.push(p.decision ? `    ${id(i)}{"${texto}"}` : `    ${id(i)}["${texto}"]`)
+    })
+    out.push('  end')
+  })
+  pasos.slice(1).forEach((_p, i) => out.push(`  ${id(i)} --> ${id(i + 1)}`))
+  out.push('```')
+  return out.join('\n')
+}
+
+const TIPO_IA = { asistente: 'Asistente', automatizacion: 'Automatización', extraccion: 'Extracción de datos', analisis: 'Análisis', generacion: 'Generación de textos' }
+
 function valorCampo(f, v) {
   if (v === undefined || v === null || v === '') return '—'
   if (f.type === 'multi') return (v || []).join(', ') || '—'
@@ -56,6 +80,8 @@ const SECCIONES = {
     `**Empieza cuando:** ${j.disparador || ''}  `,
     `**Termina cuando:** ${j.fin || ''}  `,
     `**Criterio de éxito:** ${j.criterio_exito || ''}`, '',
+    '#### Flujo de trabajo', '',
+    mermaidFlujo(j.pasos), '',
     '#### Pasos', '',
     tabla(['#', 'Acción', 'Rol', 'Sistema', 'Entrada', 'Salida', 'Min', 'Decisión'],
       (j.pasos || []).map(p => [p.n, p.accion, p.rol, p.sistema, p.entrada, p.salida, p.tiempo_min ?? '', sino(p.decision)])), '',
@@ -79,16 +105,25 @@ const SECCIONES = {
 
   optimizacion: (j) => {
     const c = j.comparativa || {}
+    const ia = j.oportunidades_ia || []
+    const pasosIA = new Set(ia.flatMap(o => o.pasos || []))
     return [
       j.resumen || '', '',
       `**Comparativa${c.estimado ? ' (estimada)' : ''}:** ${c.pasos_antes ?? '—'} → ${c.pasos_despues ?? '—'} pasos · ${c.tiempo_antes_min ?? '—'} → ${c.tiempo_despues_min ?? '—'} min`, '',
+      '#### Flujo optimizado', '',
+      mermaidFlujo(j.proceso_futuro, p => `${p.cambio && p.cambio !== 'igual' ? ` · ${p.cambio}` : ''}${pasosIA.has(p.n) ? ' · IA' : ''}`), '',
       '#### Proceso futuro', '',
-      tabla(['#', 'Acción', 'Rol', 'Sistema', 'Automatizable', 'Herramienta', 'Cambio'],
-        (j.proceso_futuro || []).map(p => [p.n, p.accion, p.rol, p.sistema, sino(p.automatizable), p.herramienta, p.cambio])), '',
+      tabla(['#', 'Acción', 'Rol', 'Sistema', 'Min', 'Automatizable', 'Herramienta', 'Cambio'],
+        (j.proceso_futuro || []).map(p => [p.n, p.accion, p.rol, p.sistema, p.tiempo_min ?? '', sino(p.automatizable), p.herramienta, p.cambio])), '',
       '#### Pasos eliminados', '', lista((j.pasos_eliminados || []).map(p => `Paso ${p.paso_actual}: ${p.motivo}`)), '',
       '#### Mejoras', '',
       tabla(['Id', 'Tipo', 'Mejora', 'Pasos', 'Beneficio', 'Esfuerzo', 'Plazo', 'EMEA'],
         (j.mejoras || []).map(m => [m.id, m.tipo === 'rapida' ? 'Rápida' : 'De fondo', m.descripcion, (m.pasos_afectados || []).join(', '), m.beneficio, m.esfuerzo, m.plazo, sino(m.requiere_emea)])), '',
+      ...(ia.length ? [
+        '#### Oportunidades de IA', '',
+        tabla(['Id', 'Caso de uso', 'Tipo', 'Herramienta', 'Qué hace', 'Pasos', 'Ahorro (min)', 'Esfuerzo', 'Disponibilidad', 'Supervisión humana'],
+          ia.map(o => [o.id, o.titulo, TIPO_IA[o.tipo] || o.tipo, o.herramienta, o.que_hace, (o.pasos || []).join(', '), o.ahorro_min ?? '', o.esfuerzo, o.disponibilidad === 'aprobada' ? 'Aprobada' : 'Requiere aprobación', o.supervision])), ''
+      ] : []),
       '#### Plan de implantación', '',
       tabla(['Fase', 'Acciones', 'Plazo'], (j.plan_implantacion || []).map(f => [f.fase, (f.acciones || []).join(', '), f.plazo])), '',
       '#### Riesgos del cambio', '', lista(j.riesgos_cambio), ''
@@ -127,7 +162,8 @@ const SECCIONES = {
     '#### Qué no funciona', '', lista(j.que_no_funciona), '',
     '#### Decisiones a tomar ahora', '', tabla(['Decisión', 'Por qué'], (j.decisiones_ahora || []).map(d => [d.decision, d.por_que])), '',
     '#### Pueden esperar', '', lista(j.decisiones_pueden_esperar), '',
-    '#### Riesgos a 30-90 días', '', lista(j.riesgos_30_90_dias), ''
+    '#### Riesgos a 30-90 días', '', lista(j.riesgos_30_90_dias), '',
+    ...(j.apuesta_ia ? ['#### Inteligencia artificial: por dónde empezar', '', j.apuesta_ia, ''] : [])
   ].join('\n')
 }
 

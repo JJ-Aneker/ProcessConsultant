@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, useCallback } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { Button, Alert, Spin, Tag, Tooltip, App as AntdApp } from 'antd'
-import { ArrowLeftOutlined, DownloadOutlined, ReloadOutlined, LockOutlined, EditOutlined, UpOutlined } from '@ant-design/icons'
+import { ArrowLeftOutlined, DownloadOutlined, ReloadOutlined, LockOutlined, EditOutlined, UpOutlined, FileWordOutlined } from '@ant-design/icons'
+import ExportarWord from '../components/ExportarWord'
 import { api } from '../services/api'
 import { HERRAMIENTAS, FORM_BASICO } from '../config/herramientas'
 import { faltantes } from '../config/formularios'
@@ -24,6 +25,7 @@ export default function Consulta() {
   const [ejecutando, setEjecutando] = useState(false)
   const [error, setError] = useState(null)
   const [formAbierto, setFormAbierto] = useState(null) // null = automático
+  const [wordAbierto, setWordAbierto] = useState(false)
 
   const expRef = useRef(null)
   const timer = useRef(null)
@@ -155,8 +157,10 @@ export default function Consulta() {
         </div>
         <div className="header-actions">
           <Button icon={<DownloadOutlined />} onClick={() => descargarMarkdownConsulta(exp, herramienta, FORM_BASICO)}>Exportar Markdown</Button>
+          <Button type="primary" icon={<FileWordOutlined />} disabled={!r?.json} onClick={() => setWordAbierto(true)}>Exportar Word</Button>
         </div>
       </div>
+      <ExportarWord exp={exp} open={wordAbierto} onClose={() => setWordAbierto(false)} tipoDoc={herramienta.titulo} />
 
       <div className="paso-cuerpo">
         <div className="paso-intro">

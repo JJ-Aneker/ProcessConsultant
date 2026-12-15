@@ -6,7 +6,7 @@ export const FORM_GENERAL = [
   { id: 'area_negocio', label: 'Área de negocio', type: 'select', required: true, options: ['ITCG', 'IPSG', 'Transversal (ambas)'] },
   {
     id: 'funcion', label: 'Función', type: 'select', required: true,
-    options: ['Business Operations', 'Finance', 'RRHH', 'Service', 'Legal y cumplimiento', 'Marketing', 'Ventas', 'Supply chain y logística', 'IT', 'Sostenibilidad', 'Otra']
+    options: ['Business Operations', 'Finance', 'Finance · Bid Center', 'RRHH', 'Service', 'Legal y cumplimiento', 'Marketing', 'Ventas', 'Supply chain y logística', 'IT', 'Sostenibilidad', 'Otra']
   },
   { id: 'funcion_otra', label: '¿Cuál?', type: 'texto', required: true, showIf: d => d.funcion === 'Otra' },
   { id: 'pais', label: 'País', type: 'select', required: true, options: ['España', 'Portugal', 'Ambos'] },

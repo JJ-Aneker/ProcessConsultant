@@ -50,5 +50,13 @@ export const api = {
   guardar: (id, { datos, resultados, estado }) => request('PUT', `/api/expedientes/${id}`, { datos, resultados, estado }),
   duplicar: (id) => request('POST', `/api/expedientes/${id}/duplicar`),
   borrar: (id) => request('DELETE', `/api/expedientes/${id}`),
-  analizar: (id, paso) => request('POST', `/api/analisis/${id}/paso/${paso}`)
+  analizar: (id, paso) => request('POST', `/api/analisis/${id}/paso/${paso}`),
+  portadas: () => request('GET', '/api/portadas'),
+  // Sube un PNG de portada a Supabase Storage (bucket compartido con TheJTool)
+  subirPortada: async (file) => {
+    const firma = await request('POST', '/api/portadas/subida', { nombre: file.name })
+    const { error } = await supabase.storage.from('document-uploads').uploadToSignedUrl(firma.path, firma.token, file, { contentType: 'image/png' })
+    if (error) throw new Error(`No se pudo subir la portada: ${error.message}`)
+    return firma
+  }
 }

@@ -55,11 +55,11 @@ export const MOCKS = {
   optimizacion: {
     resumen: 'Se elimina la búsqueda manual de la oferta y la mayoría de escalados al comercial. El pedido se valida contra una lista única y solo sube al comercial si supera el umbral.',
     proceso_futuro: [
-      { n: 1, accion: 'El pedido entra por un formulario y se guarda en Therefore', rol: 'Partner', sistema: 'Microsoft Forms + Therefore', automatizable: true, herramienta: 'Power Automate', cambio: 'nuevo' },
-      { n: 2, accion: 'Validar precios contra la lista de ofertas aprobadas', rol: 'Gestor de pedidos', sistema: 'Therefore', automatizable: true, herramienta: 'Power Automate', cambio: 'modificado' },
-      { n: 3, accion: 'Aprobar descuentos bajo umbral; escalar solo los superiores', rol: 'Gestor de pedidos', sistema: 'Teams (aprobaciones)', automatizable: false, herramienta: 'Teams', cambio: 'modificado' },
-      { n: 4, accion: 'Grabar el pedido en el ERP', rol: 'Gestor de pedidos', sistema: 'ERP', automatizable: false, herramienta: '', cambio: 'igual' },
-      { n: 5, accion: 'Confirmación automática al partner', rol: 'Gestor de pedidos', sistema: 'Outlook', automatizable: true, herramienta: 'Power Automate', cambio: 'modificado' }
+      { n: 1, accion: 'El pedido entra por un formulario y se guarda en Therefore', rol: 'Partner', sistema: 'Microsoft Forms + Therefore', tiempo_min: 3, automatizable: true, herramienta: 'Power Automate', cambio: 'nuevo' },
+      { n: 2, accion: 'Validar precios contra la lista de ofertas aprobadas', rol: 'Gestor de pedidos', sistema: 'Therefore', tiempo_min: 5, automatizable: true, herramienta: 'Power Automate', cambio: 'modificado' },
+      { n: 3, accion: 'Aprobar descuentos bajo umbral; escalar solo los superiores', rol: 'Responsable comercial', sistema: 'Teams (aprobaciones)', tiempo_min: 10, automatizable: false, herramienta: 'Teams', cambio: 'modificado' },
+      { n: 4, accion: 'Grabar el pedido en el ERP', rol: 'Gestor de pedidos', sistema: 'ERP', tiempo_min: 20, automatizable: false, herramienta: '', cambio: 'igual' },
+      { n: 5, accion: 'Confirmación automática al partner', rol: 'Gestor de pedidos', sistema: 'Outlook', tiempo_min: 2, automatizable: true, herramienta: 'Power Automate', cambio: 'modificado' }
     ],
     pasos_eliminados: [{ paso_actual: 1, motivo: 'El pedido ya no llega como adjunto de email: entra estructurado por formulario.' }],
     mejoras: [
@@ -69,10 +69,15 @@ export const MOCKS = {
       { id: 'M4', tipo: 'fondo', descripcion: 'Integrar el formulario con el ERP', pasos_afectados: [1, 4], beneficio: 'Sin regrabar datos', esfuerzo: 'alto', plazo: '> 6 meses', requiere_emea: true }
     ],
     comparativa: { pasos_antes: 5, pasos_despues: 5, tiempo_antes_min: 105, tiempo_despues_min: 40, estimado: true },
+    oportunidades_ia: [
+      { id: 'IA1', titulo: 'Resumen del pedido con Copilot en Outlook', pasos: [1, 2], tipo: 'asistente', herramienta: 'Microsoft Copilot en Outlook', que_hace: 'Resume el email del partner y señala referencias, cantidades y descuentos pedidos antes de validar.', beneficio: 'El gestor ve de un vistazo qué revisar y no se le pasan líneas.', ahorro_min: 4, esfuerzo: 'bajo', disponibilidad: 'aprobada', supervision: 'El gestor comprueba el resumen contra el pedido original.' },
+      { id: 'IA2', titulo: 'Comparación de precios con Copilot en Excel', pasos: [2], tipo: 'analisis', herramienta: 'Microsoft Copilot en Excel', que_hace: 'Compara las líneas del pedido con la oferta aprobada y marca las diferencias.', beneficio: 'Validación en minutos y menos errores de precio.', ahorro_min: 8, esfuerzo: 'bajo', disponibilidad: 'aprobada', supervision: 'El gestor decide si una diferencia se aprueba o se escala.' },
+      { id: 'IA3', titulo: 'Lectura automática de pedidos en PDF', pasos: [1], tipo: 'extraccion', herramienta: 'AI Builder (Power Automate)', que_hace: 'Extrae los datos de los pedidos que aún lleguen en PDF y los pasa al formulario.', beneficio: 'Elimina la copia manual de pedidos que no usan el formulario.', ahorro_min: 10, esfuerzo: 'medio', disponibilidad: 'requiere_aprobacion', supervision: 'El gestor valida los campos extraídos antes de grabar.' }
+    ],
     plan_implantacion: [
-      { fase: 'Fase 1 · Reglas', acciones: ['M1', 'M2'], plazo: 'Mes 1' },
-      { fase: 'Fase 2 · Ofertas', acciones: ['M3'], plazo: 'Meses 2-3' },
-      { fase: 'Fase 3 · Integración', acciones: ['M4'], plazo: 'Pendiente de EMEA' }
+      { fase: 'Fase 1 · Reglas', acciones: ['M1', 'M2', 'IA1'], plazo: 'Mes 1' },
+      { fase: 'Fase 2 · Ofertas', acciones: ['M3', 'IA2'], plazo: 'Meses 2-3' },
+      { fase: 'Fase 3 · Integración', acciones: ['M4', 'IA3'], plazo: 'Pendiente de EMEA' }
     ],
     riesgos_cambio: ['Partners que sigan enviando pedidos por email', 'La integración con el ERP necesita aprobación de EMEA'],
     ...comunes()
@@ -120,6 +125,7 @@ export const MOCKS = {
     ],
     decisiones_pueden_esperar: ['Integración del formulario con el ERP (requiere EMEA)'],
     riesgos_30_90_dias: ['Pico de pedidos al cierre del trimestre', 'Ausencia del gestor que conoce las ofertas'],
+    apuesta_ia: 'La IA puede ahorrar unos 22 minutos por pedido (estimado) en lectura y validación, siempre con revisión del gestor. Conviene empezar por la comparación de precios con Copilot en Excel, que ya está aprobado y es el paso más lento. La lectura automática de PDF requiere aprobación previa.',
     ...comunes()
   }
 }
