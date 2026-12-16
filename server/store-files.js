@@ -31,6 +31,11 @@ export async function listar(owner) {
   return items.sort((a, b) => (b.actualizado || '').localeCompare(a.actualizado || ''))
 }
 
+export async function listarBiblioteca(owner) {
+  const todos = await listar(null)
+  return todos.filter(e => (e.tipo || 'completo') === 'completo' && (e.autor === owner?.email || e.datos?.publicacion?.publicado))
+}
+
 export async function leer(id) {
   try {
     return JSON.parse(await fs.readFile(file(id), 'utf8'))

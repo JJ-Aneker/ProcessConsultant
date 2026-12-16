@@ -1,0 +1,383 @@
+// Contenido de la ayuda y del manual de uso.
+// Cada tema: { titulo, resumen, bloques: [{ titulo, puntos: [texto] }] }.
+// El botón de ayuda elige el tema según la pantalla (ver temaDeRuta).
+
+export const TEMAS = {
+  inicio: {
+    titulo: 'Inicio',
+    resumen: 'Desde aquí empiezas un análisis nuevo, abres el ejemplo o vas a la biblioteca.',
+    bloques: [
+      {
+        titulo: 'Qué puedes hacer',
+        puntos: [
+          '«Nuevo análisis» crea un análisis completo en seis pasos: datos, captura, diagnóstico, optimización, control y salidas.',
+          '«Ver un ejemplo» abre el proceso «Preparar oferta a cliente» con los formularios ya rellenos. Es la forma más rápida de ver cómo funciona.',
+          '«Biblioteca de procesos» muestra tus análisis y los que han publicado otras personas, con un panel de indicadores.',
+          'Los módulos sueltos sirven si solo necesitas una parte: documentar un proceso, analizar un problema, optimizar o crear una checklist.'
+        ]
+      },
+      {
+        titulo: 'Tus cifras',
+        puntos: [
+          'Cuando tienes análisis, el inicio muestra cuántos llevas, las horas al año que se podrían liberar y los casos de uso de IA propuestos.',
+          'Son estimaciones de la IA a partir de lo que contaste, no mediciones.'
+        ]
+      }
+    ]
+  },
+
+  expedientes: {
+    titulo: 'Mis análisis',
+    resumen: 'La lista de tus análisis completos, con su avance paso a paso.',
+    bloques: [
+      {
+        titulo: 'La lista',
+        puntos: [
+          'Los puntos de avance indican el estado de cada paso: gris pendiente, rojo generado sin aprobar, verde aprobado y naranja desactualizado.',
+          'El icono de compartir junto al nombre indica que el análisis está publicado en la biblioteca.',
+          'Busca por proceso, área o función con el buscador.'
+        ]
+      },
+      {
+        titulo: 'Acciones',
+        puntos: [
+          '«Nuevo análisis» crea uno vacío; «Crear ejemplo» crea una copia del ejemplo para practicar.',
+          'Duplicar crea una copia para analizar un proceso parecido sin empezar de cero.',
+          'Borrar elimina el análisis. No se puede deshacer.'
+        ]
+      }
+    ]
+  },
+
+  'paso-0': {
+    titulo: 'Paso 0 · Datos del análisis',
+    resumen: 'Qué proceso vas a analizar, de qué área y qué quieres conseguir.',
+    bloques: [
+      {
+        titulo: 'Cómo rellenarlo',
+        puntos: [
+          'Los campos con asterisco son obligatorios. Hasta que estén completos no se puede pasar a la IA.',
+          'Elige bien el área (ITCG, IPSG o transversal) y la función: la IA usa el contexto de Canon Iberia de esa función.',
+          'En el objetivo, di qué quieres conseguir con tus palabras: reducir tiempo, quitar errores, depender menos de una persona…',
+          'La frecuencia y el volumen sirven para calcular las horas al año que se pueden liberar.'
+        ]
+      },
+      {
+        titulo: 'Guardado',
+        puntos: [
+          'Todo se guarda solo. Junto al título verás «Guardado», «Cambios sin guardar» o «Guardando…».',
+          'Pulsa «Continuar» para ir al paso 1.'
+        ]
+      }
+    ]
+  },
+
+  'paso-1': {
+    titulo: 'Paso 1 · Capturar el proceso',
+    resumen: 'Cuenta cómo se hace hoy. La IA lo ordena tal cual, sin mejorarlo todavía.',
+    bloques: [
+      {
+        titulo: 'Qué escribir',
+        puntos: [
+          'Explica el proceso como se lo contarías a un compañero nuevo, aunque sea desordenado: quién hace qué, con qué sistema y cuánto tarda.',
+          'Usa roles («gestor de pedidos»), no nombres de personas.',
+          'Si hay excepciones o atajos que se hacen en la práctica, cuéntalos: son los que más información dan.'
+        ]
+      },
+      {
+        titulo: 'Qué devuelve la IA',
+        puntos: [
+          'El proceso actual paso a paso, con roles, sistemas y tiempos, y un flujo de trabajo por roles.',
+          'Señales de alerta: decisiones mal ubicadas, pasos que sobran o dependencias de una persona.',
+          'Preguntas sobre lo que falta. Pulsa «Completar en el formulario» para añadirlo.'
+        ]
+      },
+      {
+        titulo: 'Revisar y aprobar',
+        puntos: [
+          'Haz clic en el lápiz de cualquier texto para corregirlo.',
+          'Cuando esté bien, pulsa «Aprobar». Los pasos siguientes usan solo resultados aprobados.'
+        ]
+      }
+    ]
+  },
+
+  'paso-2': {
+    titulo: 'Paso 2 · Diagnosticar',
+    resumen: 'Cuenta qué falla. La IA busca las causas y ordena las acciones por impacto.',
+    bloques: [
+      {
+        titulo: 'Qué escribir',
+        puntos: [
+          'Describe los problemas que notas: retrasos, errores, reprocesos, quejas. No hace falta saber la causa.',
+          'Si tienes datos (cuántas veces pasa, cuánto tarda), añádelos.'
+        ]
+      },
+      {
+        titulo: 'Qué devuelve la IA',
+        puntos: [
+          'Separa síntomas de causas y las clasifica por capa: proceso, roles, decisiones, sistemas, comunicación o externa.',
+          'Acciones con impacto y esfuerzo, y una matriz de prioridades: «Hacer ya», «Planificar», «Si sobra tiempo» y «Descartar por ahora».',
+          'Haz clic en una casilla de la matriz para filtrar las acciones.'
+        ]
+      },
+      {
+        titulo: 'Requisito',
+        puntos: ['Necesita el proceso actual (paso 1) aprobado.']
+      }
+    ]
+  },
+
+  'paso-3': {
+    titulo: 'Paso 3 · Optimizar',
+    resumen: 'Indica qué se puede cambiar y cuánto. La IA diseña el proceso futuro.',
+    bloques: [
+      {
+        titulo: 'Qué escribir',
+        puntos: [
+          'Qué se puede tocar y qué no: sistemas fijos, normas de EMEA, presupuesto, plazos.',
+          'Ideas que ya tengáis, aunque sean parciales.'
+        ]
+      },
+      {
+        titulo: 'Qué devuelve la IA',
+        puntos: [
+          'El proceso optimizado, con pasos nuevos, modificados o iguales, y la comparación con el actual en el flujo de trabajo.',
+          'Mejoras rápidas y mejoras de fondo, con una hoja de ruta por fases.',
+          'Oportunidades de IA: herramienta, qué hace, ahorro estimado y qué revisa una persona.',
+          'Gráficos de antes y después: tiempo por ejecución, pasos y tiempo por rol.'
+        ]
+      },
+      {
+        titulo: 'IA con herramientas aprobadas',
+        puntos: [
+          'La IA propone primero herramientas aprobadas por la empresa (hoy, Microsoft Copilot).',
+          'Cualquier otra se marca como «Requiere aprobación»: no la uses hasta que IT la apruebe.',
+          'En el flujo, el interruptor «Resaltar IA y automatización» marca los pasos donde entran.'
+        ]
+      },
+      {
+        titulo: 'Requisito',
+        puntos: ['Necesita aprobados el proceso actual y el diagnóstico.']
+      }
+    ]
+  },
+
+  'paso-4': {
+    titulo: 'Paso 4 · Controlar',
+    resumen: 'Una checklist objetiva (sí / no) para comprobar que el proceso optimizado se cumple.',
+    bloques: [
+      {
+        titulo: 'Cómo funciona',
+        puntos: [
+          'No hay que rellenar nada: pulsa «Generar checklist».',
+          'Cada punto se puede comprobar con un sí o un no. Úsala en revisiones o auditorías internas.',
+          'Necesita el proceso optimizado aprobado.'
+        ]
+      }
+    ]
+  },
+
+  'paso-5': {
+    titulo: 'Paso 5 · Salidas',
+    resumen: 'El SOP para quien ejecuta el proceso y el informe ejecutivo para la dirección del área.',
+    bloques: [
+      {
+        titulo: 'Qué se genera',
+        puntos: [
+          'SOP: el procedimiento paso a paso para el equipo. Necesita aprobados el proceso optimizado y la checklist.',
+          'Informe ejecutivo: qué funciona, qué no, decisiones para ahora y riesgos. Necesita aprobados captura, diagnóstico y optimización.'
+        ]
+      },
+      {
+        titulo: 'Exportar',
+        puntos: [
+          '«Exportar Word» genera el documento con el estilo del Document Generator de TheJTool: portada, ficha, índice, gráficos y contraportada.',
+          'Puedes elegir el análisis completo o solo el informe ejecutivo, y la portada (también subir una propia en PNG).',
+          '«Exportar Markdown» descarga el texto para pegarlo en otras herramientas.'
+        ]
+      }
+    ]
+  },
+
+  biblioteca: {
+    titulo: 'Biblioteca de procesos',
+    resumen: 'Tus análisis completos y los que otras personas han publicado, con un panel de indicadores.',
+    bloques: [
+      {
+        titulo: 'Filtros',
+        puntos: [
+          'Busca por proceso, área o autor, filtra por área y función, y elige «Todos», «Míos» o «De otros».',
+          'Todos los indicadores y gráficos se recalculan con los filtros.'
+        ]
+      },
+      {
+        titulo: 'Indicadores',
+        puntos: [
+          'Tiempo liberable al año: minutos ahorrados por ejecución por ejecuciones al año. Las ejecuciones salen del volumen o, si no hay, de la frecuencia.',
+          'Dónde están las causas, sistemas y señales de alerta que se repiten entre procesos, y herramientas de IA propuestas.',
+          'Pasa el ratón por las barras para ver el detalle. Son estimaciones de la IA.'
+        ]
+      },
+      {
+        titulo: 'Acciones y comparación',
+        puntos: [
+          '«Acciones en toda la organización» lista lo que hay que hacer ya, las mejoras rápidas y los casos de IA de todos los procesos.',
+          'Marca entre dos y cuatro procesos en la tabla y pulsa «Comparar» para verlos lado a lado.',
+          'Haz clic en un proceso para abrirlo.'
+        ]
+      },
+      {
+        titulo: 'Publicar un análisis',
+        puntos: [
+          'Dentro de tu análisis, activa «Publicar en la biblioteca».',
+          'El resto de usuarios lo verá y podrá editarlo o duplicarlo en sus análisis. Solo tú puedes retirarlo o borrarlo.',
+          'Si abres uno de otra persona, «Duplicar en mis análisis» crea una copia tuya para adaptarla sin tocar el original.'
+        ]
+      }
+    ]
+  },
+
+  modulo: {
+    titulo: 'Módulos sueltos',
+    resumen: 'Para cuando solo necesitas una parte del análisis, sin los seis pasos.',
+    bloques: [
+      {
+        titulo: 'Los cuatro módulos',
+        puntos: [
+          'Documentar un proceso: convierte tu explicación en el proceso tal como se hace hoy.',
+          'Analizar un problema: separa el síntoma de la causa y ordena las acciones por impacto.',
+          'Optimizar un proceso: revisa tiempos, pasos manuales y cuellos de botella, y propone el proceso mejorado.',
+          'Checklist de control: crea una checklist objetiva (sí / no) para comprobar si un proceso se cumple.'
+        ]
+      },
+      {
+        titulo: 'Cómo se usan',
+        puntos: [
+          'Pulsa «Nueva consulta», rellena el formulario y pide el resultado a la IA.',
+          'La lista guarda tus consultas anteriores de ese módulo.',
+          'Si el problema es grande o afecta a varias áreas, mejor un análisis completo.'
+        ]
+      }
+    ]
+  },
+
+  consulta: {
+    titulo: 'Consulta de un módulo',
+    resumen: 'Rellena el formulario y la IA devuelve el resultado de este módulo.',
+    bloques: [
+      {
+        titulo: 'Cómo funciona',
+        puntos: [
+          'Completa los campos obligatorios y pulsa el botón de la IA. Puede tardar hasta un minuto.',
+          'Corrige cualquier texto del resultado con el lápiz.',
+          'Si cambias los datos después de generar el resultado, verás un aviso: pulsa «Volver a generar» para que lo tenga en cuenta.',
+          '«Exportar Word» descarga el resultado con el formato corporativo.'
+        ]
+      }
+    ]
+  }
+}
+
+// Temas generales: aparecen en el manual y al final del panel de ayuda.
+export const GENERALES = {
+  'primeros-pasos': {
+    titulo: 'Primeros pasos',
+    resumen: 'Cómo sacar partido a la herramienta la primera vez.',
+    bloques: [
+      {
+        titulo: 'En cinco minutos',
+        puntos: [
+          'Entra con tu usuario de TheJTool.',
+          'Pulsa «Ver un ejemplo» en el inicio y recorre los seis pasos para ver qué devuelve la IA en cada uno.',
+          'Elige un proceso tuyo que te quite tiempo cada semana y crea un «Nuevo análisis».',
+          'Calcula una tarde para un análisis completo: la mayor parte es contar el proceso y revisar lo que propone la IA.'
+        ]
+      },
+      {
+        titulo: 'Cómo avanza un análisis',
+        puntos: [
+          'En cada paso rellenas un formulario, la IA genera un resultado y tú lo revisas y lo apruebas.',
+          'Un paso solo se puede generar cuando los anteriores que necesita están aprobados. El motivo aparece junto al botón.',
+          'Si cambias algo de un paso anterior, los resultados que dependen de él se marcan como «Desactualizado». Vuelve a generarlos o apruébalos igualmente si el cambio no les afecta.'
+        ]
+      }
+    ]
+  },
+  'ia-datos': {
+    titulo: 'IA y protección de datos',
+    resumen: 'Qué hace la IA con lo que escribes y qué no debes incluir.',
+    bloques: [
+      {
+        titulo: 'Qué no escribir',
+        puntos: [
+          'Datos personales de clientes o empleados.',
+          'Información confidencial que no deba salir del área.',
+          'Usa roles («responsable comercial»), no nombres.'
+        ]
+      },
+      {
+        titulo: 'Cómo trabaja la IA',
+        puntos: [
+          'Usa Claude en AWS Bedrock (UE) desde el servidor. Las credenciales nunca llegan al navegador.',
+          'Conoce el contexto de Canon Iberia: EMEA, ITCG e IPSG, Bid Center, SFDC, CPQ, Oracle R12 y Therefore.',
+          'Las cifras (tiempos, ahorro, horas al año) son estimaciones. Revísalas antes de presentarlas.',
+          'La IA propone; las decisiones sobre precios, descuentos y compromisos con clientes o EMEA siempre las toma una persona.'
+        ]
+      }
+    ]
+  },
+  preguntas: {
+    titulo: 'Preguntas frecuentes',
+    resumen: 'Problemas habituales y cómo resolverlos.',
+    bloques: [
+      {
+        titulo: 'El botón de la IA está desactivado',
+        puntos: ['Pasa el ratón por encima: indica si faltan campos obligatorios o qué paso anterior tienes que aprobar.']
+      },
+      {
+        titulo: 'La IA tarda o da un error',
+        puntos: ['Puede tardar hasta un minuto. Si falla, vuelve a intentarlo; lo que habías escrito no se pierde.']
+      },
+      {
+        titulo: 'Alguien ha cambiado mi análisis publicado',
+        puntos: ['Los análisis publicados los puede editar cualquier usuario. Bajo el título verás quién hizo la última edición. Si no quieres cambios, retira la publicación.']
+      },
+      {
+        titulo: 'El resultado no se parece a mi proceso',
+        puntos: ['Corrige los textos con el lápiz, o vuelve al formulario con «Ver o editar datos», añade lo que falta y pulsa «Volver a generar».']
+      },
+      {
+        titulo: 'Cambiar el aspecto',
+        puntos: ['En el pie del menú lateral, pulsa tu usuario y elige «Apariencia»: oscuro, claro o informe ejecutivo.']
+      }
+    ]
+  }
+}
+
+// Orden del manual
+export const MANUAL = [
+  { id: 'primeros-pasos', tema: GENERALES['primeros-pasos'] },
+  { id: 'inicio', tema: TEMAS.inicio },
+  { id: 'expedientes', tema: TEMAS.expedientes },
+  ...[0, 1, 2, 3, 4, 5].map(n => ({ id: `paso-${n}`, tema: TEMAS[`paso-${n}`] })),
+  { id: 'biblioteca', tema: TEMAS.biblioteca },
+  { id: 'modulo', tema: TEMAS.modulo },
+  { id: 'consulta', tema: TEMAS.consulta },
+  { id: 'ia-datos', tema: GENERALES['ia-datos'] },
+  { id: 'preguntas', tema: GENERALES.preguntas }
+]
+
+// Tema de ayuda según la ruta actual
+export function temaDeRuta(pathname, search) {
+  if (pathname === '/') return 'inicio'
+  if (pathname === '/expedientes') return 'expedientes'
+  if (pathname.startsWith('/expedientes/')) {
+    const n = Math.min(5, Math.max(0, Number(new URLSearchParams(search).get('paso') ?? 0) || 0))
+    return `paso-${n}`
+  }
+  if (pathname.startsWith('/biblioteca')) return 'biblioteca'
+  if (pathname.startsWith('/herramientas/')) return 'modulo'
+  if (pathname.startsWith('/consultas/')) return 'consulta'
+  return 'primeros-pasos'
+}

@@ -1,7 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Button, Tag } from 'antd'
-import { PlusOutlined, RightOutlined, FileSearchOutlined, ExperimentOutlined } from '@ant-design/icons'
+import {
+  PlusOutlined, RightOutlined, FileSearchOutlined, ExperimentOutlined, BookOutlined,
+  ApartmentOutlined, AimOutlined, RobotOutlined, FileWordOutlined, ArrowRightOutlined
+} from '@ant-design/icons'
 import { api, getUsuario } from '../services/api'
 import { useCrearExpediente, rutaDe } from './Expedientes'
 import { LISTA_HERRAMIENTAS, HERRAMIENTAS } from '../config/herramientas'
@@ -22,68 +25,145 @@ const getFormattedDate = () => {
 }
 
 const PASOS_TEXTO = [
-  ['Datos del análisis', 'Qué proceso, de qué área y qué quieres conseguir'],
-  ['Capturar proceso', 'Cómo se hace hoy, paso a paso'],
+  ['Datos', 'Qué proceso, de qué área y qué quieres conseguir'],
+  ['Capturar', 'Cómo se hace hoy, paso a paso'],
   ['Diagnosticar', 'Qué falla y por qué'],
-  ['Optimizar', 'El proceso futuro y las mejoras'],
+  ['Optimizar', 'El proceso futuro, las mejoras y la IA'],
   ['Controlar', 'Checklist para verificar que se cumple'],
-  ['Salidas', 'SOP e informe ejecutivo']
+  ['Salidas', 'SOP e informe ejecutivo en Word']
+]
+
+const BENEFICIOS = [
+  { icon: <ApartmentOutlined />, titulo: 'Tu proceso, a la vista', texto: 'El flujo de trabajo por roles, con tiempos, sistemas y los puntos donde se atasca.' },
+  { icon: <AimOutlined />, titulo: 'Causas, no síntomas', texto: 'Por qué falla de verdad y qué hacer primero, ordenado por impacto y esfuerzo.' },
+  { icon: <RobotOutlined />, titulo: 'IA donde aporta', texto: 'Casos de uso concretos con Copilot y el ahorro estimado. Las decisiones siguen siendo de las personas.' },
+  { icon: <FileWordOutlined />, titulo: 'Listo para dirección', texto: 'Informe ejecutivo, SOP y checklist en Word con el formato corporativo.' }
 ]
 
 const ESTADO = { borrador: 'Borrador', en_curso: 'En curso', completado: 'Completado' }
+const nf = new Intl.NumberFormat('es-ES')
+
+// Dibujo decorativo: un flujo de trabajo por carriles con una mejora y un caso de IA
+function Ilustracion() {
+  const carriles = [
+    ['Ventas', [['Oferta', 1], ['Revisión', 0]]],
+    ['Bid Center', [['Pliego', 2, 'ia']]],
+    ['Business Ops', [['Pedido', 3]]]
+  ]
+  return (
+    <div className="home-ilus" aria-hidden="true">
+      {carriles.map(([rol, pasos], i) => (
+        <div key={rol} className="home-ilus-carril">
+          <span className="home-ilus-rol">{rol}</span>
+          <div className="home-ilus-pasos" style={{ paddingLeft: `${i * 22}%` }}>
+            {pasos.map(([t, c, ia]) => (
+              <span key={t} className={`home-ilus-nodo c${c} ${ia ? 'ia' : ''}`}>
+                {t}{ia && <RobotOutlined />}
+              </span>
+            ))}
+          </div>
+        </div>
+      ))}
+      <div className="home-ilus-kpis">
+        <span><b>−37 %</b> tiempo</span>
+        <span><b>3</b> casos de IA</span>
+        <span><b>5</b> mejoras rápidas</span>
+      </div>
+      <span className="home-ilus-nota">Ejemplo ilustrativo</span>
+    </div>
+  )
+}
 
 export default function Home() {
   const navigate = useNavigate()
   const { crear, creando, crearEjemplo, creandoEjemplo } = useCrearExpediente()
   const [recientes, setRecientes] = useState([])
+  const [biblioteca, setBiblioteca] = useState([])
   const [estado, setEstado] = useState(null)
 
   useEffect(() => {
     api.listar().then(setRecientes).catch(() => {})
+    api.biblioteca().then(setBiblioteca).catch(() => {})
     api.estado().then(setEstado).catch(() => setEstado({ ok: false }))
   }, [])
+
+  // Cifras de tus análisis completos (estimaciones de la IA)
+  const cifras = useMemo(() => {
+    const mios = biblioteca.filter(p => p.propio)
+    return {
+      analisis: mios.length,
+      horas: mios.reduce((s, p) => s + (p.horasAnio || 0), 0),
+      ia: mios.reduce((s, p) => s + (p.ia?.length || 0), 0),
+      publicados: biblioteca.filter(p => !p.propio).length
+    }
+  }, [biblioteca])
 
   const nombre = (getUsuario().split('@')[0] || '').replace(/^\w/, c => c.toUpperCase())
 
   return (
     <div className="home">
-      <div className="header-main">
-        <div>
-          <h1 className="header-title">{getGreeting()}{nombre ? `, ${nombre}` : ''}</h1>
-          <p className="header-subtitle">
-            {getFormattedDate()} · Analizador de procesos Canon Iberia
-            {estado && (
-              <span className="ia-estado">
-                {estado.ok === false ? ' · Backend sin conexión' : estado.mock ? ' · IA en modo simulado' : estado.credenciales === false ? ' · Faltan las credenciales de AWS' : ` · IA: ${estado.modelo}`}
-              </span>
-            )}
+      <section className="home-hero" aria-labelledby="home-titulo">
+        <div className="home-hero-texto">
+          <p className="home-eyebrow">{getGreeting()}{nombre ? `, ${nombre}` : ''} · {getFormattedDate()}</p>
+          <h1 id="home-titulo" className="home-hero-titulo">Tus procesos, analizados en una tarde</h1>
+          <p className="home-hero-sub">
+            Cuenta cómo trabajas hoy. La IA, que conoce cómo funciona Canon Iberia, encuentra las causas de los problemas,
+            diseña el proceso mejorado, propone dónde usar Copilot y te entrega el informe en Word.
           </p>
+          <div className="home-hero-cta">
+            <Button type="primary" size="large" icon={<PlusOutlined />} onClick={crear} loading={creando}>Nuevo análisis</Button>
+            <Button size="large" icon={<ExperimentOutlined />} onClick={crearEjemplo} loading={creandoEjemplo}>Ver un ejemplo</Button>
+            <Button size="large" type="text" icon={<BookOutlined />} onClick={() => navigate('/biblioteca')}>Biblioteca de procesos</Button>
+          </div>
+          {estado && (
+            <p className="ia-estado">
+              {estado.ok === false ? 'Backend sin conexión' : estado.mock ? 'IA en modo simulado' : estado.credenciales === false ? 'Faltan las credenciales de AWS' : `IA conectada · ${estado.modelo}`}
+            </p>
+          )}
         </div>
-        <div className="header-actions" style={{ display: 'flex', gap: 8 }}>
-          <Button icon={<ExperimentOutlined />} onClick={crearEjemplo} loading={creandoEjemplo}>Crear ejemplo</Button>
-          <Button type="primary" icon={<PlusOutlined />} onClick={crear} loading={creando}>Nuevo análisis</Button>
-        </div>
-      </div>
+        <Ilustracion />
+      </section>
+
+      {cifras.analisis > 0 && (
+        <section className="home-cifras" aria-label="Tus cifras">
+          <div><b>{cifras.analisis}</b><span>análisis completos</span></div>
+          <div><b>{cifras.horas ? `${nf.format(cifras.horas)} h` : '—'}</b><span>al año que se pueden liberar (estimado)</span></div>
+          <div><b>{cifras.ia}</b><span>casos de uso de IA propuestos</span></div>
+          <button type="button" className="home-cifras-link" onClick={() => navigate('/biblioteca')}>
+            {cifras.publicados ? `${cifras.publicados} análisis de otras áreas en la biblioteca` : 'Ver el panel de la biblioteca'} <ArrowRightOutlined />
+          </button>
+        </section>
+      )}
+
+      <section aria-labelledby="home-beneficios">
+        <h2 id="home-beneficios" className="home-section-title">Qué te llevas</h2>
+        <ul className="home-beneficios">
+          {BENEFICIOS.map(b => (
+            <li key={b.titulo}>
+              <span className="home-beneficio-icono" aria-hidden="true">{b.icon}</span>
+              <span className="cell-title">{b.titulo}</span>
+              <span className="cell-sub">{b.texto}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="home-como">
+        <h2 id="home-como" className="home-section-title">Cómo funciona · 6 pasos, tú apruebas cada uno</h2>
+        <ol className="home-camino">
+          {PASOS_TEXTO.map(([t, s], i) => (
+            <li key={t}>
+              <span className="home-paso-n">{i}</span>
+              <span className="cell-title">{t}</span>
+              <span className="cell-sub">{s}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
 
       <div className="home-grid">
-        <section className="home-section" aria-labelledby="home-como">
-          <h2 id="home-como" className="home-section-title">Análisis completo · 6 pasos</h2>
-          <ol className="home-pasos">
-            {PASOS_TEXTO.map(([t, s], i) => (
-              <li key={t}>
-                <span className="home-paso-n">{i}</span>
-                <span className="cell-stack">
-                  <span className="cell-title">{t}</span>
-                  <span className="cell-sub">{s}</span>
-                </span>
-              </li>
-            ))}
-          </ol>
-        </section>
-
         <section className="home-section" aria-labelledby="home-herr">
-          <h2 id="home-herr" className="home-section-title">Módulos de análisis</h2>
-          <p className="cell-sub" style={{ margin: '0 0 8px' }}>Cada módulo cubre una parte del análisis, con su propio formulario.</p>
+          <h2 id="home-herr" className="home-section-title">¿Solo necesitas una parte? Módulos sueltos</h2>
           <ul className="home-actions">
             {LISTA_HERRAMIENTAS.map(h => (
               <li key={h.key}>
@@ -101,10 +181,7 @@ export default function Home() {
         </section>
 
         <section className="home-section" aria-labelledby="home-recent">
-          <div className="home-section-head">
-            <h2 id="home-recent" className="home-section-title">Análisis recientes</h2>
-
-          </div>
+          <h2 id="home-recent" className="home-section-title">Análisis recientes</h2>
           {recientes.length > 0 ? (
             <ul className="home-actions">
               {recientes.slice(0, 6).map(r => (
@@ -124,7 +201,7 @@ export default function Home() {
           ) : (
             <div className="home-empty">
               <p>Todavía no has analizado ningún proceso.</p>
-              <p>Para ver cómo funciona, pulsa «Crear ejemplo»: abre el proceso «Preparar oferta a cliente» con los formularios ya rellenos.</p>
+              <p>Para ver cómo funciona, pulsa «Ver un ejemplo»: abre el proceso «Preparar oferta a cliente» con los formularios ya rellenos.</p>
             </div>
           )}
         </section>

@@ -36,6 +36,7 @@ async function request(method, url, body) {
     const err = new Error(data?.detalle || data?.error || `Error ${res.status}`)
     err.status = res.status
     err.code = data?.error
+    err.data = data
     throw err
   }
   return data
@@ -47,10 +48,13 @@ export const api = {
   crear: (tipo = 'completo') => request('POST', '/api/expedientes', { tipo }),
   crearEjemplo: (clave = 'preparar-oferta', tipo = 'completo') => request('POST', `/api/expedientes/ejemplo/${clave}`, { tipo }),
   leer: (id) => request('GET', `/api/expedientes/${id}`),
-  guardar: (id, { datos, resultados, estado }) => request('PUT', `/api/expedientes/${id}`, { datos, resultados, estado }),
+  // `base`: versión sobre la que se edita; si alguien guardó después, el servidor responde 409 (conflicto)
+  guardar: (id, { datos, resultados, estado, base }) => request('PUT', `/api/expedientes/${id}`, { datos, resultados, estado, base }),
   duplicar: (id) => request('POST', `/api/expedientes/${id}/duplicar`),
   borrar: (id) => request('DELETE', `/api/expedientes/${id}`),
   analizar: (id, paso) => request('POST', `/api/analisis/${id}/paso/${paso}`),
+  publicar: (id, publicado) => request('POST', `/api/expedientes/${id}/publicar`, { publicado }),
+  biblioteca: () => request('GET', '/api/biblioteca'),
   portadas: () => request('GET', '/api/portadas'),
   // Sube un PNG de portada a Supabase Storage (bucket compartido con TheJTool)
   subirPortada: async (file) => {

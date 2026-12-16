@@ -11,6 +11,7 @@ import { EJEMPLOS, ejemploHerramienta } from './ejemplos.js'
 import { buildSystemPrompt, buildUserPrompt, buildUserPromptHerramienta, HERRAMIENTAS, PASOS_IA, REQUISITOS, ORDEN } from './prompts.js'
 import { ejecutarPaso, ValidacionError, isMock, modelId, credencialesOk } from './bedrock.js'
 import portadas from './portadas.js'
+import { resumen as resumenBiblioteca, publicado } from './biblioteca.js'
 
 // Contexto de empresa: se lee una vez al arrancar
 const NOMBRE_CONTEXTO = process.env.CONTEXTO_EMPRESA_PATH || 'documents/Contexto de empresa Canon Iberia.md'
@@ -28,7 +29,10 @@ app.use(express.json({ limit: '2mb' }))
 
 const owner = (req) => ({ email: req.usuario, id: req.userId })
 
-async function cargarPropio(req, res) {
+// Permisos sobre un expediente:
+// - 'editar': su autor y, si es un análisis completo publicado en la biblioteca, cualquier usuario.
+// - 'autor': solo su autor (publicar, retirar y borrar).
+async function cargar(req, res, permiso = 'editar') {
   let exp
   try {
     exp = await store.leer(req.params.id)
@@ -37,9 +41,23 @@ async function cargarPropio(req, res) {
     return null
   }
   if (!exp) { res.status(404).json({ error: 'no_encontrado' }); return null }
-  if (!store.esPropio(exp, owner(req))) { res.status(403).json({ error: 'prohibido' }); return null }
+  const propio = store.esPropio(exp, owner(req))
+  const compartido = store.tipoDe(exp) === 'completo' && publicado(exp)
+  if (!propio && (permiso === 'autor' || !compartido)) {
+    res.status(403).json({ error: 'prohibido', detalle: permiso === 'autor' ? 'Solo el autor del análisis puede hacer esto.' : 'Este análisis no es tuyo ni está publicado en la biblioteca.' })
+    return null
+  }
   return exp
 }
+
+const conPropio = (exp, req) => ({ ...exp, propio: store.esPropio(exp, owner(req)) })
+
+// Quién tocó el análisis por última vez (útil en los compartidos)
+const marcarEdicion = (exp, req) => {
+  exp.datos = { ...exp.datos, ultima_edicion: { por: req.usuario, fecha: new Date().toISOString() } }
+}
+
+const mismaVersion = (a, b) => new Date(a).getTime() === new Date(b).getTime()
 
 const wrap = (fn) => (req, res) => fn(req, res).catch(e => {
   console.error(e)
@@ -80,6 +98,7 @@ app.get('/api/expedientes', wrap(async (req, res) => {
     area: e.datos?.general?.area_negocio || '',
     funcion: e.datos?.general?.funcion || '',
     estado: e.estado,
+    publicado: publicado(e),
     creado: e.creado,
     actualizado: e.actualizado,
     pasos: Object.fromEntries(Object.entries(e.resultados || {}).map(([k, r]) => [k, { aprobado: !!r.aprobado, desactualizado: !!r.desactualizado }]))
@@ -107,36 +126,76 @@ app.post('/api/expedientes/ejemplo/:clave', wrap(async (req, res) => {
 }))
 
 app.get('/api/expedientes/:id', wrap(async (req, res) => {
-  const exp = await cargarPropio(req, res)
-  if (exp) res.json(exp)
+  const exp = await cargar(req, res)
+  if (exp) res.json(conPropio(exp, req))
 }))
 
-// Guarda datos de formularios y ediciones/aprobaciones de resultados
+// Guarda datos de formularios y ediciones/aprobaciones de resultados.
+// `base` es la versión (fecha de actualización) sobre la que editaba el navegador: si otra
+// persona ha guardado después, se rechaza con 409 para no pisar sus cambios.
 app.put('/api/expedientes/:id', wrap(async (req, res) => {
-  const exp = await cargarPropio(req, res)
+  const exp = await cargar(req, res)
   if (!exp) return
-  const { datos, resultados, estado } = req.body || {}
-  if (datos && typeof datos === 'object') exp.datos = datos
+  const { datos, resultados, estado, base } = req.body || {}
+  if (base && !mismaVersion(base, exp.actualizado)) {
+    const quien = exp.datos?.ultima_edicion?.por
+    return res.status(409).json({
+      error: 'conflicto',
+      detalle: `${quien && quien !== req.usuario ? quien : 'Otra sesión'} ha guardado cambios en este análisis mientras lo editabas.`,
+      expediente: conPropio(exp, req)
+    })
+  }
+  // La publicación en la biblioteca solo cambia con /publicar
+  if (datos && typeof datos === 'object') exp.datos = { ...datos, publicacion: exp.datos?.publicacion }
   if (resultados && typeof resultados === 'object') exp.resultados = resultados
   if (['borrador', 'en_curso', 'completado'].includes(estado)) exp.estado = estado
+  marcarEdicion(exp, req)
   await store.guardar(exp)
-  res.json(exp)
+  res.json(conPropio(exp, req))
 }))
 
-app.post('/api/expedientes/:id/duplicar', wrap(async (req, res) => {
-  const orig = await cargarPropio(req, res)
-  if (!orig) return
+function copiaDe(orig, req) {
   const copia = store.nuevoExpediente(owner(req), store.tipoDe(orig))
   copia.datos = structuredClone(orig.datos)
+  delete copia.datos.publicacion
+  delete copia.datos.ultima_edicion
   copia.datos.general = { ...copia.datos.general, nombre_proceso: `${orig.datos?.general?.nombre_proceso || 'Proceso'} (copia)` }
   copia.resultados = structuredClone(orig.resultados || {})
   copia.estado = orig.estado === 'completado' ? 'en_curso' : orig.estado
+  return copia
+}
+
+app.post('/api/expedientes/:id/duplicar', wrap(async (req, res) => {
+  const orig = await cargar(req, res)
+  if (!orig) return
+  const copia = copiaDe(orig, req)
   await store.guardar(copia)
   res.status(201).json(copia)
 }))
 
+// Publicar o retirar un análisis completo de la biblioteca de procesos.
+// Publicado, cualquier usuario puede verlo y editarlo; solo el autor puede publicarlo o retirarlo.
+app.post('/api/expedientes/:id/publicar', wrap(async (req, res) => {
+  const exp = await cargar(req, res, 'autor')
+  if (!exp) return
+  if (store.tipoDe(exp) !== 'completo') return res.status(400).json({ error: 'tipo', detalle: 'Solo se publican análisis completos' })
+  const si = !!req.body?.publicado
+  exp.datos = { ...exp.datos, publicacion: si ? { publicado: true, fecha: new Date().toISOString(), por: req.usuario } : { publicado: false } }
+  await store.guardar(exp)
+  res.json({ publicacion: exp.datos.publicacion, actualizado: exp.actualizado })
+}))
+
+// ---- Biblioteca de procesos ----
+// Tus análisis completos más los que otros han publicado. Todos se abren en el editor.
+app.use('/api/biblioteca', requireUsuario)
+
+app.get('/api/biblioteca', wrap(async (req, res) => {
+  const items = await store.listarBiblioteca(owner(req))
+  res.json(items.map(e => resumenBiblioteca(e, store.esPropio(e, owner(req)))))
+}))
+
 app.delete('/api/expedientes/:id', wrap(async (req, res) => {
-  const exp = await cargarPropio(req, res)
+  const exp = await cargar(req, res, 'autor')
   if (!exp) return
   await store.borrar(exp.id)
   res.status(204).end()
@@ -147,7 +206,7 @@ app.post('/api/analisis/:id/paso/:paso', wrap(async (req, res) => {
   const { paso } = req.params
   if (!PASOS_IA.includes(paso)) return res.status(400).json({ error: 'paso', detalle: `Paso no válido: ${paso}` })
 
-  const exp = await cargarPropio(req, res)
+  const exp = await cargar(req, res)
   if (!exp) return
   const tipo = store.tipoDe(exp)
 
@@ -193,9 +252,10 @@ app.post('/api/analisis/:id/paso/:paso', wrap(async (req, res) => {
   } else {
     actual.estado = 'completado'
   }
+  marcarEdicion(actual, req)
   await store.guardar(actual)
 
-  res.json({ json: resultado.json, uso: resultado.uso, expediente: actual })
+  res.json({ json: resultado.json, uso: resultado.uso, expediente: conPropio(actual, req) })
 }))
 
 export default app

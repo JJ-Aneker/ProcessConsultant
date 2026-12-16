@@ -1,6 +1,6 @@
 # Especificación funcional: Analizador de Procesos Canon Iberia (TheJProcessConsultant)
 
-Versión 1.0 · 14/12/2026
+Versión 1.1 · 16/12/2026 (1.0: 14/12/2026)
 
 Documento para implementar con Claude Code. Describe los formularios, los prompts y los formatos de respuesta del analizador. Es independiente del framework: la estética sigue a TheJTool.
 
@@ -40,15 +40,19 @@ Un análisis = un expediente. Se guarda completo (JSON) para poder retomarlo.
 ```json
 {
   "id": "uuid",
+  "tipo": "completo | documentar | diagnostico | optimizar | control",
   "creado": "2026-12-14T21:30:00Z",
   "actualizado": "2026-12-14T21:45:00Z",
-  "autor": "nombre o email del usuario",
+  "autor": "email del usuario",
+  "user_id": "id del usuario (Supabase) o null en modo local",
   "estado": "borrador | en_curso | completado",
   "datos": {
     "general":     { },
     "captura":     { },
     "diagnostico": { },
-    "optimizacion":{ }
+    "optimizacion":{ },
+    "publicacion": { "publicado": true, "fecha": "...", "por": "email" },
+    "ultima_edicion": { "por": "email", "fecha": "..." }
   },
   "resultados": {
     "captura":     { "json": { }, "aprobado": true,  "desactualizado": false, "fecha": "..." },
@@ -60,6 +64,11 @@ Un análisis = un expediente. Se guarda completo (JSON) para poder retomarlo.
   }
 }
 ```
+
+- Los módulos sueltos (`tipo` distinto de `completo`) guardan `datos.general` y `datos.modulo`, y un único resultado.
+- `datos.publicacion` solo lo cambia el autor (publicar o retirar). `datos.ultima_edicion` lo escribe el servidor en cada guardado.
+- Cada guardado envía la versión de partida (`actualizado`). Si otra persona guardó después, el servidor responde 409 (conflicto) con la versión actual.
+- Almacenamiento: tabla `pc_expedientes` de Supabase; sin Supabase, un JSON por expediente en `data/expedientes` (solo uso local).
 
 ---
 
@@ -90,7 +99,7 @@ Tipos: `texto` (una línea), `area` (texto largo), `select`, `multi` (selección
 | `pasos` | Pasos tal como se hacen hoy | lista | sí | Columnas: paso (texto), quién (texto), sistema o herramienta (texto), tiempo aprox. en minutos (número, opcional). Mínimo 2 filas. Ayuda: «Escríbelo como lo harías hoy, aunque esté desordenado» |
 | `descripcion_libre` | Si te resulta más fácil, cuéntalo con tus palabras | area | no | Alternativa o complemento a `pasos` |
 | `roles` | Roles y equipos que intervienen | lista | sí | Columnas: rol, equipo/área, interno o externo (select: Interno Canon · EMEA · Partner/canal · Cliente · Proveedor) |
-| `sistemas` | Sistemas y herramientas | multi + texto | no | Opciones: Excel · Email · Outlook/Teams · ERP · CRM · Therefore · uniFLOW · SharePoint · Herramienta EMEA · Papel · Otra (texto) |
+| `sistemas` | Sistemas y herramientas | multi + texto | no | Opciones: Excel · Email · Outlook/Teams · SFDC · CPQ · Oracle R12 (ERP) · Therefore · uniFLOW · SharePoint · Herramienta EMEA · Papel · Otra (texto) |
 | `frecuencia` | ¿Cada cuánto se ejecuta? | select | sí | Varias veces al día · Diaria · Semanal · Mensual · Trimestral · Anual · Bajo demanda |
 | `volumen` | Volumen aproximado por periodo | texto | no | Ej.: «200 pedidos/mes» |
 | `documentacion` | ¿Existe documentación del proceso? | select | sí | No · Sí, desactualizada · Sí, al día |
@@ -115,7 +124,7 @@ Tipos: `texto` (una línea), `area` (texto largo), `select`, `multi` (selección
 | id | Etiqueta | Tipo | Oblig. | Opciones / ayuda |
 |---|---|---|---|---|
 | `restricciones` | ¿Qué NO se puede cambiar? | multi + texto | sí | Sistemas corporativos · Normas EMEA · Requisitos legales · Contratos con clientes/partners · Presupuesto · Plantilla · Ninguna · Otra (texto) |
-| `herramientas_disponibles` | Herramientas que ya tenemos y podríamos usar | multi + texto | no | Microsoft 365 / Teams · Power Automate · Copilot · Therefore · uniFLOW · SharePoint · Otra |
+| `herramientas_disponibles` | Herramientas que ya tenemos y podríamos usar | multi + texto | no | Microsoft 365 / Teams · Power Automate · Copilot · Therefore · uniFLOW · SFDC · CPQ · Otra (texto) |
 | `ambicion` | Nivel de cambio aceptable | select | sí | Ajustes rápidos · Rediseño parcial · Rediseño completo |
 | `plazo` | Plazo para notar mejoras | select | sí | < 1 mes · 1–3 meses · 3–6 meses · > 6 meses |
 | `prioridad` | Lo más importante a mejorar | select | sí | Tiempo · Calidad/errores · Coste · Control · Experiencia del cliente |
@@ -439,14 +448,24 @@ paso ∈ captura | diagnostico | optimizacion | control | sop | informe
   y sus portadas de Supabase (bucket `document-uploads`). Se puede exportar el expediente
   completo o solo el informe ejecutivo, con o sin gráficos.
 - Lista de expedientes del usuario: buscar, duplicar, borrar.
+- Inicio: accesos a «Nuevo análisis», «Ver un ejemplo» (crea el ejemplo «Preparar oferta a cliente» con los formularios rellenos), la biblioteca y los módulos sueltos. Si el usuario ya tiene análisis, muestra sus cifras estimadas: análisis, horas al año que se podrían liberar y casos de uso de IA, y cuántos análisis de otras áreas hay en la biblioteca.
+- Ayuda en cada pantalla: botón «?» fijo abajo a la derecha (o tecla F1) que abre la ayuda de la pantalla o del paso en el que está el usuario, con acceso al resto de temas.
+- Manual de uso (`/ayuda`): todos los temas de ayuda en una página, con índice lateral. El contenido está en `src/config/ayuda.js`.
+- **Biblioteca de procesos** (adelantada de la fase 2): reúne los análisis completos del usuario y los que otros han publicado.
+  - Cada autor decide si publica su análisis («Publicar en la biblioteca»). Publicado, cualquier usuario lo abre en el mismo editor y puede ver y cambiar los formularios, generar y editar resultados, aprobarlos, exportarlo o duplicarlo en sus análisis. Solo el autor puede retirarlo de la biblioteca o borrarlo.
+  - En la cabecera se indica que está compartido, quién es el autor y quién lo editó por última vez.
+  - Si dos personas lo editan a la vez, el segundo guardado detecta el cambio del otro y pregunta si cargar su versión o guardar la propia encima (no se pisan cambios sin avisar).
+  - Panel de dirección con filtros por área, función y autor: procesos, tiempo liberable al año (minutos ahorrados × ejecuciones al año, según volumen o frecuencia), reducción media, acciones para hacer ya, mejoras y oportunidades de IA.
+  - Patrones entre áreas: causas por capa, sistemas y señales de alerta que se repiten, herramientas de IA propuestas.
+  - Tablas de acciones de toda la organización (hacer ya, mejoras rápidas, IA) y comparación de hasta 4 procesos.
 
 ---
 
 ## 9. Seguridad y datos
 
-- Acceso con la autenticación corporativa (Entra ID / SSO) si es posible.
+- Acceso con la autenticación corporativa (Entra ID / SSO) si es posible. En el MVP se entra con los usuarios aprobados de TheJTool (Supabase).
 - Avisar en el formulario: «No incluyas datos personales de clientes ni de empleados, ni información confidencial que no deba salir del área».
-- Expedientes visibles solo para su autor (y, en el futuro, para quien él comparta).
+- Expedientes visibles solo para su autor, salvo que los publique en la biblioteca (entonces todos los usuarios aprobados pueden verlos y editarlos). Solo el autor puede publicarlos, retirarlos o borrarlos.
 - Retención y ubicación de los datos (región AWS) a validar con IT y protección de datos.
 
 ---
@@ -468,5 +487,4 @@ paso ∈ captura | diagnostico | optimizacion | control | sop | informe
 - Subir documentos existentes del proceso (procedimientos, diagramas) como entrada adicional.
 - Diagrama BPMN o de flujo generado a partir de `proceso_futuro`.
 - Paso de training interno (Prompt 9 de la guía).
-- Biblioteca de procesos ya analizados por área, para reutilizar y comparar.
 - Versión como agente de Copilot reutilizando estos mismos prompts.

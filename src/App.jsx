@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { BrowserRouter, Routes, Route, useNavigate, useLocation, useParams } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, useNavigate, useLocation, useParams } from 'react-router-dom'
 import { Layout, Menu, Dropdown, Spin } from 'antd'
 import {
   HomeOutlined,
@@ -11,7 +11,9 @@ import {
   SunOutlined,
   MoonOutlined,
   FileTextOutlined,
-  CheckOutlined
+  CheckOutlined,
+  BookOutlined,
+  QuestionCircleOutlined
 } from '@ant-design/icons'
 import { useTheme } from './hooks/useTheme'
 import { getUsuario, setUsuario } from './services/api'
@@ -22,10 +24,13 @@ import './styles/analizador.css'
 import Home from './views/Home'
 import Expedientes from './views/Expedientes'
 import Expediente from './views/Expediente'
+import Biblioteca from './views/Biblioteca'
 import Consulta from './views/Consulta'
 import { LISTA_HERRAMIENTAS, HERRAMIENTAS } from './config/herramientas'
 import Identificacion from './views/Identificacion'
 import Placeholder from './views/Placeholder'
+import Manual from './views/Manual'
+import BotonAyuda from './components/Ayuda'
 
 const { Content } = Layout
 
@@ -38,12 +43,21 @@ const getMenuItems = () => [
   { type: 'divider' },
   { key: 'analisis-header', type: 'group', label: 'Análisis completo' },
   { key: 'expedientes', icon: <FolderOpenOutlined />, label: 'Mis análisis', path: '/expedientes' },
+  { key: 'biblioteca', icon: <BookOutlined />, label: 'Biblioteca de procesos', path: '/biblioteca' },
   { type: 'divider' },
   { key: 'herramientas-header', type: 'group', label: 'Módulos de análisis' },
-  ...LISTA_HERRAMIENTAS.map(h => ({ key: `h-${h.key}`, icon: h.icon, label: h.corto, path: `/herramientas/${h.key}` }))
+  ...LISTA_HERRAMIENTAS.map(h => ({ key: `h-${h.key}`, icon: h.icon, label: h.corto, path: `/herramientas/${h.key}` })),
+  { type: 'divider' },
+  { key: 'ayuda', icon: <QuestionCircleOutlined />, label: 'Manual de uso', path: '/ayuda' }
 ]
 
 // Historial de una herramienta: se remonta al cambiar de herramienta
+// Enlaces antiguos a la ficha de la biblioteca: ahora los publicados se abren en el editor
+function AnalisisBiblioteca() {
+  const { id } = useParams()
+  return <Navigate to={`/expedientes/${id}`} replace />
+}
+
 function HerramientaRoute() {
   const { tipo } = useParams()
   if (!HERRAMIENTAS[tipo]) return <Placeholder title="Herramienta no encontrada" status="—" />
@@ -105,6 +119,7 @@ function AppContent() {
   const menuItems = getMenuItems()
 
   const getSelectedKey = () => {
+    if (location.pathname.startsWith('/biblioteca') || location.state?.desde === 'biblioteca') return ['biblioteca']
     if (location.pathname.startsWith('/expedientes')) return ['expedientes']
     const h = location.pathname.match(/^\/herramientas\/([^/]+)/)
     if (h) return [`h-${h[1]}`]
@@ -315,11 +330,15 @@ function AppContent() {
             <Route path="/" element={<Home />} />
             <Route path="/expedientes" element={<Expedientes key="completo" tipo="completo" />} />
             <Route path="/expedientes/:id" element={<Expediente />} />
+            <Route path="/biblioteca" element={<Biblioteca />} />
+            <Route path="/biblioteca/:id" element={<AnalisisBiblioteca />} />
             <Route path="/herramientas/:tipo" element={<HerramientaRoute />} />
             <Route path="/consultas/:id" element={<Consulta />} />
+            <Route path="/ayuda" element={<Manual />} />
             <Route path="*" element={<Placeholder title="Página no encontrada" status="—" />} />
           </Routes>
         </Content>
+        <BotonAyuda />
       </div>
     </div>
   )

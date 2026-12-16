@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, useCallback } from 'react'
-import { useParams, useNavigate, useSearchParams } from 'react-router-dom'
-import { Button, Alert, Spin, Tag, Tooltip, App as AntdApp } from 'antd'
+import { useParams, useNavigate, useSearchParams, useLocation } from 'react-router-dom'
+import { Button, Alert, Spin, Tag, Tooltip, Switch, App as AntdApp } from 'antd'
 import {
   ArrowLeftOutlined, DownloadOutlined, ThunderboltOutlined, CheckOutlined,
-  ReloadOutlined, ArrowRightOutlined, LockOutlined, EditOutlined, UpOutlined, FileWordOutlined
+  ReloadOutlined, ArrowRightOutlined, LockOutlined, EditOutlined, UpOutlined, FileWordOutlined,
+  CopyOutlined, TeamOutlined
 } from '@ant-design/icons'
 import ExportarWord from '../components/ExportarWord'
 import { api } from '../services/api'
@@ -62,6 +63,7 @@ export default function Expediente() {
   const { id } = useParams()
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
+  const location = useLocation()
   const { message, modal } = AntdApp.useApp()
 
   const [exp, setExp] = useState(null)
@@ -72,15 +74,20 @@ export default function Expediente() {
   const [errores, setErrores] = useState({})
   const [formAbierto, setFormAbierto] = useState({})
   const [wordAbierto, setWordAbierto] = useState(false)
+  const [publicando, setPublicando] = useState(false)
+  const [duplicando, setDuplicando] = useState(false)
 
   const expRef = useRef(null)
   const timer = useRef(null)
   const formRef = useRef(null)
+  const cola = useRef(Promise.resolve())
+  const guardarRef = useRef(null)
 
   const paso = Math.min(5, Math.max(0, Number(params.get('paso') ?? 0) || 0))
   const pasoDef = PASOS[paso]
   const irA = (n) => {
-    setParams({ paso: String(n) })
+    // Se conserva el estado de navegación (p. ej. si se llegó desde la biblioteca)
+    setParams({ paso: String(n) }, { state: location.state })
     document.querySelector('.app-panel')?.scrollTo({ top: 0 })
   }
 
@@ -95,20 +102,55 @@ export default function Expediente() {
   }, [id])
 
   // ---- Guardado automático ----
-  const guardarYa = useCallback(async () => {
+  // Los guardados van en cola, uno detrás de otro: cada uno parte de la versión que devolvió el anterior.
+  // Si otra persona ha guardado entre medias (análisis compartido), el servidor responde «conflicto».
+  const resolverConflicto = useCallback((err) => {
+    const actual = err.data?.expediente
+    if (!actual) return
+    modal.confirm({
+      title: 'Otra persona ha cambiado este análisis',
+      content: `${err.message} Puedes cargar su versión (perderás tus últimos cambios sin guardar) o guardar los tuyos encima de los suyos.`,
+      okText: 'Cargar su versión',
+      cancelText: 'Guardar los míos encima',
+      // Que cerrar con Esc no cuente como «guardar encima»
+      keyboard: false,
+      maskClosable: false,
+      onOk: () => {
+        clearTimeout(timer.current)
+        expRef.current = actual
+        setExp(actual)
+        setGuardado('ok')
+      },
+      onCancel: () => {
+        expRef.current = { ...expRef.current, actualizado: actual.actualizado }
+        guardarRef.current().catch(() => {})
+      }
+    })
+  }, [modal])
+
+  const guardarYa = useCallback(() => {
     clearTimeout(timer.current)
-    const e = expRef.current
-    if (!e) return
-    setGuardado('guardando')
-    try {
-      await api.guardar(e.id, { datos: e.datos, resultados: e.resultados, estado: calcularEstado(e) })
-      setGuardado('ok')
-    } catch (err) {
-      setGuardado('error')
-      message.error(`No se pudo guardar: ${err.message}`)
-      throw err
-    }
-  }, [message])
+    const tarea = cola.current.catch(() => {}).then(async () => {
+      const e = expRef.current
+      if (!e) return
+      setGuardado('guardando')
+      try {
+        const r = await api.guardar(e.id, { datos: e.datos, resultados: e.resultados, estado: calcularEstado(e), base: e.actualizado })
+        // Solo cambia la versión: lo que se haya tecleado mientras tanto se conserva
+        expRef.current = { ...expRef.current, actualizado: r.actualizado, datos: { ...expRef.current.datos, ultima_edicion: r.datos?.ultima_edicion } }
+        setExp(expRef.current)
+        setGuardado('ok')
+      } catch (err) {
+        setGuardado('error')
+        if (err.code === 'conflicto') resolverConflicto(err)
+        else message.error(`No se pudo guardar: ${err.message}`)
+        throw err
+      }
+    })
+    cola.current = tarea
+    return tarea
+  }, [message, resolverConflicto])
+  guardarRef.current = guardarYa
 
   const actualizar = useCallback((next, inmediato = false) => {
     expRef.current = next
@@ -183,6 +225,37 @@ export default function Expediente() {
       cancelText: 'Cancelar',
       onOk: () => analizar(k)
     })
+  }
+
+  // Publicar en la biblioteca: lo decide el servidor; aquí solo se refleja el estado
+  const publicar = async (si) => {
+    setPublicando(true)
+    try {
+      await guardarYa()
+      const { publicacion, actualizado } = await api.publicar(id, si)
+      const e = { ...expRef.current, actualizado, datos: { ...expRef.current.datos, publicacion } }
+      expRef.current = e
+      setExp(e)
+      message.success(si ? 'Publicado en la biblioteca: el resto de usuarios puede verlo y editarlo.' : 'Retirado de la biblioteca: solo tú puedes verlo.')
+    } catch (err) {
+      if (err.code !== 'conflicto') message.error(err.message)
+    } finally {
+      setPublicando(false)
+    }
+  }
+
+  const duplicar = async () => {
+    setDuplicando(true)
+    try {
+      await guardarYa().catch(() => {})
+      const copia = await api.duplicar(id)
+      message.success('Copia creada en tus análisis. Puedes adaptarla a tu área sin tocar el original.')
+      navigate(`/expedientes/${copia.id}?paso=0`)
+    } catch (err) {
+      message.error(err.message)
+    } finally {
+      setDuplicando(false)
+    }
   }
 
   const completar = () => {
@@ -296,12 +369,18 @@ export default function Expediente() {
 
   const todosAprobados = pasoDef.ia.length > 0 && pasoDef.ia.every(k => exp.resultados?.[k]?.aprobado && !exp.resultados?.[k]?.desactualizado)
 
+  // Análisis de otra persona publicado en la biblioteca: se edita igual, pero sin publicar ni borrar
+  const ajeno = exp.propio === false
+  const desdeBiblioteca = ajeno || location.state?.desde === 'biblioteca'
+  const ue = exp.datos?.ultima_edicion
+  const fmtFecha = (f) => new Date(f).toLocaleString('es-ES', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+
   return (
     <div className="expediente">
       <div className="header-main">
         <div style={{ minWidth: 0 }}>
-          <button type="button" className="btn-link volver" onClick={() => navigate('/expedientes')}>
-            <ArrowLeftOutlined /> Mis análisis
+          <button type="button" className="btn-link volver" onClick={() => navigate(desdeBiblioteca ? '/biblioteca' : '/expedientes')}>
+            <ArrowLeftOutlined /> {desdeBiblioteca ? 'Biblioteca de procesos' : 'Mis análisis'}
           </button>
           <h1 className="header-title">{g.nombre_proceso || 'Nuevo análisis'}</h1>
           <p className="header-subtitle">
@@ -310,8 +389,27 @@ export default function Expediente() {
               {{ ok: 'Guardado', pendiente: 'Cambios sin guardar', guardando: 'Guardando…', error: 'Error al guardar' }[guardado]}
             </span>
           </p>
+          {(ajeno || exp.datos?.publicacion?.publicado) && (
+            <p className="compartido-info">
+              <TeamOutlined />{' '}
+              {ajeno ? <>Compartido por <b>{exp.autor}</b>. Los cambios que hagas los verán todos.</> : 'Compartido en la biblioteca: el resto de usuarios puede editarlo.'}
+              {ue?.por && ue.fecha && <span className="compartido-ultima"> Última edición: {ue.por === exp.autor && !ajeno ? 'tú' : ue.por}, {fmtFecha(ue.fecha)}.</span>}
+            </p>
+          )}
         </div>
         <div className="header-actions">
+          {ajeno ? (
+            <Tooltip title="Crea una copia en tus análisis para adaptarla sin tocar el original.">
+              <Button icon={<CopyOutlined />} loading={duplicando} onClick={duplicar}>Duplicar en mis análisis</Button>
+            </Tooltip>
+          ) : (
+            <Tooltip title="Si lo publicas, el resto de usuarios lo verá en la Biblioteca de procesos y podrá editarlo o duplicarlo. Solo tú puedes retirarlo o borrarlo.">
+              <label className="publicar">
+                <Switch size="small" checked={!!exp.datos?.publicacion?.publicado} loading={publicando} onChange={publicar} />
+                <span>Publicar en la biblioteca</span>
+              </label>
+            </Tooltip>
+          )}
           <Button icon={<DownloadOutlined />} onClick={() => descargarMarkdown(exp)}>Exportar Markdown</Button>
           <Tooltip title={hayAlgunResultado ? null : 'Todavía no hay resultados que exportar'}>
             <Button type="primary" icon={<FileWordOutlined />} disabled={!hayAlgunResultado} onClick={() => guardarYa().catch(() => {}).finally(() => setWordAbierto(true))}>Exportar Word</Button>

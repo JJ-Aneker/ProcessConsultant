@@ -36,6 +36,7 @@ export const listar = async (owner, tipo) => {
   const items = await impl().listar(owner, tipo)
   return tipo ? items.filter(e => tipoDe(e) === tipo) : items
 }
+export const listarBiblioteca = (owner) => impl().listarBiblioteca(owner)
 export const leer = (id) => impl().leer(id)
 export const guardar = (exp) => impl().guardar(exp)
 export const borrar = (id) => impl().borrar(id)

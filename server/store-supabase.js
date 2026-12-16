@@ -41,6 +41,17 @@ export async function listar(owner, tipo) {
   return (data || []).map(desdeFila)
 }
 
+// Análisis completos del usuario y los que otros han publicado en la biblioteca
+export async function listarBiblioteca(owner) {
+  let q = getAdmin().from(TABLA).select('*').eq('tipo', 'completo').order('updated_at', { ascending: false })
+  q = owner.id
+    ? q.or(`user_id.eq.${owner.id},datos->publicacion->>publicado.eq.true`)
+    : q.eq('datos->publicacion->>publicado', 'true')
+  const { data, error } = await q
+  fallo(error, 'biblioteca')
+  return (data || []).map(desdeFila)
+}
+
 export async function leer(id) {
   if (!ID_RE.test(id)) throw new Error('Identificador no válido')
   const { data, error } = await getAdmin().from(TABLA).select('*').eq('id', id).maybeSingle()

@@ -1,7 +1,7 @@
 import { useEffect, useState, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Button, Input, Table, Tag, Tooltip, App as AntdApp, Empty } from 'antd'
-import { PlusOutlined, CopyOutlined, DeleteOutlined, SearchOutlined, ExperimentOutlined } from '@ant-design/icons'
+import { PlusOutlined, CopyOutlined, DeleteOutlined, SearchOutlined, ExperimentOutlined, ShareAltOutlined } from '@ant-design/icons'
 import { api } from '../services/api'
 import { HERRAMIENTAS } from '../config/herramientas'
 import '../styles/analizador.css'
@@ -115,7 +115,7 @@ export default function Expedientes({ tipo = 'completo' }) {
       key: 'nombre',
       render: (_v, r) => (
         <div className="cell-stack">
-          <span className="cell-title">{r.nombre}</span>
+          <span className="cell-title">{r.nombre} {r.publicado && <Tooltip title="Publicado en la biblioteca"><ShareAltOutlined className="bib-publicado" /></Tooltip>}</span>
           <span className="cell-sub">{[r.area, r.funcion].filter(Boolean).join(' · ') || 'Sin datos todavía'}</span>
         </div>
       )

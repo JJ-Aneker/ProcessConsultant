@@ -88,6 +88,35 @@ Se pueden elegir, subir una nueva, usar la de por defecto o ninguna. Los gráfic
 incluyen como imágenes con la paleta ejecutiva. Al abrir el documento, Word pide
 actualizar campos para rellenar el índice.
 
+## Biblioteca de procesos
+
+En el menú, «Biblioteca de procesos» reúne tus análisis completos y los que otros han
+publicado (interruptor «Publicar en la biblioteca» en cada análisis). Tiene un panel de
+dirección con filtros, patrones que se repiten entre áreas y comparación de procesos.
+Los análisis publicados los puede abrir y editar cualquier usuario en el mismo editor
+(formularios, resultados de IA, aprobaciones) o duplicarlos; solo el autor puede retirarlos
+o borrarlos. Cada guardado lleva la versión de partida (`base`): si otra persona guardó
+después, el servidor responde 409 y el editor pregunta qué versión conservar. La publicación
+y la última edición se guardan en `datos.publicacion` y `datos.ultima_edicion`: no hace
+falta migrar la tabla.
+
+## Ayuda y manual
+
+- Botón «?» fijo abajo a la derecha en todas las pantallas (o tecla F1): abre un panel con
+  la ayuda de la pantalla actual y, dentro de un análisis, del paso en el que estás.
+- «Manual de uso» en el menú lateral (`/ayuda`): todos los temas en una página, con índice.
+- Todo el texto está en `src/config/ayuda.js`. Si cambia una pantalla, actualiza su tema ahí.
+
+## Documentos
+
+- `documents/Contexto de compañía y del proceso de análisis.docx`
+- `documents/Plan de la fase 2 - Analizador de procesos.docx`
+- `documents/material-comercial/`: presentación, catálogo en PDF y capturas para
+  presentar la herramienta internamente (las capturas usan datos de ejemplo).
+
+Se generan con el estilo del Document Generator de TheJTool. El contexto que usa la IA
+sigue siendo el `.md`: si cambia, hay que actualizar también el Word.
+
 ## Pendiente (fuera de este MVP)
 
 - Login corporativo (Entra ID / SSO).
