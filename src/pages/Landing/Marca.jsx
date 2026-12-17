@@ -1,20 +1,43 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { SIMBOLO, PALABRA } from './logoNagare'
 
 // Piezas de marca compartidas por la landing y las páginas de acceso.
 
 export const EMAIL_CONTACTO = 'nagare@aneker.es'
 export const MAILTO_DEMO = `mailto:${EMAIL_CONTACTO}?subject=${encodeURIComponent('Solicitud de demo de Nagare')}`
 
-// Logotipo A: tres corrientes y un punto. Los colores salen de nagare-tokens.css,
-// así cambia solo con el tema.
-export function LogoSimbolo({ size = 34 }) {
+// Símbolo del logo (versión piloto): panel, tres ondas y la línea que une los nodos.
+// Los colores salen de nagare-tokens.css, así cambia solo con el tema.
+export function LogoSimbolo({ height = 40 }) {
+  const { viewBox, panel, ondas, grosor, linea, lineaAncho, nodos, radios } = SIMBOLO
+  const [, , w, h] = viewBox.split(' ').map(Number)
   return (
-    <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true" focusable="false" className="ng-logo-svg">
-      <path d="M5 13c6-6 12 6 18 0s9-4 12-2" stroke="var(--ng-logo-1)" strokeWidth="3.2" strokeLinecap="round" fill="none" />
-      <path d="M5 21c6-6 12 6 18 0s9-4 12-2" stroke="var(--ng-logo-2)" strokeWidth="3.2" strokeLinecap="round" fill="none" />
-      <path d="M5 29c6-6 12 6 18 0" stroke="var(--ng-logo-3)" strokeWidth="3.2" strokeLinecap="round" fill="none" />
-      <circle cx="31" cy="28" r="3" fill="var(--ng-logo-dot)" />
+    <svg height={height} width={Math.round((height * w) / h)} viewBox={viewBox}
+      aria-hidden="true" focusable="false" className="ng-logo-svg">
+      <rect {...panel} fill="var(--ng-logo-panel)" />
+      <g fill="none" strokeWidth={grosor}>
+        {ondas.map((d, i) => <path key={d} d={d} stroke={`var(--ng-logo-o${i + 1})`} />)}
+      </g>
+      <path d={linea} fill="none" stroke="var(--ng-logo-linea)" strokeWidth={lineaAncho} strokeLinecap="round" />
+      {nodos.map(([cx, cy]) => (
+        <g key={cx}>
+          <circle cx={cx} cy={cy} r={radios[0]} fill="var(--ng-logo-nodo-ext)" />
+          <circle cx={cx} cy={cy} r={radios[1]} fill="var(--ng-logo-nodo-anillo)" />
+          <circle cx={cx} cy={cy} r={radios[2]} fill="var(--ng-logo-nodo-int)" />
+        </g>
+      ))}
+    </svg>
+  )
+}
+
+// La palabra «nagare» con la tipografía del logo (vectorizada)
+export function LogoPalabra({ height = 22 }) {
+  const [, , w, h] = PALABRA.viewBox.split(' ').map(Number)
+  return (
+    <svg height={height} width={Math.round((height * w) / h)} viewBox={PALABRA.viewBox}
+      aria-hidden="true" focusable="false" className="ng-logo-svg">
+      <path d={PALABRA.d} fill="var(--ng-logo-palabra)" fillRule="evenodd" />
     </svg>
   )
 }
@@ -22,8 +45,8 @@ export function LogoSimbolo({ size = 34 }) {
 export function Logo({ to = '/', onClick }) {
   return (
     <Link to={to} className="ng-logo" aria-label="Nagare, ir al inicio" onClick={onClick}>
-      <LogoSimbolo />
-      <span className="ng-logo-word">nagare</span>
+      <LogoSimbolo height={46} />
+      <LogoPalabra height={24} />
     </Link>
   )
 }

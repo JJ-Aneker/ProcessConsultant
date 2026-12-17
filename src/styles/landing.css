@@ -70,11 +70,9 @@
 .ng .ng-btn[disabled] { opacity: .55; cursor: not-allowed; }
 
 /* ── Logo ── */
-.ng .ng-logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ng-text) !important; }
+.ng .ng-logo { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ng-text) !important; }
 .ng .ng-logo:hover { color: var(--ng-text) !important; }
 .ng .ng-logo-svg { flex-shrink: 0; display: block; }
-.ng .ng-logo-word { font-family: var(--ng-font-display); font-weight: 600; font-size: 24px; letter-spacing: -0.02em; line-height: 1; }
-
 /* ── Selector de tema ── */
 .ng .ng-theme {
   display: inline-flex; gap: 2px; padding: 3px;
@@ -311,15 +309,8 @@
 
 /* ── Pie ── */
 .ng .ng-footer { background: var(--ng-footer-bg); color: var(--ng-footer-text); padding: 32px 0; font-size: 14px; }
-.ng .ng-footer {
-  --ng-logo-1: var(--ng-white);
-  --ng-logo-2: #5FB8C6;
-  --ng-logo-3: var(--ng-mist);
-  --ng-logo-dot: var(--ng-mist);
-}
 .ng .ng-footer-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 28px; }
-.ng .ng-footer-brand { display: inline-flex; align-items: center; gap: 8px; color: var(--ng-white) !important; }
-.ng .ng-footer-brand .ng-logo-word { font-size: 20px; }
+.ng .ng-footer-brand { display: inline-flex; align-items: center; gap: 10px; }
 .ng .ng-footer a { color: var(--ng-footer-link) !important; text-decoration: underline; text-underline-offset: 3px; }
 .ng .ng-footer a:hover { color: var(--ng-white) !important; }
 

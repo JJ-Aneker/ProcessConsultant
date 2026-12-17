@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import HeroDemo from './HeroDemo'
 import FAQ from './FAQ'
-import { Logo, LogoSimbolo, SelectorTema, useNgTheme, EMAIL_CONTACTO, MAILTO_DEMO } from './Marca'
+import { Logo, LogoSimbolo, LogoPalabra, SelectorTema, useNgTheme, EMAIL_CONTACTO, MAILTO_DEMO } from './Marca'
 import '../../styles/nagare-tokens.css'
 import '../../styles/landing.css'
 
@@ -286,9 +286,9 @@ export default function Landing({ sesion = false }) {
       {/* ── Pie ── */}
       <footer className="ng-footer">
         <div className="ng-container ng-footer-row">
-          <span className="ng-footer-brand">
-            <LogoSimbolo size={26} />
-            <span className="ng-logo-word">nagare</span>
+          <span className="ng-footer-brand" role="img" aria-label="Nagare">
+            <LogoSimbolo height={32} />
+            <LogoPalabra height={18} />
           </span>
           <span>The Process Consultant · Un producto de Aneker</span>
           <span>© 2026 Aneker · <a href={`mailto:${EMAIL_CONTACTO}`}>{EMAIL_CONTACTO}</a></span>

@@ -87,10 +87,16 @@
   --ng-footer-text: #AEB8CC;
   --ng-footer-link: var(--ng-mist);
 
-  --ng-logo-1: var(--ng-indigo);
-  --ng-logo-2: var(--ng-teal);
-  --ng-logo-3: var(--ng-mist);
-  --ng-logo-dot: var(--ng-teal);
+  /* Logo (versión piloto), variante clara */
+  --ng-logo-panel: #EEF2F6;
+  --ng-logo-o1: #2F5F8F;
+  --ng-logo-o2: #4F9A88;
+  --ng-logo-o3: var(--ng-ink);
+  --ng-logo-linea: var(--ng-ink);
+  --ng-logo-nodo-ext: var(--ng-white);
+  --ng-logo-nodo-anillo: var(--ng-ink);
+  --ng-logo-nodo-int: var(--ng-white);
+  --ng-logo-palabra: var(--ng-ink);
 
   --ng-error-bg: #FCE8E4;
   --ng-error-fg: #9C2F1A;
@@ -134,9 +140,18 @@
   --ng-feature-bg: var(--ng-indigo);
   --ng-closing-bg: #1C2B57;
   --ng-footer-bg: #0B1122;
+}
 
-  --ng-logo-1: var(--ng-white);
-  --ng-logo-2: #5FB8C6;
-  --ng-logo-3: var(--ng-mist);
-  --ng-logo-dot: var(--ng-mist);
+/* Logo, variante oscura: tema oscuro y pie (que siempre es oscuro) */
+.ng[data-ng-theme='dark'],
+.ng .ng-footer {
+  --ng-logo-panel: #26345D;
+  --ng-logo-o1: #6E9DCA;
+  --ng-logo-o2: #77C2A9;
+  --ng-logo-o3: #EEF1F7;
+  --ng-logo-linea: #EEF1F7;
+  --ng-logo-nodo-ext: #26345D;
+  --ng-logo-nodo-anillo: #EEF1F7;
+  --ng-logo-nodo-int: #26345D;
+  --ng-logo-palabra: var(--ng-white);
 }

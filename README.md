@@ -72,7 +72,11 @@ El producto se presenta como **Nagare · The Process Consultant** (`nagare.aneke
   (Sora + Inter, tema claro/oscuro propio). La app interna sigue con `design-tokens.css`.
 - La landing no llama a la IA ni menciona clientes: el ejemplo del hero es estático
   (`src/pages/Landing/data/heroDemo.js`).
-- Logo, favicon, apple-touch-icon e imagen Open Graph (1200×630) en `public/brand/`.
+- Logo (versión piloto) en `public/brand/`: `nagare-logo.svg|png` y `-dark` (completo, con la
+  palabra en vertical), `nagare-simbolo.svg` y `-dark` (solo el panel con las ondas), favicon,
+  apple-touch-icon e imagen Open Graph (1200×630). En la web se dibuja con `LogoSimbolo` y
+  `LogoPalabra` (`src/pages/Landing/Marca.jsx`, geometría en `logoNagare.js`) y toma los
+  colores de `nagare-tokens.css`.
 - «Solicitar una demo» abre `mailto:nagare@aneker.es`.
 
 ## Login y datos
