@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { BrowserRouter, Routes, Route, Navigate, useNavigate, useLocation, useParams } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, useNavigate, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { Layout, Menu, Dropdown, Spin } from 'antd'
 import {
   HomeOutlined,
@@ -27,7 +27,9 @@ import Expediente from './views/Expediente'
 import Biblioteca from './views/Biblioteca'
 import Consulta from './views/Consulta'
 import { LISTA_HERRAMIENTAS, HERRAMIENTAS } from './config/herramientas'
-import Identificacion from './views/Identificacion'
+import Landing from './pages/Landing/Landing'
+import Entrar, { rutaSegura } from './pages/Acceso/Entrar'
+import CrearCuenta from './pages/Acceso/CrearCuenta'
 import Placeholder from './views/Placeholder'
 import Manual from './views/Manual'
 import BotonAyuda from './components/Ayuda'
@@ -39,7 +41,7 @@ const APP_NAME = 'theJay'
 const APP_SUBTITLE = 'Process Consultant'
 
 const getMenuItems = () => [
-  { key: 'home', icon: <HomeOutlined />, label: 'Inicio', path: '/' },
+  { key: 'home', icon: <HomeOutlined />, label: 'Inicio', path: '/inicio' },
   { type: 'divider' },
   { key: 'analisis-header', type: 'group', label: 'Análisis completo' },
   { key: 'expedientes', icon: <FolderOpenOutlined />, label: 'Mis análisis', path: '/expedientes' },
@@ -64,16 +66,20 @@ function HerramientaRoute() {
   return <Expedientes key={tipo} tipo={tipo} />
 }
 
-function AppContent() {
-  const [collapsed, setCollapsed] = useState(() => {
-    try { return JSON.parse(localStorage.getItem('sidebar_collapsed')) || false } catch { return false }
-  })
-  const [isMobile, setIsMobile] = useState(() => window.innerWidth < MOBILE_BREAKPOINT)
-  const [mobileOpen, setMobileOpen] = useState(false)
+function Cargando() {
+  return <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', background: 'var(--bg-page)' }}><Spin size="large" /></div>
+}
 
+// /entrar con sesión ya abierta: a donde se quería ir (?volver=) o al inicio de la app
+function YaDentro() {
+  const [params] = useSearchParams()
+  return <Navigate to={rutaSegura(params.get('volver'))} replace />
+}
+
+// Raíz: decide entre las páginas públicas (landing, entrar, crear cuenta) y la app.
+function Raiz() {
   const navigate = useNavigate()
   const location = useLocation()
-  const { themeMode, setThemeMode } = useTheme()
   // Con Supabase el usuario sale de la sesión; sin Supabase, del email guardado en el navegador
   const [usuario, setUsuarioState] = useState(() => (supabaseActivo ? null : getUsuario()))
   const [comprobandoSesion, setComprobandoSesion] = useState(supabaseActivo)
@@ -93,6 +99,43 @@ function AppContent() {
     return () => sub?.subscription?.unsubscribe()
   }, [])
 
+  const entrar = (u) => { setUsuario(u); setUsuarioState(u) }
+  const salir = async () => {
+    if (supabaseActivo) await supabase.auth.signOut()
+    setUsuario('')
+    setUsuarioState('')
+    navigate('/', { replace: true })
+  }
+
+  const sesion = !!usuario
+  const volver = encodeURIComponent(location.pathname + location.search)
+
+  return (
+    <Routes>
+      {/* La landing se pinta enseguida aunque se esté comprobando la sesión */}
+      <Route path="/" element={sesion ? <Navigate to="/inicio" replace /> : <Landing />} />
+      <Route path="/entrar" element={comprobandoSesion ? <Cargando /> : sesion ? <YaDentro /> : <Entrar onListo={entrar} />} />
+      <Route path="/crear-cuenta" element={comprobandoSesion ? <Cargando /> : sesion ? <Navigate to="/inicio" replace /> : <CrearCuenta />} />
+      <Route path="/*" element={
+        comprobandoSesion ? <Cargando />
+          : sesion ? <AppContent usuario={usuario} onSalir={salir} />
+            : <Navigate to={`/entrar?volver=${volver}`} replace />
+      } />
+    </Routes>
+  )
+}
+
+function AppContent({ usuario, onSalir }) {
+  const [collapsed, setCollapsed] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('sidebar_collapsed')) || false } catch { return false }
+  })
+  const [isMobile, setIsMobile] = useState(() => window.innerWidth < MOBILE_BREAKPOINT)
+  const [mobileOpen, setMobileOpen] = useState(false)
+
+  const navigate = useNavigate()
+  const location = useLocation()
+  const { themeMode, setThemeMode } = useTheme()
+
   useEffect(() => {
     const onResize = () => {
       const mobile = window.innerWidth < MOBILE_BREAKPOINT
@@ -106,14 +149,6 @@ function AppContent() {
   const handleSidebarToggle = (value) => {
     setCollapsed(value)
     try { localStorage.setItem('sidebar_collapsed', JSON.stringify(value)) } catch { /* sin persistencia */ }
-  }
-
-  if (comprobandoSesion) {
-    return <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', background: 'var(--bg-page)' }}><Spin size="large" /></div>
-  }
-
-  if (!usuario) {
-    return <Identificacion onListo={(u) => { setUsuario(u); setUsuarioState(u) }} />
   }
 
   const menuItems = getMenuItems()
@@ -162,12 +197,7 @@ function AppContent() {
       key: 'logout',
       icon: <LogoutOutlined />,
       label: supabaseActivo ? 'Cerrar sesión' : 'Cambiar de usuario',
-      onClick: async () => {
-        if (supabaseActivo) await supabase.auth.signOut()
-        setUsuario('')
-        setUsuarioState('')
-        navigate('/')
-      }
+      onClick: onSalir
     }
   ]
 
@@ -327,7 +357,7 @@ function AppContent() {
           overflow: 'auto'
         }}>
           <Routes>
-            <Route path="/" element={<Home />} />
+            <Route path="/inicio" element={<Home />} />
             <Route path="/expedientes" element={<Expedientes key="completo" tipo="completo" />} />
             <Route path="/expedientes/:id" element={<Expediente />} />
             <Route path="/biblioteca" element={<Biblioteca />} />
@@ -347,7 +377,7 @@ function AppContent() {
 export default function App() {
   return (
     <BrowserRouter>
-      <AppContent />
+      <Raiz />
     </BrowserRouter>
   )
 }

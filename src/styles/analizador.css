@@ -220,32 +220,6 @@
 .avance-punto.ok { background: var(--accent-success, #2e9d5b); }
 .avance-punto.desact { background: var(--accent-warning, #d68a00); }
 
-/* ---- Identificación ---- */
-.identificacion {
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--bg-page);
-  padding: 24px;
-}
-.identificacion-card {
-  width: 100%;
-  max-width: 380px;
-  background: var(--bg-card);
-  border: 1px solid var(--border-default);
-  border-radius: 12px;
-  padding: 32px;
-  display: flex;
-  flex-direction: column;
-  color: var(--text-primary);
-}
-.identificacion-logo { width: 37px; height: 50px; object-fit: cover; border-radius: 6px; margin-bottom: 12px; }
-.identificacion-titulo { font-size: 28px; font-weight: 600; margin: 0; }
-.identificacion-sub { color: var(--text-secondary); margin: 2px 0 24px; font-size: 14px; }
-.identificacion-label { font-size: 13px; margin-bottom: 6px; color: var(--text-secondary); }
-.identificacion-ayuda { font-size: 12px; color: var(--text-muted); margin: 8px 0 20px; }
-
 /* Formulario plegado cuando ya hay resultado */
 .form-plegado {
   display: flex;

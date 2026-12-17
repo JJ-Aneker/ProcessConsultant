@@ -57,9 +57,27 @@ src/
   utils/exportMarkdown.js exportación a Markdown
 ```
 
+## Páginas públicas (Nagare)
+
+El producto se presenta como **Nagare · The Process Consultant** (`nagare.aneker.es`).
+
+| Ruta | Qué muestra |
+|---|---|
+| `/` | Landing pública (`src/pages/Landing/`). Con sesión abierta redirige a `/inicio`. |
+| `/entrar` | Iniciar sesión. Admite `?volver=/ruta` para volver a donde se quería ir. |
+| `/crear-cuenta` | Registro con Supabase `signUp`; la cuenta queda pendiente de aprobación. |
+| `/inicio` y resto | La aplicación. Sin sesión lleva a `/entrar?volver=…`. |
+
+- La identidad de las páginas públicas está en `src/styles/nagare-tokens.css` y `landing.css`
+  (Sora + Inter, tema claro/oscuro propio). La app interna sigue con `design-tokens.css`.
+- La landing no llama a la IA ni menciona clientes: el ejemplo del hero es estático
+  (`src/pages/Landing/data/heroDemo.js`).
+- Logo, favicon, apple-touch-icon e imagen Open Graph (1200×630) en `public/brand/`.
+- «Solicitar una demo» abre `mailto:nagare@aneker.es`.
+
 ## Login y datos
 
-- **Con Supabase** (el mismo proyecto que TheJTool): login con email y contraseña de TheJTool,
+- **Con Supabase** (el mismo proyecto que TheJTool): login con email y contraseña,
   solo usuarios aprobados (`profiles.approved`), y los análisis se guardan en la tabla
   `pc_expedientes`. Antes de usarlo, ejecuta una vez
   `supabase/migrations/20261215_process_consultant.sql` en Supabase → SQL Editor.
@@ -76,8 +94,13 @@ src/
 3. Despliega. Toda la API va en una función (`api/index.js`) con 300 s de límite
    (`vercel.json`), que incluye el documento de contexto de empresa.
 
-Después, en Supabase → Authentication → URL Configuration, añade la URL de Vercel si
-quieres que funcionen los enlaces de correo (recuperar contraseña).
+Después, en Supabase → Authentication → URL Configuration, añade a **Redirect URLs**
+`https://nagare.aneker.es/**` (y la URL de Vercel si se usa) para que funcionen los enlaces
+de correo: confirmación de alta y recuperar contraseña. No cambies **Site URL**: es la de
+TheJTool, que comparte el proyecto de Supabase.
+
+Dominio: `nagare.aneker.es` está asignado al proyecto `processconsultant` de Vercel. En el DNS
+de `aneker.es` (Nominalia) hace falta un `CNAME nagare → ac52a1ec27ae5d5e.vercel-dns-016.com.`
 
 ## Exportar a Word
 

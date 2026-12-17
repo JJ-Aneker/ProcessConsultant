@@ -73,7 +73,7 @@ export default function Consulta() {
   if (errorCarga || !exp || !herramienta) {
     return (
       <Alert type="error" showIcon message="No se pudo abrir la consulta" description={errorCarga || 'Esta consulta no corresponde a ninguna herramienta.'}
-        action={<Button onClick={() => navigate('/')}>Volver</Button>} />
+        action={<Button onClick={() => navigate('/inicio')}>Volver</Button>} />
     )
   }
 
