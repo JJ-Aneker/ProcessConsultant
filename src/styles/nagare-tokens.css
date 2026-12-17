@@ -28,7 +28,10 @@
   --ng-step: #7F93B4;           /* números 01–04 */
   --ng-teal: #2B6F7C;           /* brillo de la 4.ª tarjeta de seguridad */
   --ng-on-mist: #10283A;
-  --ng-amber-hover: #F5C374;
+
+  /* Curvas de movimiento: nunca ease-in en la interfaz */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 
   /* Texto sobre fondo oscuro (siempre igual, en los dos temas) */
   --ng-on-dark: #FFFFFF;
@@ -37,6 +40,7 @@
   --ng-on-dark-faint: #B9C5DB;
   --ng-on-dark-footer: #AEB8CC;
   --ng-on-dark-border: rgba(255, 255, 255, .12);
+  --ng-on-dark-border-strong: rgba(255, 255, 255, .26);
   --ng-on-dark-fill: rgba(255, 255, 255, .07);
 
   /* Tipografía */

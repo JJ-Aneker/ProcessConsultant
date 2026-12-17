@@ -30,8 +30,8 @@ export default function FAQ() {
               <summary>
                 <span>{item.question}</span>
                 <svg className="ng-faq-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                  strokeWidth="2.2" strokeLinecap="round" aria-hidden="true" focusable="false">
-                  <path d="M12 5v14M5 12h14" />
+                  strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+                  <path d="M6 9l6 6 6-6" />
                 </svg>
               </summary>
               <p>{item.answer}</p>

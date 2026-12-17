@@ -22,13 +22,24 @@ function useOrientacion() {
 
 // Pestañas de los modos de análisis: patrón ARIA tabs con activación automática.
 // Flechas arriba/abajo (o izquierda/derecha en móvil), Inicio y Fin.
+//
+// Movimiento: al cambiar con el ratón o el dedo, el panel se vuelve a montar (key) y entra
+// con la animación .is-entering. Con el teclado el cambio es inmediato: las acciones de
+// teclado no se animan. En la carga inicial tampoco hay animación.
 export default function ModesTabs({ sesion = false }) {
   const [activo, setActivo] = useState(0)
+  const [via, setVia] = useState(null) // null (carga) | 'puntero' | 'teclado'
   const tabsRef = useRef([])
   const orientacion = useOrientacion()
 
+  const elegir = (i) => {
+    setVia('puntero')
+    setActivo(i)
+  }
+
   const ir = (i) => {
     const n = (i + MODES.length) % MODES.length
+    setVia('teclado')
     setActivo(n)
     const tab = tabsRef.current[n]
     tab?.focus()
@@ -53,6 +64,7 @@ export default function ModesTabs({ sesion = false }) {
         aria-label="Modos de análisis"
         aria-orientation={orientacion}
         className="ng-modes-tabs"
+        data-teclado={via === 'teclado' ? '' : undefined}
         onKeyDown={alTeclear}
       >
         {MODES.map((m, i) => (
@@ -66,7 +78,7 @@ export default function ModesTabs({ sesion = false }) {
             aria-controls="ng-modo-panel"
             tabIndex={i === activo ? 0 : -1}
             className={`ng-modes-tab ${i === activo ? 'is-active' : ''}`}
-            onClick={() => setActivo(i)}
+            onClick={() => elegir(i)}
           >
             <span className="ng-modes-dot" aria-hidden="true" />
             {m.label}
@@ -75,17 +87,18 @@ export default function ModesTabs({ sesion = false }) {
       </div>
 
       <div
+        key={modo.id}
         role="tabpanel"
         id="ng-modo-panel"
         aria-labelledby={`ng-tab-${modo.id}`}
         tabIndex={0}
-        className="ng-modes-panel ng-dark"
+        className={`ng-modes-panel ng-dark ${via === 'puntero' ? 'is-entering' : ''}`}
       >
         <h3 className="ng-modes-title">{modo.title}</h3>
         <p className="ng-modes-text">{modo.text}</p>
         <ol className="ng-modes-list">
-          {modo.items.map(([marca, titulo, nota]) => (
-            <li key={titulo} className="ng-modes-item">
+          {modo.items.map(([marca, titulo, nota], i) => (
+            <li key={titulo} className="ng-modes-item" style={{ '--i': i }}>
               <span className="ng-modes-badge" aria-hidden="true">{marca}</span>
               <span>
                 <span className="ng-modes-item-title">{titulo}</span>

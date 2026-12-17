@@ -63,7 +63,7 @@ export default function NagareMark({
       {plate && <rect x="300" y="74" width="650" height="876" rx="56" fill={c.placa} />}
       <g transform={caja.transform}>
         {ONDAS.map((d, i) => (
-          <path key={d} d={d} fill="none" stroke={c.ondas[i]} strokeWidth={weight} />
+          <path key={d} d={d} pathLength="1" className="ng-mark-wave" fill="none" stroke={c.ondas[i]} strokeWidth={weight} />
         ))}
         {showPath && (
           <>
