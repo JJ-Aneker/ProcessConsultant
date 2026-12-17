@@ -6,11 +6,11 @@ export const FAQ_DATA = [
   },
   {
     question: '¿Necesito conectar mis sistemas?',
-    answer: 'No. Nagare trabaja con lo que le cuentas en el formulario guiado y con el contexto de tu organización que configuras una sola vez.'
+    answer: 'No. Nagare trabaja con lo que le cuentas en el formulario guiado y con el contexto de tu organización, que configuras una sola vez.'
   },
   {
     question: '¿Sustituye a un consultor?',
-    answer: 'Hace el trabajo de diagnóstico que suele ocupar las primeras semanas de una consultoría. Si quieres acompañamiento para aplicar el plan, Aneker puede ofrecerlo como servicio.'
+    answer: 'Hace el diagnóstico que suele ocupar las primeras semanas de una consultoría. Si quieres acompañamiento para aplicar el plan, Aneker puede ofrecerlo como servicio.'
   },
   {
     question: '¿Qué obtengo al final?',

@@ -1,45 +1,38 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import HeroDemo from './HeroDemo'
+import ModesTabs from './ModesTabs'
 import FAQ from './FAQ'
-import { Logo, LogoSimbolo, LogoPalabra, SelectorTema, useNgTheme, EMAIL_CONTACTO, MAILTO_DEMO } from './Marca'
+import NagareMark from './NagareMark'
+import { Logo, Marca, SelectorTema, IconoFlecha, useNgTheme, EMAIL_CONTACTO, MAILTO_DEMO } from './Marca'
 import '../../styles/nagare-tokens.css'
 import '../../styles/landing.css'
 
 const NAV = [
   { href: '#como-funciona', label: 'Cómo funciona' },
   { href: '#modos', label: 'Qué puedes hacer' },
-  { href: '#contexto', label: 'Tu empresa' },
   { href: '#confianza', label: 'Seguridad' },
   { href: '#faq', label: 'Preguntas' }
 ]
 
 const PASOS = [
-  ['01', 'Lo cuentas', 'Un formulario guiado te hace las preguntas de un consultor: quién hace cada paso, con qué sistema, cuánto se espera y qué suele fallar.'],
-  ['02', 'Nagare pone el contexto', 'Cruza tus respuestas con cómo está organizada tu empresa: áreas, roles, herramientas y circuitos de aprobación.'],
+  ['01', 'Lo cuentas', 'Un formulario guiado te hace las preguntas de un consultor: quién hace cada paso, con qué sistema y qué suele fallar.'],
+  ['02', 'Nagare pone el contexto', 'Cruza tus respuestas con cómo está organizada tu empresa: áreas, roles, herramientas y aprobaciones.'],
   ['03', 'La IA lo analiza', 'Detecta esperas, pasos repetidos, dobles entradas, controles que faltan y decisiones sin dueño.'],
-  ['04', 'Recibes el plan', 'Mapa del proceso, problemas priorizados, propuesta de mejora y checklist de control, listos para compartir.']
+  ['04', 'Recibes el plan', 'Mapa, problemas priorizados, propuesta de mejora y checklist de control, listos para compartir.']
 ]
 
-// ruta: formulario de la app al que lleva la tarjeta si hay sesión
-const MODOS = [
-  { titulo: 'Análisis completo', texto: 'El proceso de principio a fin: cómo es hoy, qué falla y cómo debería ser.', salida: 'Informe completo', ruta: '/expedientes', destacado: true },
-  { titulo: 'Documentar un proceso', texto: 'Pasos, responsables y sistemas, en un formato que cualquiera entiende.', salida: 'Mapa del proceso', ruta: '/herramientas/documentar' },
-  { titulo: 'Analizar un problema', texto: 'Describe el síntoma y obtén las causas probables y cómo comprobarlas.', salida: 'Causas priorizadas', ruta: '/herramientas/diagnostico' },
-  { titulo: 'Optimizar un proceso', texto: 'Propuesta de proceso mejorado, por fases y con el esfuerzo de cada cambio.', salida: 'Plan de mejora', ruta: '/herramientas/optimizar' },
-  { titulo: 'Checklist de control', texto: 'Los puntos de control que debe cumplir el proceso, para revisarlo o auditarlo.', salida: 'Checklist exportable', ruta: '/herramientas/control' }
-]
-
+// Ejemplo genérico de contexto: ningún cliente real
 const CONTEXTO = [
   ['Áreas y roles', ['Ventas', 'Administración de ventas', 'Operaciones', 'Finanzas', 'Compras']],
   ['Sistemas', ['CRM', 'Configurador de precios', 'ERP', 'Gestor documental y de flujos']],
   ['Reglas de la casa', ['Quién aprueba qué', 'Plazos internos', 'Controles obligatorios']]
 ]
 
+// Cada tarjeta lleva un brillo de color distinto: acero, salvia, acero claro y teal
 const CONFIANZA = [
-  ['La IA no aprende de tus datos', 'Nagare usa modelos a través de Amazon Bedrock, en la Unión Europea. Tus procesos no se usan para entrenar ningún modelo.'],
+  ['La IA no aprende de tus datos', 'Modelos a través de Amazon Bedrock, en la Unión Europea. Tus procesos no entrenan ningún modelo.'],
   ['Cada empresa, en su espacio', 'Los análisis solo los ven las personas de tu organización a las que des acceso.'],
-  ['Tú decides qué contar', 'No hace falta subir documentos ni conectar sistemas: el análisis parte de lo que respondes en el formulario.'],
+  ['Tú decides qué contar', 'Sin subir documentos ni conectar sistemas: el análisis parte de lo que respondes.'],
   ['Criterio humano al final', 'Nagare propone; la decisión de qué cambiar es siempre de tu equipo.']
 ]
 
@@ -51,6 +44,14 @@ function IconoMenu({ abierto }) {
   )
 }
 
+function BotonDemo({ children = 'Solicitar una demo', className = '', onClick }) {
+  return (
+    <a href={MAILTO_DEMO} className={`ng-btn ng-btn-primary ${className}`.trim()} onClick={onClick}>
+      {children}<IconoFlecha />
+    </a>
+  )
+}
+
 // Landing pública de Nagare. Sin sesión: Crear cuenta / Iniciar sesión. Sin llamadas a la IA.
 export default function Landing({ sesion = false }) {
   const [tema, setTema] = useNgTheme()
@@ -58,12 +59,14 @@ export default function Landing({ sesion = false }) {
   const burgerRef = useRef(null)
   const menuRef = useRef(null)
 
-  // Menú móvil: Esc lo cierra y devuelve el foco; foco atrapado; se cierra al pasar a escritorio
+  // Menú móvil: foco atrapado entre el botón y el menú; Esc lo cierra y devuelve el foco;
+  // se cierra solo al pasar a escritorio.
   useEffect(() => {
     if (!menuAbierto) return undefined
-    const enfocables = menuRef.current?.querySelectorAll('a[href], button:not([disabled])')
-    const primero = enfocables?.[0]
-    const ultimo = enfocables?.[enfocables.length - 1]
+    const enfocables = () => [
+      burgerRef.current,
+      ...(menuRef.current?.querySelectorAll('a[href], button:not([disabled])') || [])
+    ].filter(Boolean)
 
     const alTeclear = (e) => {
       if (e.key === 'Escape') {
@@ -72,10 +75,14 @@ export default function Landing({ sesion = false }) {
         return
       }
       if (e.key !== 'Tab') return
-      if (e.shiftKey && (document.activeElement === primero || document.activeElement === burgerRef.current)) {
+      const lista = enfocables()
+      const primero = lista[0]
+      const ultimo = lista[lista.length - 1]
+      const dentro = lista.includes(document.activeElement)
+      if (e.shiftKey && (document.activeElement === primero || !dentro)) {
         e.preventDefault()
         ultimo?.focus()
-      } else if (!e.shiftKey && document.activeElement === ultimo) {
+      } else if (!e.shiftKey && (document.activeElement === ultimo || !dentro)) {
         e.preventDefault()
         primero?.focus()
       }
@@ -83,39 +90,36 @@ export default function Landing({ sesion = false }) {
     const escritorio = window.matchMedia('(min-width: 961px)')
     const alEnsanchar = (e) => e.matches && setMenuAbierto(false)
 
-    primero?.focus()
-    window.addEventListener('keydown', alTeclear)
+    enfocables()[1]?.focus()
+    document.addEventListener('keydown', alTeclear)
     escritorio.addEventListener('change', alEnsanchar)
     return () => {
-      window.removeEventListener('keydown', alTeclear)
+      document.removeEventListener('keydown', alTeclear)
       escritorio.removeEventListener('change', alEnsanchar)
     }
   }, [menuAbierto])
 
   const cerrarMenu = () => setMenuAbierto(false)
-  const destinoModo = (ruta) => (sesion ? ruta : '/crear-cuenta')
+  const rutaCuenta = sesion ? '/inicio' : '/crear-cuenta'
+  const textoCuenta = sesion ? 'Ir a la aplicación' : 'Crear cuenta'
 
   return (
     <div className="ng ng-landing" data-ng-theme={tema}>
       <a className="ng-skip" href="#contenido">Saltar al contenido</a>
 
-      {/* ── Cabecera ── */}
+      {/* ── Cabecera fija ── */}
       <header className={`ng-header ${menuAbierto ? 'is-open' : ''}`}>
         <div className="ng-container ng-header-row">
-          <Logo />
+          <Logo variant={tema} onClick={cerrarMenu} />
           <nav className="ng-nav" aria-label="Principal">
             {NAV.map(n => <a key={n.href} href={n.href}>{n.label}</a>)}
           </nav>
           <div className="ng-header-actions">
             <SelectorTema tema={tema} setTema={setTema} className="ng-only-desktop" />
-            {sesion ? (
-              <Link to="/inicio" className="ng-btn ng-btn-primary ng-btn-sm ng-only-desktop">Ir a la aplicación</Link>
-            ) : (
-              <>
-                <Link to="/entrar" className="ng-login ng-only-desktop">Iniciar sesión</Link>
-                <Link to="/crear-cuenta" className="ng-btn ng-btn-primary ng-btn-sm ng-only-desktop">Crear cuenta</Link>
-              </>
-            )}
+            {sesion
+              ? <Link to="/inicio" className="ng-login ng-only-desktop">Ir a la aplicación</Link>
+              : <Link to="/entrar" className="ng-login ng-only-desktop">Iniciar sesión</Link>}
+            <BotonDemo className="ng-btn-sm ng-header-demo">Solicitar demo</BotonDemo>
             <button
               type="button"
               ref={burgerRef}
@@ -139,45 +143,45 @@ export default function Landing({ sesion = false }) {
             <SelectorTema tema={tema} setTema={setTema} />
           </div>
           <div className="ng-menu-actions">
-            {sesion ? (
-              <Link to="/inicio" className="ng-btn ng-btn-primary" onClick={cerrarMenu}>Ir a la aplicación</Link>
-            ) : (
-              <>
-                <Link to="/entrar" className="ng-btn ng-btn-outline" onClick={cerrarMenu}>Iniciar sesión</Link>
-                <Link to="/crear-cuenta" className="ng-btn ng-btn-primary" onClick={cerrarMenu}>Crear cuenta</Link>
-              </>
-            )}
+            {sesion
+              ? <Link to="/inicio" className="ng-btn ng-btn-outline" onClick={cerrarMenu}>Ir a la aplicación</Link>
+              : <Link to="/entrar" className="ng-btn ng-btn-outline" onClick={cerrarMenu}>Iniciar sesión</Link>}
+            <BotonDemo onClick={cerrarMenu}>Solicitar demo</BotonDemo>
           </div>
         </div>
       </header>
 
       <main id="contenido" tabIndex={-1}>
-        {/* ── Hero ── */}
-        <section className="ng-hero" aria-labelledby="ng-hero-title">
+        {/* ── Portada ── */}
+        <section className="ng-hero ng-dark" aria-labelledby="ng-hero-title">
+          <div className="ng-hero-beams" aria-hidden="true" />
           <div className="ng-container ng-hero-grid">
             <div className="ng-hero-copy">
-              <p className="ng-label">The Process Consultant</p>
-              <h1 id="ng-hero-title" className="ng-h1">Ordena tus procesos antes de automatizarlos.</h1>
+              <p className="ng-kicker ng-kicker-mist">The Process Consultant</p>
+              <h1 id="ng-hero-title" className="ng-h1">
+                Ordena tus procesos antes de <span className="grad">automatizarlos</span>
+              </h1>
               <p className="ng-lead">
                 Nagare te pregunta como lo haría un consultor, analiza el proceso con IA en el contexto de tu empresa
                 y te devuelve el mapa, los atascos y un plan de mejora que tu equipo puede aplicar.
               </p>
               <div className="ng-ctas">
-                <a href={MAILTO_DEMO} className="ng-btn ng-btn-primary">Solicitar una demo</a>
-                <Link to={sesion ? '/inicio' : '/crear-cuenta'} className="ng-btn ng-btn-mist">
-                  {sesion ? 'Ir a la aplicación' : 'Crear cuenta'}
-                </Link>
+                <BotonDemo />
+                <Link to={rutaCuenta} className="ng-link-caps">{textoCuenta}<IconoFlecha /></Link>
               </div>
-              <p className="ng-note">Sin instalaciones. Empieza por un proceso y verás el resultado en minutos.</p>
             </div>
-            <HeroDemo />
+            <div className="ng-hero-art">
+              <NagareMark variant="dark" plate={false} showPath weight={74} height={480} className="ng-hero-mark" />
+            </div>
           </div>
         </section>
 
         {/* ── Principio ── */}
-        <section className="ng-band-ink" aria-labelledby="ng-principio-title">
+        <section className="ng-band" aria-labelledby="ng-principio-title">
           <div className="ng-container ng-principio">
-            <h2 id="ng-principio-title" className="ng-h2">No quieres automatizar un caos.</h2>
+            <h2 id="ng-principio-title" className="ng-display">
+              No quieres automatizar <span className="ng-emph">un caos.</span>
+            </h2>
             <p>
               La mayoría de los proyectos de automatización fallan antes de empezar: se digitaliza el proceso tal como
               está, con sus esperas, sus pasos repetidos y sus excepciones. Nagare hace primero el trabajo de un
@@ -189,11 +193,16 @@ export default function Landing({ sesion = false }) {
         {/* ── Cómo funciona ── */}
         <section id="como-funciona" className="ng-section" aria-labelledby="ng-como-title">
           <div className="ng-container">
-            <h2 id="ng-como-title" className="ng-h2">Del «así lo hacemos» al plan de mejora.</h2>
-            <p className="ng-section-sub">Cuatro pasos, en el orden en que lo haría un consultor.</p>
-            <ol className="ng-grid ng-steps">
+            <div className="ng-section-head">
+              <div>
+                <p className="ng-kicker">Cómo funciona</p>
+                <h2 id="ng-como-title" className="ng-h2">Del «así lo hacemos» al plan de mejora</h2>
+              </div>
+              <p className="ng-section-sub">Cuatro pasos, en el orden en que lo haría un consultor.</p>
+            </div>
+            <ol className="ng-steps">
               {PASOS.map(([num, titulo, texto]) => (
-                <li key={num} className="ng-card ng-step">
+                <li key={num} className="ng-step">
                   <span className="ng-step-num" aria-hidden="true">{num}</span>
                   <h3 className="ng-h3">{titulo}</h3>
                   <p>{texto}</p>
@@ -203,43 +212,27 @@ export default function Landing({ sesion = false }) {
           </div>
         </section>
 
-        {/* ── Modos ── */}
-        <section id="modos" className="ng-section ng-section-tight" aria-labelledby="ng-modos-title">
+        {/* ── Qué puedes hacer ── */}
+        <section id="modos" className="ng-section ng-band" aria-labelledby="ng-modos-title">
           <div className="ng-container">
-            <h2 id="ng-modos-title" className="ng-h2">Empieza por lo que te preocupa hoy.</h2>
-            <p className="ng-section-sub">
-              El análisis completo recorre el proceso de principio a fin. Si solo necesitas una parte, cada modo tiene
-              su propio formulario guiado.
-            </p>
-            <ul className="ng-grid ng-modes">
-              {MODOS.map(m => (
-                <li key={m.titulo}>
-                  <Link to={destinoModo(m.ruta)} className={`ng-card ng-mode ${m.destacado ? 'is-featured' : ''}`}>
-                    <h3 className="ng-h3">{m.titulo}</h3>
-                    <p>{m.texto}</p>
-                    <span className="ng-mode-out"><span aria-hidden="true">→ </span>{m.salida}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <p className="ng-kicker">Qué puedes hacer</p>
+            <h2 id="ng-modos-title" className="ng-h2 ng-h2-spaced">Empieza por lo que te preocupa hoy</h2>
+            <ModesTabs sesion={sesion} />
           </div>
         </section>
 
-        {/* ── Contexto de empresa ── */}
-        <section id="contexto" className="ng-section ng-band-sand" aria-labelledby="ng-contexto-title">
+        {/* ── Tu empresa ── */}
+        <section id="contexto" className="ng-section" aria-labelledby="ng-contexto-title">
           <div className="ng-container ng-split">
-            <div>
-              <h2 id="ng-contexto-title" className="ng-h2">Las respuestas hablan el idioma de tu empresa.</h2>
+            <div className="ng-split-copy">
+              <p className="ng-kicker">Tu empresa</p>
+              <h2 id="ng-contexto-title" className="ng-h2">Las respuestas hablan el idioma de tu empresa</h2>
               <p className="ng-body">
                 Al dar de alta tu organización, Nagare aprende cómo está montada: áreas, roles, sistemas y circuitos de
                 aprobación. Así no recibes consejos genéricos, sino propuestas que encajan con las herramientas que ya usáis.
               </p>
-              <p className="ng-body ng-body-strong">
-                Una recomendación nunca dirá «usa un CRM»: dirá en qué paso de vuestro CRM se pierde el tiempo.
-              </p>
             </div>
-            <div className="ng-card ng-context-panel">
-              <p className="ng-context-title">Contexto de tu organización</p>
+            <div className="ng-context-panel">
               {CONTEXTO.map(([grupo, chips]) => (
                 <div key={grupo} className="ng-chip-group">
                   <h3 className="ng-chip-label">{grupo}</h3>
@@ -253,17 +246,18 @@ export default function Landing({ sesion = false }) {
         </section>
 
         {/* ── Seguridad ── */}
-        <section id="confianza" className="ng-section" aria-labelledby="ng-confianza-title">
+        <section id="confianza" className="ng-section ng-trust ng-dark" aria-labelledby="ng-confianza-title">
           <div className="ng-container">
-            <h2 id="ng-confianza-title" className="ng-h2">Tus procesos son información sensible. Así la tratamos.</h2>
-            <dl className="ng-grid ng-trust">
-              {CONFIANZA.map(([titulo, texto]) => (
-                <div key={titulo} className="ng-trust-item">
-                  <dt>{titulo}</dt>
-                  <dd>{texto}</dd>
-                </div>
+            <p className="ng-kicker ng-kicker-mist">Seguridad</p>
+            <h2 id="ng-confianza-title" className="ng-h2 ng-h2-spaced ng-trust-title">Tus procesos son información sensible. Así la tratamos</h2>
+            <ul className="ng-grid ng-trust-grid">
+              {CONFIANZA.map(([titulo, texto], i) => (
+                <li key={titulo} className={`ng-trust-card ng-trust-card-${i + 1}`}>
+                  <h3 className="ng-h3">{titulo}</h3>
+                  <p>{texto}</p>
+                </li>
               ))}
-            </dl>
+            </ul>
           </div>
         </section>
 
@@ -271,27 +265,26 @@ export default function Landing({ sesion = false }) {
 
         {/* ── Cierre ── */}
         <section className="ng-closing" aria-labelledby="ng-cierre-title">
-          <div className="ng-container ng-closing-inner">
-            <h2 id="ng-cierre-title" className="ng-h2">Trae el proceso que más os cuesta. Te enseñamos dónde se atasca.</h2>
-            <div className="ng-ctas ng-ctas-center">
-              <a href={MAILTO_DEMO} className="ng-btn ng-btn-mist">Solicitar una demo</a>
-              <Link to={sesion ? '/inicio' : '/crear-cuenta'} className="ng-btn ng-btn-white">
-                {sesion ? 'Ir a la aplicación' : 'Crear cuenta'}
-              </Link>
+          <div className="ng-container">
+            <div className="ng-closing-card ng-dark">
+              <h2 id="ng-cierre-title" className="ng-display ng-closing-title">
+                Trae el proceso que más os cuesta. <span className="grad">Te enseñamos dónde se atasca</span>
+              </h2>
+              <div className="ng-ctas">
+                <BotonDemo />
+                <Link to={rutaCuenta} className="ng-link-caps">{textoCuenta}<IconoFlecha /></Link>
+              </div>
             </div>
           </div>
         </section>
       </main>
 
       {/* ── Pie ── */}
-      <footer className="ng-footer">
+      <footer className="ng-footer ng-dark">
         <div className="ng-container ng-footer-row">
-          <span className="ng-footer-brand" role="img" aria-label="Nagare">
-            <LogoSimbolo height={32} />
-            <LogoPalabra height={18} />
-          </span>
+          <span role="img" aria-label="Nagare"><Marca variant="dark" /></span>
           <span>The Process Consultant · Un producto de Aneker</span>
-          <span>© 2026 Aneker · <a href={`mailto:${EMAIL_CONTACTO}`}>{EMAIL_CONTACTO}</a></span>
+          <span className="ng-footer-end">© 2026 Aneker · <a href={`mailto:${EMAIL_CONTACTO}`}>{EMAIL_CONTACTO}</a></span>
         </div>
       </footer>
     </div>

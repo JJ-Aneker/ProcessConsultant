@@ -1,53 +1,37 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { SIMBOLO, PALABRA } from './logoNagare'
+import NagareMark from './NagareMark'
 
 // Piezas de marca compartidas por la landing y las páginas de acceso.
 
 export const EMAIL_CONTACTO = 'nagare@aneker.es'
 export const MAILTO_DEMO = `mailto:${EMAIL_CONTACTO}?subject=${encodeURIComponent('Solicitud de demo de Nagare')}`
 
-// Símbolo del logo (versión piloto): panel, tres ondas y la línea que une los nodos.
-// Los colores salen de nagare-tokens.css, así cambia solo con el tema.
-export function LogoSimbolo({ height = 40 }) {
-  const { viewBox, panel, ondas, grosor, linea, lineaAncho, nodos, radios } = SIMBOLO
-  const [, , w, h] = viewBox.split(' ').map(Number)
+// Marca: placa pequeña con solo las ondas y «nagare» en Outfit 700.
+export function Marca({ variant = 'light' }) {
   return (
-    <svg height={height} width={Math.round((height * w) / h)} viewBox={viewBox}
-      aria-hidden="true" focusable="false" className="ng-logo-svg">
-      <rect {...panel} fill="var(--ng-logo-panel)" />
-      <g fill="none" strokeWidth={grosor}>
-        {ondas.map((d, i) => <path key={d} d={d} stroke={`var(--ng-logo-o${i + 1})`} />)}
-      </g>
-      <path d={linea} fill="none" stroke="var(--ng-logo-linea)" strokeWidth={lineaAncho} strokeLinecap="round" />
-      {nodos.map(([cx, cy]) => (
-        <g key={cx}>
-          <circle cx={cx} cy={cy} r={radios[0]} fill="var(--ng-logo-nodo-ext)" />
-          <circle cx={cx} cy={cy} r={radios[1]} fill="var(--ng-logo-nodo-anillo)" />
-          <circle cx={cx} cy={cy} r={radios[2]} fill="var(--ng-logo-nodo-int)" />
-        </g>
-      ))}
-    </svg>
+    <span className="ng-brand">
+      <NagareMark variant={variant} showPath={false} weight={84} height={35} />
+      <span className="ng-brand-word">nagare</span>
+    </span>
   )
 }
 
-// La palabra «nagare» con la tipografía del logo (vectorizada)
-export function LogoPalabra({ height = 22 }) {
-  const [, , w, h] = PALABRA.viewBox.split(' ').map(Number)
-  return (
-    <svg height={height} width={Math.round((height * w) / h)} viewBox={PALABRA.viewBox}
-      aria-hidden="true" focusable="false" className="ng-logo-svg">
-      <path d={PALABRA.d} fill="var(--ng-logo-palabra)" fillRule="evenodd" />
-    </svg>
-  )
-}
-
-export function Logo({ to = '/', onClick }) {
+// Logo enlazado al inicio, para las cabeceras
+export function Logo({ to = '/', variant = 'light', onClick }) {
   return (
     <Link to={to} className="ng-logo" aria-label="Nagare, ir al inicio" onClick={onClick}>
-      <LogoSimbolo height={46} />
-      <LogoPalabra height={24} />
+      <Marca variant={variant} />
     </Link>
+  )
+}
+
+export function IconoFlecha() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"
+      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" className="ng-arrow">
+      <path d="M5 12h14M13 6l6 6-6 6" />
+    </svg>
   )
 }
 

@@ -7,96 +7,80 @@
 .ng {
   /* Paleta de marca */
   --ng-ink: #1B2440;
-  --ng-indigo: #23366E;
-  --ng-teal: #2E8FA0;
-  --ng-teal-text: #2B6F7C;
+  --ng-night: #0F1A3A;
+  --ng-night-2: #14244F;
+  --ng-night-3: #1D3A73;
+  --ng-glow: #2B4A86;
+  --ng-steel: #2F5F8F;
+  --ng-sage: #4F9A88;
   --ng-mist: #9ED6DC;
-  --ng-on-mist: #10283A;
-  --ng-paper: #F7F5F0;
-  --ng-sand: #ECEAE3;
+  --ng-steel-light: #6E9CCB;
+  --ng-sage-light: #77C2AC;
+  --ng-amber: #F2B356;
+  --ng-surface: #F3F5F9;
   --ng-muted: #3E4A66;
   --ng-muted-2: #5A6580;
-  --ng-footer: #141B31;
+  --ng-label: #2B6F7C;
   --ng-white: #FFFFFF;
+  --ng-snow: #EEF1F7;           /* tercera onda y recorrido sobre oscuro */
+  --ng-plate-light: #EEF2F6;    /* placa del logo, claro */
+  --ng-plate-dark: #26335C;     /* placa del logo, oscuro */
+  --ng-step: #7F93B4;           /* números 01–04 */
+  --ng-teal: #2B6F7C;           /* brillo de la 4.ª tarjeta de seguridad */
+  --ng-on-mist: #10283A;
+  --ng-amber-hover: #F5C374;
+
+  /* Texto sobre fondo oscuro (siempre igual, en los dos temas) */
+  --ng-on-dark: #FFFFFF;
+  --ng-on-dark-muted: #D3DBEA;
+  --ng-on-dark-soft: #C9D2E3;
+  --ng-on-dark-faint: #B9C5DB;
+  --ng-on-dark-footer: #AEB8CC;
+  --ng-on-dark-border: rgba(255, 255, 255, .12);
+  --ng-on-dark-fill: rgba(255, 255, 255, .07);
 
   /* Tipografía */
-  --ng-font-display: 'Sora', 'Inter', system-ui, sans-serif;
+  --ng-font-display: 'Outfit', 'Inter', system-ui, sans-serif;
   --ng-font-text: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   /* Formas */
-  --ng-radius-pill: 999px;
-  --ng-radius-card: 18px;
-  --ng-radius-row: 12px;
+  --ng-radius-btn: 6px;
+  --ng-radius-card: 14px;
+  --ng-radius-row: 10px;
 
-  /* Roles: tema claro */
-  --ng-bg: var(--ng-paper);
-  --ng-surface: var(--ng-white);
-  --ng-surface-soft: #FBFBF9;
-  --ng-band-sand: var(--ng-sand);
+  /* Fondos oscuros: degradado a 118° y brillo radial arriba a la derecha */
+  --ng-bg-dark:
+    radial-gradient(120% 90% at 85% 10%, var(--ng-glow) 0%, rgba(43, 74, 134, 0) 55%),
+    linear-gradient(118deg, var(--ng-night) 0%, var(--ng-night-2) 48%, var(--ng-night-3) 100%);
+  --ng-bg-panel:
+    radial-gradient(90% 80% at 100% 0%, var(--ng-glow) 0%, rgba(43, 74, 134, 0) 60%),
+    linear-gradient(135deg, var(--ng-night-2), var(--ng-night-3));
+  --ng-grad-text: linear-gradient(90deg, var(--ng-mist), var(--ng-sage-light) 45%, var(--ng-amber));
+
+  /* ── Roles: tema claro ── */
+  --ng-page: var(--ng-white);
+  --ng-band: var(--ng-surface);
+  --ng-card: var(--ng-white);
   --ng-text: var(--ng-ink);
   --ng-text-muted: var(--ng-muted);
   --ng-text-muted-2: var(--ng-muted-2);
-  --ng-accent-text: var(--ng-teal-text);
-  --ng-border: rgba(27, 36, 64, .10);
+  --ng-accent-text: var(--ng-label);
+  --ng-emph: var(--ng-steel);
+  --ng-rule: var(--ng-ink);
+  --ng-border: rgba(27, 36, 64, .12);
   --ng-border-soft: rgba(27, 36, 64, .08);
-  --ng-header-bg: rgba(247, 245, 240, .92);
-  --ng-focus: var(--ng-teal);
-
-  --ng-btn-primary-bg: var(--ng-ink);
-  --ng-btn-primary-fg: var(--ng-white);
-  --ng-btn-primary-hover: var(--ng-indigo);
-  --ng-btn-mist-bg: var(--ng-mist);
-  --ng-btn-mist-fg: var(--ng-on-mist);
-  --ng-btn-mist-hover: #B6E1E5;
-  --ng-btn-ghost-fg: var(--ng-ink);
-
-  --ng-label-bg: #E2F2F3;
-  --ng-label-fg: var(--ng-teal-text);
-  --ng-tag-bg: #FCEFD5;
-  --ng-tag-fg: #7A4B00;
-
-  --ng-tab-bg: #F1F4FA;
+  --ng-header-bg: var(--ng-white);
+  --ng-focus: var(--ng-steel);
+  --ng-link-hover: var(--ng-steel);
   --ng-tab-fg: var(--ng-muted);
-  --ng-tab-active-bg: var(--ng-ink);
-  --ng-tab-active-fg: var(--ng-white);
-
-  --ng-badge-num-bg: #EEF1F8;
-  --ng-badge-num-fg: var(--ng-indigo);
-  --ng-badge-alert-bg: #FCE8E4;
-  --ng-badge-alert-fg: #9C2F1A;
-  --ng-badge-doubt-bg: #FCEFD5;
-  --ng-badge-doubt-fg: #7A4B00;
-  --ng-badge-ok-bg: #E2F2F3;
-  --ng-badge-ok-fg: #1F5E69;
-
-  --ng-chip-bg: #F1F4FA;
-  --ng-chip-fg: var(--ng-indigo);
-  --ng-chip-border: rgba(35, 54, 110, .15);
-
-  --ng-band-ink-bg: var(--ng-ink);
-  --ng-band-ink-title: var(--ng-white);
-  --ng-band-ink-text: #C9D2E3;
-  --ng-feature-bg: var(--ng-ink);
-  --ng-feature-text: #C9D2E3;
-  --ng-feature-accent: var(--ng-mist);
-  --ng-closing-bg: var(--ng-indigo);
-  --ng-closing-text: #DCE3F0;
-  --ng-btn-white-bg: var(--ng-white);
-  --ng-btn-white-fg: var(--ng-ink);
-  --ng-footer-bg: var(--ng-footer);
-  --ng-footer-text: #AEB8CC;
-  --ng-footer-link: var(--ng-mist);
-
-  /* Logo (versión piloto), variante clara */
-  --ng-logo-panel: #EEF2F6;
-  --ng-logo-o1: #2F5F8F;
-  --ng-logo-o2: #4F9A88;
-  --ng-logo-o3: var(--ng-ink);
-  --ng-logo-linea: var(--ng-ink);
-  --ng-logo-nodo-ext: var(--ng-white);
-  --ng-logo-nodo-anillo: var(--ng-ink);
-  --ng-logo-nodo-int: var(--ng-white);
-  --ng-logo-palabra: var(--ng-ink);
+  --ng-tab-active-bg: var(--ng-white);
+  --ng-tab-active-fg: var(--ng-ink);
+  --ng-tab-shadow: 0 8px 24px -14px rgba(15, 26, 58, .45);
+  --ng-tab-dot: #C9D6E8;
+  --ng-chip-bg: var(--ng-surface);
+  --ng-chip-fg: var(--ng-ink);
+  --ng-btn-ghost-fg: var(--ng-ink);
+  --ng-toggle-active: var(--ng-surface);
 
   --ng-error-bg: #FCE8E4;
   --ng-error-fg: #9C2F1A;
@@ -104,54 +88,34 @@
   --ng-ok-fg: #1F5E69;
 }
 
-/* Roles: tema oscuro */
+/* ── Roles: tema oscuro. Las secciones que ya son oscuras no cambian. ── */
 .ng[data-ng-theme='dark'] {
-  --ng-bg: #10172B;
-  --ng-surface: #18213A;
-  --ng-surface-soft: #1C2641;
-  --ng-band-sand: #141C33;
+  --ng-page: #0B1430;
+  --ng-band: #111C3E;
+  --ng-card: var(--ng-night-2);
   --ng-text: #E9EDF5;
   --ng-text-muted: #C1CADB;
   --ng-text-muted-2: #A3AEC4;
-  --ng-accent-text: #8ACFD8;
-  --ng-border: rgba(233, 237, 245, .12);
+  --ng-accent-text: var(--ng-mist);
+  --ng-emph: var(--ng-steel-light);
+  --ng-rule: #E9EDF5;
+  --ng-border: rgba(233, 237, 245, .14);
   --ng-border-soft: rgba(233, 237, 245, .09);
-  --ng-header-bg: rgba(16, 23, 43, .92);
+  --ng-header-bg: #0B1430;
   --ng-focus: var(--ng-mist);
-
-  --ng-btn-primary-bg: #E9EDF5;
-  --ng-btn-primary-fg: var(--ng-ink);
-  --ng-btn-primary-hover: var(--ng-white);
-  --ng-btn-ghost-fg: #E9EDF5;
-
-  --ng-label-bg: rgba(158, 214, 220, .14);
-  --ng-label-fg: #A9DDE2;
-
-  --ng-tab-bg: #222D4B;
+  --ng-link-hover: var(--ng-mist);
   --ng-tab-fg: #C1CADB;
-  --ng-tab-active-bg: var(--ng-mist);
-  --ng-tab-active-fg: var(--ng-on-mist);
+  --ng-tab-active-bg: #1D2B55;
+  --ng-tab-active-fg: var(--ng-white);
+  --ng-tab-shadow: 0 8px 24px -14px rgba(0, 0, 0, .7);
+  --ng-tab-dot: #3A4A75;
+  --ng-chip-bg: rgba(255, 255, 255, .07);
+  --ng-chip-fg: #E9EDF5;
+  --ng-btn-ghost-fg: #E9EDF5;
+  --ng-toggle-active: #1D2B55;
 
-  --ng-chip-bg: rgba(158, 214, 220, .10);
-  --ng-chip-fg: #CFE9EC;
-  --ng-chip-border: rgba(158, 214, 220, .22);
-
-  --ng-band-ink-bg: #0B1122;
-  --ng-feature-bg: var(--ng-indigo);
-  --ng-closing-bg: #1C2B57;
-  --ng-footer-bg: #0B1122;
-}
-
-/* Logo, variante oscura: tema oscuro y pie (que siempre es oscuro) */
-.ng[data-ng-theme='dark'],
-.ng .ng-footer {
-  --ng-logo-panel: #26345D;
-  --ng-logo-o1: #6E9DCA;
-  --ng-logo-o2: #77C2A9;
-  --ng-logo-o3: #EEF1F7;
-  --ng-logo-linea: #EEF1F7;
-  --ng-logo-nodo-ext: #26345D;
-  --ng-logo-nodo-anillo: #EEF1F7;
-  --ng-logo-nodo-int: #26345D;
-  --ng-logo-palabra: var(--ng-white);
+  --ng-error-bg: #3A1B1B;
+  --ng-error-fg: #FFC9BD;
+  --ng-ok-bg: #12333A;
+  --ng-ok-fg: #BDE8EC;
 }
