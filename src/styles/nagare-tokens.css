@@ -1,0 +1,142 @@
+/* ==========================================================================
+   Nagare (流れ) · The Process Consultant — identidad de las páginas públicas
+   (landing, entrar, crear cuenta). La app interna sigue con design-tokens.css.
+   Todos los colores de la landing salen de aquí.
+   ========================================================================== */
+
+.ng {
+  /* Paleta de marca */
+  --ng-ink: #1B2440;
+  --ng-indigo: #23366E;
+  --ng-teal: #2E8FA0;
+  --ng-teal-text: #2B6F7C;
+  --ng-mist: #9ED6DC;
+  --ng-on-mist: #10283A;
+  --ng-paper: #F7F5F0;
+  --ng-sand: #ECEAE3;
+  --ng-muted: #3E4A66;
+  --ng-muted-2: #5A6580;
+  --ng-footer: #141B31;
+  --ng-white: #FFFFFF;
+
+  /* Tipografía */
+  --ng-font-display: 'Sora', 'Inter', system-ui, sans-serif;
+  --ng-font-text: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Formas */
+  --ng-radius-pill: 999px;
+  --ng-radius-card: 18px;
+  --ng-radius-row: 12px;
+
+  /* Roles: tema claro */
+  --ng-bg: var(--ng-paper);
+  --ng-surface: var(--ng-white);
+  --ng-surface-soft: #FBFBF9;
+  --ng-band-sand: var(--ng-sand);
+  --ng-text: var(--ng-ink);
+  --ng-text-muted: var(--ng-muted);
+  --ng-text-muted-2: var(--ng-muted-2);
+  --ng-accent-text: var(--ng-teal-text);
+  --ng-border: rgba(27, 36, 64, .10);
+  --ng-border-soft: rgba(27, 36, 64, .08);
+  --ng-header-bg: rgba(247, 245, 240, .92);
+  --ng-focus: var(--ng-teal);
+
+  --ng-btn-primary-bg: var(--ng-ink);
+  --ng-btn-primary-fg: var(--ng-white);
+  --ng-btn-primary-hover: var(--ng-indigo);
+  --ng-btn-mist-bg: var(--ng-mist);
+  --ng-btn-mist-fg: var(--ng-on-mist);
+  --ng-btn-mist-hover: #B6E1E5;
+  --ng-btn-ghost-fg: var(--ng-ink);
+
+  --ng-label-bg: #E2F2F3;
+  --ng-label-fg: var(--ng-teal-text);
+  --ng-tag-bg: #FCEFD5;
+  --ng-tag-fg: #7A4B00;
+
+  --ng-tab-bg: #F1F4FA;
+  --ng-tab-fg: var(--ng-muted);
+  --ng-tab-active-bg: var(--ng-ink);
+  --ng-tab-active-fg: var(--ng-white);
+
+  --ng-badge-num-bg: #EEF1F8;
+  --ng-badge-num-fg: var(--ng-indigo);
+  --ng-badge-alert-bg: #FCE8E4;
+  --ng-badge-alert-fg: #9C2F1A;
+  --ng-badge-doubt-bg: #FCEFD5;
+  --ng-badge-doubt-fg: #7A4B00;
+  --ng-badge-ok-bg: #E2F2F3;
+  --ng-badge-ok-fg: #1F5E69;
+
+  --ng-chip-bg: #F1F4FA;
+  --ng-chip-fg: var(--ng-indigo);
+  --ng-chip-border: rgba(35, 54, 110, .15);
+
+  --ng-band-ink-bg: var(--ng-ink);
+  --ng-band-ink-title: var(--ng-white);
+  --ng-band-ink-text: #C9D2E3;
+  --ng-feature-bg: var(--ng-ink);
+  --ng-feature-text: #C9D2E3;
+  --ng-feature-accent: var(--ng-mist);
+  --ng-closing-bg: var(--ng-indigo);
+  --ng-closing-text: #DCE3F0;
+  --ng-btn-white-bg: var(--ng-white);
+  --ng-btn-white-fg: var(--ng-ink);
+  --ng-footer-bg: var(--ng-footer);
+  --ng-footer-text: #AEB8CC;
+  --ng-footer-link: var(--ng-mist);
+
+  --ng-logo-1: var(--ng-indigo);
+  --ng-logo-2: var(--ng-teal);
+  --ng-logo-3: var(--ng-mist);
+  --ng-logo-dot: var(--ng-teal);
+
+  --ng-error-bg: #FCE8E4;
+  --ng-error-fg: #9C2F1A;
+  --ng-ok-bg: #E2F2F3;
+  --ng-ok-fg: #1F5E69;
+}
+
+/* Roles: tema oscuro */
+.ng[data-ng-theme='dark'] {
+  --ng-bg: #10172B;
+  --ng-surface: #18213A;
+  --ng-surface-soft: #1C2641;
+  --ng-band-sand: #141C33;
+  --ng-text: #E9EDF5;
+  --ng-text-muted: #C1CADB;
+  --ng-text-muted-2: #A3AEC4;
+  --ng-accent-text: #8ACFD8;
+  --ng-border: rgba(233, 237, 245, .12);
+  --ng-border-soft: rgba(233, 237, 245, .09);
+  --ng-header-bg: rgba(16, 23, 43, .92);
+  --ng-focus: var(--ng-mist);
+
+  --ng-btn-primary-bg: #E9EDF5;
+  --ng-btn-primary-fg: var(--ng-ink);
+  --ng-btn-primary-hover: var(--ng-white);
+  --ng-btn-ghost-fg: #E9EDF5;
+
+  --ng-label-bg: rgba(158, 214, 220, .14);
+  --ng-label-fg: #A9DDE2;
+
+  --ng-tab-bg: #222D4B;
+  --ng-tab-fg: #C1CADB;
+  --ng-tab-active-bg: var(--ng-mist);
+  --ng-tab-active-fg: var(--ng-on-mist);
+
+  --ng-chip-bg: rgba(158, 214, 220, .10);
+  --ng-chip-fg: #CFE9EC;
+  --ng-chip-border: rgba(158, 214, 220, .22);
+
+  --ng-band-ink-bg: #0B1122;
+  --ng-feature-bg: var(--ng-indigo);
+  --ng-closing-bg: #1C2B57;
+  --ng-footer-bg: #0B1122;
+
+  --ng-logo-1: var(--ng-white);
+  --ng-logo-2: #5FB8C6;
+  --ng-logo-3: var(--ng-mist);
+  --ng-logo-dot: var(--ng-mist);
+}

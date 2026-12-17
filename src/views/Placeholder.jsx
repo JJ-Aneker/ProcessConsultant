@@ -23,7 +23,7 @@ export default function Placeholder({ icon: Icon, title, description, status = '
       </div>
       <button
         className="btn-default"
-        onClick={() => window.location.pathname = '/'}
+        onClick={() => window.location.pathname = '/inicio'}
         style={{ marginTop: '16px' }}
       >
         <ArrowLeftOutlined style={{ fontSize: '12px' }} /> Volver al Inicio

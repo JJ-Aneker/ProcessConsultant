@@ -370,7 +370,7 @@ export const MANUAL = [
 
 // Tema de ayuda según la ruta actual
 export function temaDeRuta(pathname, search) {
-  if (pathname === '/') return 'inicio'
+  if (pathname === '/inicio') return 'inicio'
   if (pathname === '/expedientes') return 'expedientes'
   if (pathname.startsWith('/expedientes/')) {
     const n = Math.min(5, Math.max(0, Number(new URLSearchParams(search).get('paso') ?? 0) || 0))
