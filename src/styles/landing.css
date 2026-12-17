@@ -22,6 +22,8 @@
 .ng :where(h1, h2, h3, h4, p, ul, ol, dl, dd, figure) { margin: 0; }
 .ng :where(ul, ol) { padding: 0; list-style: none; }
 .ng :where(h1, h2, h3, h4) { font-family: var(--ng-font-display); font-weight: 700; letter-spacing: -0.02em; }
+/* Los titulares nunca parten palabras: los grandes escalan para que su palabra más larga quepa */
+.ng :where(h1, h2, h3) { overflow-wrap: normal; word-break: keep-all; hyphens: manual; }
 .ng :where(section[id]) { scroll-margin-top: 88px; }
 .ng ::selection { background: var(--ng-mist); color: var(--ng-on-mist); }
 
@@ -162,14 +164,15 @@
 /* ── Tipografía de secciones ── */
 .ng .ng-kicker { margin-bottom: 10px; font-size: 14px; font-weight: 600; color: var(--ng-accent-text) !important; }
 .ng .ng-kicker-mist { color: var(--ng-mist) !important; }
+/* H1: «AUTOMATIZARLOS» mide ≈9,5 em; 10cqi de su columna (.ng-hero-copy) lo deja siempre dentro */
 .ng .ng-h1 {
-  /* Tope de 68 px: «AUTOMATIZARLOS» cabe entero en la columna a cualquier ancho */
-  font-weight: 800; font-size: clamp(32px, 4.6vw, 68px); line-height: 1.02;
+  font-weight: 800; font-size: clamp(24px, 10cqi, 76px); line-height: 1.02;
   letter-spacing: -0.01em; text-transform: uppercase;
 }
+/* «NO QUIERES AUTOMATIZAR UN CAOS.»: «AUTOMATIZAR» mide ≈7,5 em */
 .ng .ng-display {
-  font-weight: 800; font-size: clamp(32px, 4.6vw, 64px); line-height: 1.02;
-  letter-spacing: -0.01em; text-transform: uppercase; overflow-wrap: break-word;
+  font-weight: 800; font-size: clamp(26px, calc((100vw - 48px) / 7.9), 64px); line-height: 1.02;
+  letter-spacing: -0.01em; text-transform: uppercase;
 }
 .ng .ng-h2 { font-size: clamp(30px, 3.8vw, 48px); line-height: 1.08; }
 .ng .ng-h2-spaced { margin-bottom: 40px; }
@@ -191,7 +194,10 @@
   display: flex; flex-wrap: wrap; align-items: center; gap: 48px;
   padding-top: 88px; padding-bottom: 96px;
 }
-.ng .ng-hero-copy { flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 24px; }
+.ng .ng-hero-copy {
+  flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 24px;
+  container-type: inline-size; /* el H1 escala con el ancho de esta columna */
+}
 .ng .ng-hero-copy .ng-kicker { margin: 0; font-size: 17px; }
 .ng .ng-hero-art { flex: 1 1 360px; min-width: 0; max-width: 520px; margin: 0 auto; }
 .ng .ng-hero-mark { width: 100%; height: auto; }
@@ -358,7 +364,8 @@
     radial-gradient(80% 120% at 100% 0%, var(--ng-glow) 0%, transparent 60%),
     linear-gradient(118deg, var(--ng-night), var(--ng-night-3));
 }
-.ng .ng-closing-title { font-size: clamp(28px, 4vw, 52px); line-height: 1.04; max-width: 16em; }
+/* Cierre: «ENSEÑAMOS» mide ≈6,4 em; 144 px = márgenes de la tarjeta y del contenedor */
+.ng .ng-closing-title { font-size: clamp(22px, calc((100vw - 144px) / 6.8), 52px); line-height: 1.04; max-width: 16em; }
 
 /* ── Pie ── */
 .ng .ng-footer.ng-dark { background: var(--ng-night); color: var(--ng-on-dark-footer); font-size: 14px; }
