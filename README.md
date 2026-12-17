@@ -100,6 +100,15 @@ después, el servidor responde 409 y el editor pregunta qué versión conservar.
 y la última edición se guardan en `datos.publicacion` y `datos.ultima_edicion`: no hace
 falta migrar la tabla.
 
+## Asistente de entrada (fase 2, etapa 1)
+
+En el paso 1 y en «Documentar un proceso», el formulario de captura se puede rellenar
+subiendo un documento (Word, PDF con texto, Excel o texto, hasta 4 MB) o con una entrevista
+guiada. Los documentos se leen en memoria y no se guardan; los datos personales que se
+detectan se ocultan antes de enviarlos a la IA. Detalle en la especificación (sección 4,
+paso 1). Código: `server/documentos.js`, `server/captura-form.js`,
+`src/components/EntradaAsistida.jsx` y `src/utils/datosSensibles.js`.
+
 ## Ayuda y manual
 
 - Botón «?» fijo abajo a la derecha en todas las pantallas (o tecla F1): abre un panel con

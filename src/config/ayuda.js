@@ -77,6 +77,16 @@ export const TEMAS = {
     resumen: 'Cuenta cómo se hace hoy. La IA lo ordena tal cual, sin mejorarlo todavía.',
     bloques: [
       {
+        titulo: 'Si no quieres rellenarlo a mano',
+        puntos: [
+          '«Subir un documento»: sube un procedimiento, unas instrucciones, tus notas o un Excel con los pasos (Word, PDF con texto, Excel o texto; hasta 4 MB). La IA rellena el formulario.',
+          'Antes de enviarlo ves el texto que se mandará a la IA y puedes borrar lo que no quieras. Si hay correos, teléfonos, DNI o cuentas bancarias, se ocultan. Los nombres de personas revísalos tú.',
+          'El documento no se guarda: solo se queda lo que apliques al formulario.',
+          '«Entrevista guiada»: la IA te pregunta lo que necesita, de una en una, y va rellenando el formulario. Puedes contestar «No lo sé» y cerrar a medias.',
+          'En los dos casos revisas la propuesta y pulsas «Aplicar al formulario». Si ya habías escrito algo, eliges si se completan solo los campos vacíos o se sustituye.'
+        ]
+      },
+      {
         titulo: 'Qué escribir',
         puntos: [
           'Explica el proceso como se lo contarías a un compañero nuevo, aunque sea desordenado: quién hace qué, con qué sistema y cuánto tarda.',
@@ -255,6 +265,7 @@ export const TEMAS = {
         titulo: 'Cómo se usan',
         puntos: [
           'Pulsa «Nueva consulta», rellena el formulario y pide el resultado a la IA.',
+          'En «Documentar un proceso» también puedes subir un documento o hacer la entrevista guiada para rellenar el formulario.',
           'La lista guarda tus consultas anteriores de ese módulo.',
           'Si el problema es grande o afecta a varias áreas, mejor un análisis completo.'
         ]
@@ -291,6 +302,7 @@ export const GENERALES = {
           'Entra con tu usuario de TheJTool.',
           'Pulsa «Ver un ejemplo» en el inicio y recorre los seis pasos para ver qué devuelve la IA en cada uno.',
           'Elige un proceso tuyo que te quite tiempo cada semana y crea un «Nuevo análisis».',
+          'Si ya tienes el proceso escrito, en el paso 1 pulsa «Subir un documento»; si no, «Entrevista guiada».',
           'Calcula una tarde para un análisis completo: la mayor parte es contar el proceso y revisar lo que propone la IA.'
         ]
       },

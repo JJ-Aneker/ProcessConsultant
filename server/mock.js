@@ -129,3 +129,56 @@ export const MOCKS = {
     ...comunes()
   }
 }
+
+// ---- Asistente de entrada (fase 2, etapa 1) ----
+const CAMPOS_PEDIDOS = {
+  disparador: 'Llega un pedido del partner por email al buzón de Business Operations.',
+  resultado_final: 'El pedido está grabado en el ERP y el partner tiene la confirmación con el número de pedido.',
+  pasos: [
+    { paso: 'Revisar el email y descargar el pedido adjunto', quien: 'Gestor de pedidos', sistema: 'Outlook', tiempo_min: 5 },
+    { paso: 'Comprobar precios contra la oferta aprobada', quien: 'Gestor de pedidos', sistema: 'Excel', tiempo_min: 15 },
+    { paso: 'Pedir aprobación si hay descuento fuera de oferta', quien: 'Responsable comercial', sistema: 'Email', tiempo_min: 60 },
+    { paso: 'Grabar el pedido en el ERP', quien: 'Gestor de pedidos', sistema: 'Oracle R12', tiempo_min: 20 },
+    { paso: 'Enviar la confirmación al partner', quien: 'Gestor de pedidos', sistema: 'Outlook', tiempo_min: 5 }
+  ],
+  roles: [
+    { rol: 'Gestor de pedidos', equipo: 'Business Operations', tipo: 'Interno Canon' },
+    { rol: 'Responsable comercial', equipo: 'Ventas IPSG', tipo: 'Interno Canon' },
+    { rol: 'Partner', equipo: '', tipo: 'Partner/canal' }
+  ],
+  sistemas: ['Outlook', 'Excel de ofertas', 'Oracle R12', 'Portal de partners'],
+  frecuencia: 'Varias veces al día',
+  volumen: '200 pedidos/mes',
+  documentacion: 'Sí, desactualizada',
+  normas_externas: '',
+  notas: 'Los pedidos urgentes se graban antes de validar el precio y se corrigen después.'
+}
+
+MOCKS.extraccion = {
+  campos: CAMPOS_PEDIDOS,
+  supuestos: ['El documento describe el proceso de IPSG, no el de ITCG'],
+  datos_faltantes: ['¿Hay alguna norma de EMEA o del contrato con el partner que condicione el proceso?', '¿Quién cubre al gestor de pedidos cuando no está?'],
+  confianza: 'media'
+}
+
+// La entrevista simulada avanza según el número de respuestas que ya hay
+const PREGUNTAS_MOCK = [
+  ['¿Qué hace que empiece el proceso? Por ejemplo, «llega un pedido por email».', 'Disparador'],
+  ['¿Cuándo das el proceso por terminado?', 'Fin del proceso'],
+  ['Cuéntame los pasos en orden: qué se hace, quién lo hace y con qué sistema.', 'Pasos'],
+  ['¿Cada cuánto se hace y cuántas veces, más o menos?', 'Frecuencia y volumen']
+]
+
+MOCKS.entrevista = (prompt) => {
+  const m = /<entrevista>([\s\S]*?)<\/entrevista>/.exec(prompt)
+  let n = 0
+  try { n = JSON.parse(m?.[1] || '[]').length } catch { n = 0 }
+  const vacio = { disparador: '', resultado_final: '', pasos: [], roles: [], sistemas: [], frecuencia: '', volumen: '', documentacion: '', normas_externas: '', notas: '' }
+  const c = { ...vacio }
+  if (n >= 1) c.disparador = CAMPOS_PEDIDOS.disparador
+  if (n >= 2) c.resultado_final = CAMPOS_PEDIDOS.resultado_final
+  if (n >= 3) { c.pasos = CAMPOS_PEDIDOS.pasos; c.roles = CAMPOS_PEDIDOS.roles; c.sistemas = CAMPOS_PEDIDOS.sistemas }
+  if (n >= 4) { c.frecuencia = CAMPOS_PEDIDOS.frecuencia; c.volumen = CAMPOS_PEDIDOS.volumen; c.documentacion = 'No' }
+  const sig = PREGUNTAS_MOCK[n]
+  return { campos: c, siguiente_pregunta: sig ? sig[0] : '', por_que: sig ? sig[1] : '', terminado: !sig }
+}

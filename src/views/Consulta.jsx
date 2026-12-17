@@ -11,6 +11,7 @@ import { VISTAS } from '../components/resultados/Vistas'
 import { Comunes, setIn } from '../components/resultados/comunes'
 import { descargarMarkdownConsulta } from '../utils/exportMarkdown'
 import '../styles/analizador.css'
+import EntradaAsistida from '../components/EntradaAsistida'
 
 // Consulta de una herramienta suelta: un formulario y un resultado
 export default function Consulta() {
@@ -187,6 +188,9 @@ export default function Consulta() {
             <h3 className="form-seccion">Proceso</h3>
             <FormRenderer form={FORM_BASICO} datos={g} onChange={d => cambiarDatos('general', d)} disabled={ejecutando} />
             <h3 className="form-seccion">Detalle</h3>
+            {herramienta.key === 'documentar' && (
+              <EntradaAsistida expId={id} datos={exp.datos?.modulo || {}} onAplicar={d => cambiarDatos('modulo', d)} disabled={ejecutando} />
+            )}
             <FormRenderer form={herramienta.form} datos={exp.datos?.modulo || {}} onChange={d => cambiarDatos('modulo', d)} disabled={ejecutando} />
           </div>
         )}

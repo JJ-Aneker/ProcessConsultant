@@ -176,3 +176,50 @@ export const SCHEMAS = {
     apuesta_ia: str
   })
 }
+
+// ---- Asistente de entrada (fase 2, etapa 1): rellenar el formulario de captura ----
+// Mismos campos que el formulario de captura, con nombres que la IA entiende bien.
+import { OPCIONES } from './captura-form.js'
+
+const enumVacio = (opciones) => ({ type: 'string', enum: [...opciones, ''] })
+const lista = (o) => o.join('|')
+
+const CAMPOS_EJEMPLO = `{
+    "disparador": "qué hace que empiece el proceso",
+    "resultado_final": "cuándo se da por terminado",
+    "pasos": [ { "paso": "qué se hace", "quien": "rol", "sistema": "string", "tiempo_min": 0 } ],
+    "roles": [ { "rol": "string", "equipo": "string", "tipo": "${lista(OPCIONES.tipo_rol)}" } ],
+    "sistemas": ["string"],
+    "frecuencia": "${lista(OPCIONES.frecuencia)}",
+    "volumen": "string",
+    "documentacion": "${lista(OPCIONES.documentacion)}",
+    "normas_externas": "string",
+    "notas": "excepciones, atajos y otros detalles que no encajan arriba"
+  }`
+
+EJEMPLOS.extraccion = `{
+  "campos": ${CAMPOS_EJEMPLO}${COMUNES_EJEMPLO}
+}`
+
+EJEMPLOS.entrevista = `{
+  "campos": ${CAMPOS_EJEMPLO},
+  "siguiente_pregunta": "string, vacío si has terminado",
+  "por_que": "qué dato buscas con la pregunta, en pocas palabras",
+  "terminado": false
+}`
+
+const CAMPOS_SCHEMA = obj({
+  disparador: str,
+  resultado_final: str,
+  pasos: arr(obj({ paso: str, quien: str, sistema: str, tiempo_min: num }, ['paso'])),
+  roles: arr(obj({ rol: str, equipo: str, tipo: enumVacio(OPCIONES.tipo_rol) }, ['rol'])),
+  sistemas: strArr,
+  frecuencia: enumVacio(OPCIONES.frecuencia),
+  volumen: str,
+  documentacion: enumVacio(OPCIONES.documentacion),
+  normas_externas: str,
+  notas: str
+}, ['disparador', 'resultado_final', 'pasos', 'roles'])
+
+SCHEMAS.extraccion = conComunes({ campos: CAMPOS_SCHEMA })
+SCHEMAS.entrevista = obj({ campos: CAMPOS_SCHEMA, siguiente_pregunta: str, por_que: str, terminado: bool }, ['campos', 'siguiente_pregunta', 'terminado'])

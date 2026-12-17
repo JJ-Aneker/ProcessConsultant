@@ -374,3 +374,50 @@
 @media (max-width: 900px) {
   .manual-indice { display: none; }
 }
+
+/* ---------- Asistente de entrada: documento y entrevista (fase 2) ---------- */
+.asistida {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  background: var(--accent-primary-soft); border: 1px dashed var(--accent-primary);
+  border-radius: var(--radius-lg); padding: 14px 18px; margin: 12px 0 20px;
+}
+.asistida-texto-intro { display: flex; flex-direction: column; gap: 2px; min-width: 240px; flex: 1; }
+.asistida-texto-intro b { color: var(--text-primary); }
+.asistida-texto-intro span { color: var(--text-secondary); font-size: 13px; }
+.asistida-botones { display: flex; gap: 8px; flex-wrap: wrap; }
+.asistida-intro { color: var(--text-secondary); margin-bottom: 12px; }
+.asistida-aviso { margin-bottom: 12px; }
+.asistida-ejemplos { color: var(--text-secondary); margin-bottom: 6px; font-family: var(--font-mono); font-size: 12px; }
+.asistida-texto { font-size: 13px; }
+.asistida-cabecera { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; color: var(--text-secondary); flex-wrap: wrap; }
+.asistida-progreso { font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: var(--radius-full); background: var(--bg-hover); color: var(--text-secondary); white-space: nowrap; }
+.asistida-progreso.completo { background: var(--accent-primary-soft); color: var(--accent-success-text); }
+.asistida-propuesta { border: 1px solid var(--border-default); border-radius: var(--radius-md); padding: 4px 14px; margin-bottom: 12px; max-height: 46vh; overflow: auto; }
+.asistida-fila { display: grid; grid-template-columns: 130px 1fr; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border-default); }
+.asistida-fila:last-child { border-bottom: none; }
+.asistida-fila > span { color: var(--text-muted); font-size: 12px; padding-top: 2px; }
+.asistida-pasos { margin: 0; padding-left: 18px; }
+.asistida-pasos li { margin-bottom: 4px; }
+.asistida-meta { display: block; color: var(--text-muted); font-size: 12px; }
+.asistida-lista { margin: 4px 0 0; padding-left: 18px; }
+.asistida-modo { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+.asistida-vacia { color: var(--text-muted); margin: 8px 0; }
+
+.entrevista-chat {
+  max-height: 44vh; overflow: auto; padding: 4px 2px 8px; margin-bottom: 12px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.entrevista-msg { display: flex; gap: 8px; align-items: flex-start; }
+.entrevista-msg > .anticon { margin-top: 10px; color: var(--text-muted); }
+.entrevista-msg > div {
+  padding: 8px 12px; border-radius: var(--radius-lg); max-width: 80%; line-height: 1.5;
+  white-space: pre-wrap;
+}
+.entrevista-msg.ia > div { background: var(--bg-hover); color: var(--text-primary); }
+.entrevista-msg.usuario { justify-content: flex-end; margin-top: 10px; }
+.entrevista-msg.usuario > div { background: var(--accent-primary-soft); color: var(--text-primary); }
+.entrevista-porque { display: block; font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.entrevista-respuesta { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.entrevista-aviso { font-size: 12px; color: var(--accent-warning-text); }
+.entrevista-botones { display: flex; justify-content: flex-end; gap: 8px; }
+.entrevista-resumen { margin-top: 4px; }

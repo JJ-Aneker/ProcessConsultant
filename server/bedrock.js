@@ -115,7 +115,9 @@ export async function ejecutarPaso(paso, system, userPrompt) {
 
   if (isMock()) {
     await new Promise(r => setTimeout(r, 600))
-    const json = structuredClone(MOCKS[paso])
+    // Un mock puede ser una función del prompt (p. ej. la entrevista, que avanza con las respuestas)
+    const base = MOCKS[paso]
+    const json = structuredClone(typeof base === 'function' ? base(userPrompt) : base)
     const err = validar(paso, json)
     if (err) throw new Error(`El ejemplo simulado de "${paso}" no cumple el esquema: ${err}`)
     const uso = { in: 0, out: 0, ms: Date.now() - t0 }

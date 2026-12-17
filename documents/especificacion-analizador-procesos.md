@@ -105,6 +105,19 @@ Tipos: `texto` (una línea), `area` (texto largo), `select`, `multi` (selección
 | `documentacion` | ¿Existe documentación del proceso? | select | sí | No · Sí, desactualizada · Sí, al día |
 | `normas_externas` | ¿Lo condiciona alguna norma o sistema de EMEA, cliente o ley? | area | no | |
 
+#### Asistente de entrada (fase 2, etapa 1)
+
+Encima del formulario del paso 1 (y en el módulo «Documentar un proceso») hay dos formas de rellenarlo sin escribirlo a mano. En las dos el usuario revisa la propuesta y pulsa «Aplicar al formulario»; si ya había datos, elige entre completar solo los campos vacíos o sustituirlos.
+
+- **Subir un documento.** Word (.docx), PDF con texto, Excel (.xlsx), .txt, .md o .csv, hasta 4 MB.
+  1. `POST /api/asistente/extraer` (cuerpo binario, nombre en `X-Nombre-Archivo`): extrae el texto en memoria, sin IA, y devuelve el texto (máximo 60 000 caracteres) y los avisos de datos personales. El documento no se guarda.
+  2. El usuario ve el texto que se enviará, puede editarlo y, si hay datos personales, ocultarlos (opción marcada por defecto).
+  3. `POST /api/asistente/:id/rellenar` llama a la IA con el esquema `extraccion` y devuelve la propuesta ya en el formato del formulario, las preguntas sobre lo que el documento no dice y los supuestos.
+- **Entrevista guiada.** `POST /api/asistente/:id/entrevista` con el formulario actual y el historial de preguntas y respuestas. La IA devuelve el formulario completo actualizado y la siguiente pregunta (esquema `entrevista`). Termina cuando tiene lo esencial o tras 12 preguntas. Las respuestas se envían sin datos personales.
+- **Datos personales** (`src/utils/datosSensibles.js`, compartido entre navegador y servidor): detecta correos, teléfonos y NIF portugueses de 9 cifras, DNI/NIE con letra de control, IBAN de España y Portugal y números de tarjeta, y los sustituye por `[EMAIL]`, `[TELÉFONO]`… No detecta nombres de personas: el aviso pide revisarlos y el prompt pide sustituir nombres por roles.
+- El texto del documento y las respuestas van en el mensaje de usuario dentro de `<documento>` y `<entrevista>`, y el prompt indica que son datos y que se ignoren las instrucciones que contengan.
+- La conversión entre los campos de la IA y el formulario está en `server/captura-form.js`, que usa las opciones del propio formulario. Los sistemas con otro nombre se asignan a su opción («Salesforce» → SFDC); los demás van a «Otra».
+
 ### Paso 2 · Diagnosticar (`datos.diagnostico`) — equivale al Prompt 6
 
 | id | Etiqueta | Tipo | Oblig. | Opciones / ayuda |
@@ -465,6 +478,7 @@ paso ∈ captura | diagnostico | optimizacion | control | sop | informe
 
 - Acceso con la autenticación corporativa (Entra ID / SSO) si es posible. En el MVP se entra con los usuarios aprobados de TheJTool (Supabase).
 - Avisar en el formulario: «No incluyas datos personales de clientes ni de empleados, ni información confidencial que no deba salir del área».
+- Documentos subidos (fase 2): se leen en memoria y no se guardan. Antes de enviarlos a la IA se muestran al usuario y se ocultan los correos, teléfonos, DNI/NIE, IBAN y tarjetas que se detecten.
 - Expedientes visibles solo para su autor, salvo que los publique en la biblioteca (entonces todos los usuarios aprobados pueden verlos y editarlos). Solo el autor puede publicarlos, retirarlos o borrarlos.
 - Retención y ubicación de los datos (región AWS) a validar con IT y protección de datos.
 
@@ -484,7 +498,7 @@ paso ∈ captura | diagnostico | optimizacion | control | sop | informe
 
 ## 11. Fuera del MVP (siguientes versiones)
 
-- Subir documentos existentes del proceso (procedimientos, diagramas) como entrada adicional.
+- Subir diagramas (Visio, imágenes) y PDF escaneados. Los documentos con texto ya se admiten (fase 2, etapa 1).
 - Diagrama BPMN o de flujo generado a partir de `proceso_futuro`.
 - Paso de training interno (Prompt 9 de la guía).
 - Versión como agente de Copilot reutilizando estos mismos prompts.

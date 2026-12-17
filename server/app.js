@@ -8,10 +8,13 @@ import path from 'node:path'
 import * as store from './store.js'
 import { requireUsuario, modoAuth } from './auth.js'
 import { EJEMPLOS, ejemploHerramienta } from './ejemplos.js'
-import { buildSystemPrompt, buildUserPrompt, buildUserPromptHerramienta, HERRAMIENTAS, PASOS_IA, REQUISITOS, ORDEN } from './prompts.js'
+import { buildSystemPrompt, buildUserPrompt, buildUserPromptHerramienta, promptExtraccion, promptEntrevista, HERRAMIENTAS, PASOS_IA, REQUISITOS, ORDEN } from './prompts.js'
 import { ejecutarPaso, ValidacionError, isMock, modelId, credencialesOk } from './bedrock.js'
 import portadas from './portadas.js'
 import { resumen as resumenBiblioteca, publicado } from './biblioteca.js'
+import { extraerTexto, DocumentoError, MAX_BYTES } from './documentos.js'
+import { aFormulario, deFormulario } from './captura-form.js'
+import { detectarDatosSensibles, anonimizar } from '../src/utils/datosSensibles.js'
 
 // Contexto de empresa: se lee una vez al arrancar
 const NOMBRE_CONTEXTO = process.env.CONTEXTO_EMPRESA_PATH || 'documents/Contexto de empresa Canon Iberia.md'
@@ -256,6 +259,81 @@ app.post('/api/analisis/:id/paso/:paso', wrap(async (req, res) => {
   await store.guardar(actual)
 
   res.json({ json: resultado.json, uso: resultado.uso, expediente: conPropio(actual, req) })
+}))
+
+// ---- Asistente de entrada (fase 2, etapa 1) ----
+// Rellena el formulario de captura desde un documento o con una entrevista guiada.
+// Los documentos se leen en memoria y no se guardan. El formulario solo cambia cuando el
+// usuario aplica la propuesta en el navegador (y se guarda como cualquier otra edición).
+app.use('/api/asistente', requireUsuario)
+
+// 1) Extraer el texto (sin IA): el usuario lo revisa y ve los avisos de datos personales
+app.post('/api/asistente/extraer',
+  express.raw({ type: 'application/octet-stream', limit: MAX_BYTES }),
+  wrap(async (req, res) => {
+    let nombre = 'documento'
+    try { nombre = decodeURIComponent(req.get('X-Nombre-Archivo') || 'documento') } catch { /* nombre por defecto */ }
+    try {
+      const r = await extraerTexto(Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0), nombre)
+      res.json({ nombre, ...r, avisos: detectarDatosSensibles(r.texto) })
+    } catch (e) {
+      if (e instanceof DocumentoError) return res.status(422).json({ error: 'documento', detalle: e.message })
+      throw e
+    }
+  }))
+
+// Errores de la IA comunes a las dos llamadas del asistente
+async function llamarAsistente(res, tipo, prompt) {
+  if (!SYSTEM_PROMPT) {
+    res.status(500).json({ error: 'contexto', detalle: 'No se encuentra el documento de contexto de empresa en el servidor.' })
+    return null
+  }
+  try {
+    return await ejecutarPaso(tipo, SYSTEM_PROMPT, prompt)
+  } catch (e) {
+    if (e instanceof ValidacionError) { res.status(422).json({ error: 'validacion', detalle: e.detalle }); return null }
+    console.error(e)
+    res.status(502).json({ error: 'ia', detalle: e.message })
+    return null
+  }
+}
+
+// 2) Rellenar el formulario a partir del texto revisado por el usuario
+app.post('/api/asistente/:id/rellenar', wrap(async (req, res) => {
+  const exp = await cargar(req, res)
+  if (!exp) return
+  const { texto, nombre, ocultarDatos = true } = req.body || {}
+  if (typeof texto !== 'string' || texto.trim().length < 40) return res.status(400).json({ error: 'texto', detalle: 'No hay texto suficiente para rellenar el formulario.' })
+  const limpio = (ocultarDatos ? anonimizar(texto) : texto).slice(0, 60000)
+  const r = await llamarAsistente(res, 'extraccion', promptExtraccion(exp, { texto: limpio, nombre }))
+  if (!r) return
+  res.json({
+    propuesta: aFormulario(r.json.campos),
+    preguntas: r.json.datos_faltantes || [],
+    supuestos: r.json.supuestos || [],
+    confianza: r.json.confianza,
+    uso: r.uso
+  })
+}))
+
+// 3) Entrevista guiada: una pregunta cada vez; devuelve el formulario actualizado
+app.post('/api/asistente/:id/entrevista', wrap(async (req, res) => {
+  const exp = await cargar(req, res)
+  if (!exp) return
+  const { datos = {}, historial = [] } = req.body || {}
+  if (!Array.isArray(historial) || historial.length > 20) return res.status(400).json({ error: 'historial', detalle: 'La entrevista no es válida o es demasiado larga.' })
+  // Las respuestas se envían a la IA sin datos personales
+  const hist = historial.map(h => ({ pregunta: String(h?.pregunta || '').slice(0, 500), respuesta: anonimizar(String(h?.respuesta || '')).slice(0, 4000) }))
+  const r = await llamarAsistente(res, 'entrevista', promptEntrevista(exp, { campos: deFormulario(datos), historial: hist }))
+  if (!r) return
+  const terminado = !!r.json.terminado || !r.json.siguiente_pregunta?.trim() || hist.length >= 12
+  res.json({
+    propuesta: aFormulario(r.json.campos),
+    pregunta: terminado ? '' : r.json.siguiente_pregunta.trim(),
+    porQue: terminado ? '' : (r.json.por_que || ''),
+    terminado,
+    uso: r.uso
+  })
 }))
 
 export default app

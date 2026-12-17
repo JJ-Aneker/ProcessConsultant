@@ -29,6 +29,16 @@ async function request(method, url, body) {
     headers: await cabeceras(),
     body: body ? JSON.stringify(body) : undefined
   })
+  return respuesta(res)
+}
+
+// Sube un archivo tal cual (sin JSON). Lo usa el asistente para leer documentos.
+async function enviarArchivo(url, file) {
+  const headers = { ...(await cabeceras()), 'Content-Type': 'application/octet-stream', 'X-Nombre-Archivo': encodeURIComponent(file.name) }
+  return respuesta(await fetch(url, { method: 'POST', headers, body: file }))
+}
+
+async function respuesta(res) {
   if (res.status === 204) return null
   let data = null
   try { data = await res.json() } catch { /* sin cuerpo */ }
@@ -55,6 +65,10 @@ export const api = {
   analizar: (id, paso) => request('POST', `/api/analisis/${id}/paso/${paso}`),
   publicar: (id, publicado) => request('POST', `/api/expedientes/${id}/publicar`, { publicado }),
   biblioteca: () => request('GET', '/api/biblioteca'),
+  // Asistente de entrada (fase 2): leer un documento, rellenar la captura y entrevista guiada
+  extraerDocumento: (file) => enviarArchivo('/api/asistente/extraer', file),
+  rellenarDesdeDocumento: (id, { texto, nombre }) => request('POST', `/api/asistente/${id}/rellenar`, { texto, nombre, ocultarDatos: true }),
+  entrevista: (id, { datos, historial }) => request('POST', `/api/asistente/${id}/entrevista`, { datos, historial }),
   portadas: () => request('GET', '/api/portadas'),
   // Sube un PNG de portada a Supabase Storage (bucket compartido con TheJTool)
   subirPortada: async (file) => {

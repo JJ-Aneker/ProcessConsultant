@@ -6,6 +6,7 @@ import {
   ReloadOutlined, ArrowRightOutlined, LockOutlined, EditOutlined, UpOutlined, FileWordOutlined,
   CopyOutlined, TeamOutlined
 } from '@ant-design/icons'
+import EntradaAsistida from '../components/EntradaAsistida'
 import ExportarWord from '../components/ExportarWord'
 import { api } from '../services/api'
 import { PASOS, REQUISITOS, ORDEN_IA, NOMBRE_IA, BOTON_IA, estadoPaso } from '../config/pasos'
@@ -446,6 +447,9 @@ export default function Expediente() {
               className="aviso-datos"
               message="No incluyas datos personales de clientes ni de empleados, ni información confidencial que no deba salir del área. Usa roles, no nombres."
             />
+            {pasoDef.key === 'captura' && (
+              <EntradaAsistida expId={id} datos={exp.datos?.captura || {}} onAplicar={d => cambiarDatos('captura', d)} disabled={ocupado} />
+            )}
             <FormRenderer
               form={pasoDef.form}
               datos={exp.datos?.[pasoDef.seccion] || {}}
