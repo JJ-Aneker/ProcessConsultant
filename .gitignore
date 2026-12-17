@@ -53,6 +53,7 @@ docs/ejemplos-source/
 
 # Datos locales del analizador
 data/
+!src/pages/Landing/data/
 logs/
 
 # Documentos de terceros (no se suben al repositorio)
