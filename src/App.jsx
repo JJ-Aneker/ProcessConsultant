@@ -255,9 +255,9 @@ function AppContent({ usuario, onSalir }) {
           {(isMobile || !collapsed) && (
             <>
               {/* Como el logotipo: «Nagare» grande y el subtítulo en una sola línea, espaciado
-                  y del mismo ancho que el nombre (medido con Outfit: ~115 px los dos). */}
+                  y espaciado (medido con Outfit: nombre ~101 px, subtítulo ~115 px). */}
               <div style={{ flex: 1, minWidth: 0, marginLeft: '12px', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '5px', fontFamily: "'Outfit', var(--font-sans, sans-serif)" }}>
-                <span style={{ color: 'var(--sidebar-fg-active)', fontSize: '34px', fontWeight: 600, lineHeight: '1.05', letterSpacing: '-0.01em' }}>{APP_NAME}</span>
+                <span style={{ color: 'var(--sidebar-fg-active)', fontSize: '30px', fontWeight: 600, lineHeight: '1.05', letterSpacing: '-0.01em' }}>{APP_NAME}</span>
                 <span style={{ color: 'var(--accent-primary-text)', fontSize: '7.5px', fontWeight: 600, letterSpacing: '0.1em', lineHeight: '1', textTransform: 'uppercase', whiteSpace: 'nowrap' }}>{APP_SUBTITLE}</span>
               </div>
               <button
