@@ -4,6 +4,7 @@ import path from 'node:path'
 import mammoth from 'mammoth'
 import { extractText, getDocumentProxy } from 'unpdf'
 import ExcelJS from 'exceljs'
+import { htmlAMarkdown } from './htmlAMarkdown.js'
 
 // Vercel admite cuerpos de hasta 4,5 MB
 export const MAX_BYTES = 4 * 1024 * 1024
@@ -33,6 +34,30 @@ async function deExcel(buffer) {
   return partes.join('\n\n')
 }
 
+// Word: se convierte a Markdown para conservar títulos, listas y tablas. Las imágenes no
+// se envían (quedan como «[Imagen]», para que la IA sepa que ahí había, p. ej., un diagrama).
+// Los estilos Título/Subtítulo (también con su nombre en español) cuentan como títulos.
+const MAPA_ESTILOS = [
+  "p[style-name='Title'] => h1:fresh",
+  "p[style-name='Título'] => h1:fresh",
+  "p[style-name='Subtitle'] => h2:fresh",
+  "p[style-name='Subtítulo'] => h2:fresh"
+]
+
+async function deWord(buffer) {
+  try {
+    const { value: html } = await mammoth.convertToHtml({ buffer }, {
+      styleMap: MAPA_ESTILOS,
+      convertImage: mammoth.images.imgElement(() => Promise.resolve({ src: '' }))
+    })
+    const md = htmlAMarkdown(html)
+    if (md.trim().length >= 40) return md
+  } catch {
+    // Si la conversión con estructura falla, se usa el texto plano
+  }
+  return (await mammoth.extractRawText({ buffer })).value
+}
+
 async function dePdf(buffer) {
   const pdf = await getDocumentProxy(new Uint8Array(buffer))
   const { text } = await extractText(pdf, { mergePages: true })
@@ -56,7 +81,7 @@ export async function extraerTexto(buffer, nombre) {
 
   let bruto
   try {
-    if (ext === '.docx') bruto = (await mammoth.extractRawText({ buffer })).value
+    if (ext === '.docx') bruto = await deWord(buffer)
     else if (ext === '.pdf') bruto = await dePdf(buffer)
     else if (ext === '.xlsx') bruto = await deExcel(buffer)
     else bruto = buffer.toString('utf8')

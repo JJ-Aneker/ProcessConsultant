@@ -150,7 +150,9 @@ function SubirDocumento({ open, onClose, expId, datos, onAplicar }) {
             <Upload.Dragger accept={ACEPTA} multiple={false} showUploadList={false} beforeUpload={leer} disabled={leyendo}>
               <p className="ant-upload-drag-icon"><InboxOutlined /></p>
               <p className="ant-upload-text">Arrastra el archivo aquí o haz clic para elegirlo</p>
-              <p className="ant-upload-hint">Word (.docx), PDF con texto, Excel (.xlsx) o texto. Hasta {MAX_MB} MB.</p>
+              <p className="ant-upload-hint">
+                Mejor en Word (.docx): conserva títulos, listas y tablas. También PDF con texto, Excel (.xlsx) o texto. Hasta {MAX_MB} MB.
+              </p>
             </Upload.Dragger>
           </Spin>
         </>
