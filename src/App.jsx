@@ -254,9 +254,11 @@ function AppContent({ usuario, onSalir }) {
           </div>
           {(isMobile || !collapsed) && (
             <>
-              <div style={{ flex: 1, marginLeft: '12px', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '4px' }}>
-                <span style={{ color: 'var(--sidebar-fg-active)', fontSize: '22px', fontWeight: '600', lineHeight: '1', letterSpacing: '-0.01em' }}>{APP_NAME}</span>
-                <span style={{ color: 'var(--accent-primary-text)', fontSize: '10px', letterSpacing: '0.6px', lineHeight: '1', textTransform: 'uppercase' }}>{APP_SUBTITLE}</span>
+              {/* Como el logotipo: «Nagare» grande y el subtítulo en una sola línea, espaciado
+                  y del mismo ancho que el nombre (medido con Outfit: ~115 px los dos). */}
+              <div style={{ flex: 1, minWidth: 0, marginLeft: '12px', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '5px', fontFamily: "'Outfit', var(--font-sans, sans-serif)" }}>
+                <span style={{ color: 'var(--sidebar-fg-active)', fontSize: '34px', fontWeight: 600, lineHeight: '1.05', letterSpacing: '-0.01em' }}>{APP_NAME}</span>
+                <span style={{ color: 'var(--accent-primary-text)', fontSize: '7.5px', fontWeight: 600, letterSpacing: '0.1em', lineHeight: '1', textTransform: 'uppercase', whiteSpace: 'nowrap' }}>{APP_SUBTITLE}</span>
               </div>
               <button
                 onClick={() => isMobile ? setMobileOpen(false) : handleSidebarToggle(true)}
