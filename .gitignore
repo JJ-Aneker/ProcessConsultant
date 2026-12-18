@@ -58,3 +58,6 @@ logs/
 
 # Documentos de terceros (no se suben al repositorio)
 documents/*.pdf
+
+# Proyecto de Vercel enlazado en local (vercel link)
+.vercel

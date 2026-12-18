@@ -2,7 +2,7 @@
 //
 // Variables de entorno (solo en el backend):
 //   SMTP_HOST, SMTP_PORT (465 = SSL), SMTP_USER, SMTP_PASS
-//   MAIL_FROM        remitente de los correos (por defecto info@aneker.es)
+//   MAIL_FROM        remitente de los correos (por defecto hola@aneker.es)
 //   MAIL_TO          quién recibe el aviso interno de cada solicitud (por defecto MAIL_FROM)
 //   MAIL_MOCK=true   no envía nada: guarda los correos en data/correos para revisarlos.
 //                    En local se activa solo si falta la configuración SMTP.
@@ -11,7 +11,7 @@ import path from 'node:path'
 import nodemailer from 'nodemailer'
 import { enVercel } from './env.js'
 
-export const remitente = () => process.env.MAIL_FROM || 'info@aneker.es'
+export const remitente = () => process.env.MAIL_FROM || 'hola@aneker.es'
 export const destinoAvisos = () => process.env.MAIL_TO || remitente()
 export const smtpConfigurado = () => !!(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS)
 export const correoMock = () => process.env.MAIL_MOCK === 'true' || (!enVercel && !smtpConfigurado())

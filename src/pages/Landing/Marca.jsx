@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 
 // Piezas de marca compartidas por la landing y las páginas de acceso.
 
-export const EMAIL_CONTACTO = 'nagare@aneker.es'
+export const EMAIL_CONTACTO = 'hola@aneker.es'
 // Formulario de demo (guarda la solicitud y envía la confirmación por correo)
 export const RUTA_DEMO = '/solicitar-demo'
 

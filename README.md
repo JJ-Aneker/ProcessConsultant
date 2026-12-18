@@ -77,7 +77,7 @@ El producto se presenta como **Nagare · The Process Consultant** (`nagare.aneke
   apple-touch-icon e imagen Open Graph (1200×630). En la web se dibuja con `LogoSimbolo` y
   `LogoPalabra` (`src/pages/Landing/Marca.jsx`, geometría en `logoNagare.js`) y toma los
   colores de `nagare-tokens.css`.
-- «Solicitar una demo» abre `mailto:nagare@aneker.es`.
+- «Solicitar una demo» lleva a `/solicitar-demo`: guarda la solicitud en `nagare_solicitudes_demo` y envía la confirmación desde `hola@aneker.es` (ver `server/demo.js`).
 
 ## Login y datos
 
