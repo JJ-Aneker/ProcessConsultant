@@ -110,7 +110,7 @@ export default function Landing({ sesion = false }) {
       {/* ── Cabecera fija ── */}
       <header className={`ng-header ${menuAbierto ? 'is-open' : ''}`}>
         <div className="ng-container ng-header-row">
-          <Logo variant={tema} onClick={cerrarMenu} />
+          <Logo onClick={cerrarMenu} />
           <nav className="ng-nav" aria-label="Principal">
             {NAV.map(n => <a key={n.href} href={n.href}>{n.label}</a>)}
           </nav>
@@ -171,7 +171,7 @@ export default function Landing({ sesion = false }) {
               </div>
             </div>
             <div className="ng-hero-art">
-              <NagareMark variant="dark" plate={false} showPath weight={74} height={480} className="ng-hero-mark" />
+              <NagareMark showPath halo="var(--ng-night-2)" height={400} className="ng-hero-mark" />
             </div>
           </div>
         </section>
@@ -282,7 +282,7 @@ export default function Landing({ sesion = false }) {
       {/* ── Pie ── */}
       <footer className="ng-footer ng-dark">
         <div className="ng-container ng-footer-row">
-          <span role="img" aria-label="Nagare"><Marca variant="dark" /></span>
+          <Marca height={40} />
           <span>The Process Consultant · Un producto de Aneker</span>
           <span className="ng-footer-end">© 2026 Aneker · <a href={`mailto:${EMAIL_CONTACTO}`}>{EMAIL_CONTACTO}</a></span>
         </div>

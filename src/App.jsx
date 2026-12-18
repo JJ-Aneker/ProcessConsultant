@@ -37,8 +37,10 @@ import BotonAyuda from './components/Ayuda'
 const { Content } = Layout
 
 const MOBILE_BREAKPOINT = 768
-const APP_NAME = 'theJay'
-const APP_SUBTITLE = 'Process Consultant'
+const APP_NAME = 'Nagare'
+const APP_SUBTITLE = 'The Process Consultant'
+// Icono de la marca (placa azul con el símbolo): se lee igual sobre la barra clara y la oscura
+const APP_ICON = '/brand/nagare-icono.svg'
 
 const getMenuItems = () => [
   { key: 'home', icon: <HomeOutlined />, label: 'Inicio', path: '/inicio' },
@@ -243,16 +245,18 @@ function AppContent({ usuario, onSalir }) {
             style={{ cursor: (!isMobile && collapsed) ? 'pointer' : 'default' }}
           >
             <img
-              src="/assets/images/logo.png"
+              src={APP_ICON}
               alt={APP_NAME}
-              style={{ width: '37px', height: '50px', borderRadius: 'var(--radius-md)', objectFit: 'cover', flexShrink: 0 }}
+              width={36}
+              height={36}
+              style={{ width: '36px', height: '36px', display: 'block', flexShrink: 0 }}
             />
           </div>
           {(isMobile || !collapsed) && (
             <>
               <div style={{ flex: 1, marginLeft: '12px', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '4px' }}>
-                <span style={{ color: 'var(--sidebar-fg-active)', fontSize: '30px', fontWeight: '600', lineHeight: '1' }}>{APP_NAME}</span>
-                <span style={{ color: 'var(--accent-primary-text)', fontSize: '11px', letterSpacing: '0.5px', lineHeight: '1' }}>{APP_SUBTITLE}</span>
+                <span style={{ color: 'var(--sidebar-fg-active)', fontSize: '22px', fontWeight: '600', lineHeight: '1', letterSpacing: '-0.01em' }}>{APP_NAME}</span>
+                <span style={{ color: 'var(--accent-primary-text)', fontSize: '10px', letterSpacing: '0.6px', lineHeight: '1', textTransform: 'uppercase' }}>{APP_SUBTITLE}</span>
               </div>
               <button
                 onClick={() => isMobile ? setMobileOpen(false) : handleSidebarToggle(true)}
@@ -342,7 +346,7 @@ function AppContent({ usuario, onSalir }) {
             >
               <MenuOutlined style={{ fontSize: 20 }} />
             </button>
-            <img src="/assets/images/logo.png" alt="" style={{ width: 28, height: 38, objectFit: 'cover', borderRadius: 4 }} />
+            <img src={APP_ICON} alt="" width={28} height={28} style={{ width: 28, height: 28, display: 'block' }} />
             <span style={{ color: 'var(--sidebar-fg-active)', fontSize: 18, fontWeight: 600 }}>{APP_NAME}</span>
           </div>
         )}

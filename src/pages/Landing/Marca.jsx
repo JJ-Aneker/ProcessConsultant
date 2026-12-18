@@ -1,27 +1,27 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import NagareMark from './NagareMark'
 
 // Piezas de marca compartidas por la landing y las páginas de acceso.
 
 export const EMAIL_CONTACTO = 'nagare@aneker.es'
 export const MAILTO_DEMO = `mailto:${EMAIL_CONTACTO}?subject=${encodeURIComponent('Solicitud de demo de Nagare')}`
 
-// Marca: placa pequeña con solo las ondas y «nagare» en Outfit 700.
-export function Marca({ variant = 'light' }) {
+// Logotipo definitivo (public/brand/LEEME.md): versión horizontal transparente, con el texto
+// en trazos. Solo existe para fondo oscuro: va siempre sobre --ng-brand-bg.
+const LOGOTIPO = '/brand/nagare-logotipo-horizontal-transparente.svg'
+const PROPORCION = 992.3 / 294.5
+
+export function Marca({ height = 44, alt = 'Nagare · The Process Consultant' }) {
   return (
-    <span className="ng-brand">
-      <NagareMark variant={variant} showPath={false} weight={84} height={35} />
-      <span className="ng-brand-word">nagare</span>
-    </span>
+    <img src={LOGOTIPO} alt={alt} height={height} width={Math.round(height * PROPORCION)} className="ng-brand" />
   )
 }
 
 // Logo enlazado al inicio, para las cabeceras
-export function Logo({ to = '/', variant = 'light', onClick }) {
+export function Logo({ to = '/', onClick }) {
   return (
     <Link to={to} className="ng-logo" aria-label="Nagare, ir al inicio" onClick={onClick}>
-      <Marca variant={variant} />
+      <Marca alt="" />
     </Link>
   )
 }

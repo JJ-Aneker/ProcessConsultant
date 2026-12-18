@@ -1,82 +1,68 @@
-// Símbolo de Nagare: tres corrientes (acero, salvia y tinta) y el recorrido que las une
-// por tres puntos con halo. Trazos copiados de public/brand/nagare-simbolo-placa-claro.svg.
-// Colores: variables de nagare-tokens.css.
+// Símbolo de Nagare (logotipo definitivo, public/brand/nagare-simbolo.svg): tres corrientes
+// (azul, verde y blanco) y el recorrido que las une por tres puntos con halo.
+// Las ondas son una senoide muestreada igual que en el SVG original (97 puntos, amplitud 58,
+// periodo de 64 puntos): coincide con el archivo salvo dos puntos por onda que difieren
+// 0,1 unidades por el redondeo. Colores en nagare-tokens.css.
 //
-//   variant   'light' | 'dark'
+//   plate     dibuja la placa redondeada azul (icono de app); sin placa, solo el símbolo
 //   showPath  muestra el recorrido y los tres puntos
-//   plate     dibuja la placa redondeada (sin placa: corrientes grandes de la portada)
-//   weight    grosor de las ondas (más grueso en tamaños pequeños)
+//   halo      color del halo de los puntos: el del fondo sobre el que va el símbolo
 //   height    alto en px; el ancho sale de la proporción
 //   title     si se da, el SVG es una imagen con nombre; si no, es decorativo
 
-const ONDAS = [
-  'M225 330 Q345 170 470 330 T720 330 T970 330',
-  'M225 560 Q345 400 470 560 T720 560 T970 560',
-  'M225 790 Q345 630 470 790 T720 790 T970 790'
-]
-const RECORRIDO = 'M345 250 C440 300 520 560 595 640 S780 700 845 710'
-const NODOS = [[345, 250], [595, 640], [845, 710]]
-
-const COLORES = {
-  light: {
-    placa: 'var(--ng-plate-light)',
-    ondas: ['var(--ng-steel)', 'var(--ng-sage)', 'var(--ng-ink)'],
-    linea: 'var(--ng-ink)',
-    halo: 'var(--ng-white)'
-  },
-  dark: {
-    placa: 'var(--ng-plate-dark)',
-    ondas: ['var(--ng-steel-light)', 'var(--ng-sage-light)', 'var(--ng-snow)'],
-    linea: 'var(--ng-snow)',
-    halo: 'var(--ng-plate-dark)'
+const onda = (base) => {
+  const puntos = []
+  for (let i = 0; i <= 96; i++) {
+    const x = 205 + (i * 614) / 96
+    const y = base - 58 * Math.sin((2 * Math.PI * i) / 64)
+    puntos.push(`${x.toFixed(1)},${y.toFixed(1)}`)
   }
+  return `M${puntos.join(' L')}`
 }
 
-// Placa: la caja del SVG original y el ajuste que centra las ondas dentro
-const CON_PLACA = { viewBox: '300 74 650 876', transform: 'translate(175.9 103.4) scale(0.7517)' }
-const SIN_PLACA = { viewBox: '200 150 830 760', transform: undefined }
+const ONDAS = [onda(331), onda(519), onda(707)]
+const COLORES_ONDAS = ['var(--ng-brand-blue)', 'var(--ng-brand-green)', 'var(--ng-brand-white)']
+const RECORRIDO = 'M307,273 C380,320 440,530 512,577 C570,616 640,632 690,630'
+const NODOS = [[307, 273], [512, 577], [716, 649]]
 
 export default function NagareMark({
-  variant = 'light',
+  plate = false,
   showPath = true,
-  plate = true,
-  weight = 70,
   height = 40,
   halo,
   title,
   className = ''
 }) {
-  const c = COLORES[variant] || COLORES.light
-  const caja = plate ? CON_PLACA : SIN_PLACA
-  const [, , w, h] = caja.viewBox.split(' ').map(Number)
-  const colorHalo = halo || (plate ? c.halo : 'var(--ng-night-2)')
+  const viewBox = plate ? '0 0 1024 1024' : '168 222 688 596'
+  const [, , w, h] = viewBox.split(' ').map(Number)
+  const colorHalo = halo || 'var(--ng-brand-bg)'
   const a11y = title ? { role: 'img', 'aria-label': title } : { 'aria-hidden': 'true', focusable: 'false' }
 
   return (
     <svg
-      viewBox={caja.viewBox}
+      viewBox={viewBox}
       height={height}
       width={Math.round((height * w) / h)}
       className={`ng-mark ${className}`.trim()}
       {...a11y}
     >
-      {plate && <rect x="300" y="74" width="650" height="876" rx="56" fill={c.placa} />}
-      <g transform={caja.transform}>
-        {ONDAS.map((d, i) => (
-          <path key={d} d={d} pathLength="1" className="ng-mark-wave" fill="none" stroke={c.ondas[i]} strokeWidth={weight} />
-        ))}
-        {showPath && (
-          <>
-            <path d={RECORRIDO} pathLength="1" className="ng-mark-path" fill="none" stroke={c.linea} strokeWidth="7" strokeLinecap="round" />
-            {NODOS.map(([cx, cy]) => (
-              <g key={cx} className="ng-mark-node">
-                <circle cx={cx} cy={cy} r="32" fill={colorHalo} />
-                <circle cx={cx} cy={cy} r="22" fill={colorHalo} stroke={c.linea} strokeWidth="8" />
-              </g>
-            ))}
-          </>
-        )}
-      </g>
+      {plate && <rect width="1024" height="1024" rx="222" fill="var(--ng-brand-bg)" />}
+      {ONDAS.map((d, i) => (
+        <path key={i} d={d} pathLength="1" className="ng-mark-wave" fill="none"
+          stroke={COLORES_ONDAS[i]} strokeWidth="58" strokeLinejoin="round" />
+      ))}
+      {showPath && (
+        <>
+          <path d={RECORRIDO} pathLength="1" className="ng-mark-path" fill="none"
+            stroke="var(--ng-brand-white)" strokeWidth="3.6" strokeLinecap="round" />
+          {NODOS.map(([cx, cy]) => (
+            <g key={cx} className="ng-mark-node">
+              <circle cx={cx} cy={cy} r="26" fill={colorHalo} />
+              <circle cx={cx} cy={cy} r="17.5" fill="none" stroke="var(--ng-brand-white)" strokeWidth="6" />
+            </g>
+          ))}
+        </>
+      )}
     </svg>
   )
 }

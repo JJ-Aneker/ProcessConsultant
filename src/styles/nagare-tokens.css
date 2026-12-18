@@ -22,10 +22,14 @@
   --ng-muted-2: #5A6580;
   --ng-label: #2B6F7C;
   --ng-white: #FFFFFF;
-  --ng-snow: #EEF1F7;           /* tercera onda y recorrido sobre oscuro */
-  --ng-plate-light: #EEF2F6;    /* placa del logo, claro */
-  --ng-plate-dark: #26335C;     /* placa del logo, oscuro */
   --ng-step: #7F93B4;           /* números 01–04 */
+
+  /* Logotipo definitivo (public/brand/LEEME.md). El logo solo existe en versión para
+     fondo oscuro: va siempre sobre --ng-brand-bg (cabecera y pie). */
+  --ng-brand-bg: #263259;
+  --ng-brand-blue: #6E9DCB;
+  --ng-brand-green: #79C1AF;
+  --ng-brand-white: #ECEFF6;
   --ng-teal: #2B6F7C;           /* brillo de la 4.ª tarjeta de seguridad */
   --ng-on-mist: #10283A;
 
@@ -73,7 +77,7 @@
   --ng-rule: var(--ng-ink);
   --ng-border: rgba(27, 36, 64, .12);
   --ng-border-soft: rgba(27, 36, 64, .08);
-  --ng-header-bg: var(--ng-white);
+  --ng-header-bg: var(--ng-brand-bg);
   --ng-focus: var(--ng-steel);
   --ng-link-hover: var(--ng-steel);
   --ng-tab-fg: var(--ng-muted);
@@ -92,6 +96,22 @@
   --ng-ok-fg: #1F5E69;
 }
 
+/* ── Cabeceras sobre el azul de marca (landing y acceso), en los dos temas: el logotipo
+   solo existe para fondo oscuro. Se redefinen los roles para que todo lo que va dentro
+   (navegación, selector de tema, menú móvil) se lea sobre ese fondo. ── */
+.ng .ng-header,
+.ng .ng-auth-bar {
+  --ng-text: var(--ng-on-dark);
+  --ng-text-muted: var(--ng-on-dark-muted);
+  --ng-text-muted-2: var(--ng-on-dark-faint);
+  --ng-border: rgba(255, 255, 255, .16);
+  --ng-border-soft: rgba(255, 255, 255, .10);
+  --ng-toggle-active: rgba(255, 255, 255, .14);
+  --ng-link-hover: var(--ng-mist);
+  --ng-focus: var(--ng-mist);
+  --ng-btn-ghost-fg: var(--ng-on-dark);
+}
+
 /* ── Roles: tema oscuro. Las secciones que ya son oscuras no cambian. ── */
 .ng[data-ng-theme='dark'] {
   --ng-page: #0B1430;
@@ -105,7 +125,6 @@
   --ng-rule: #E9EDF5;
   --ng-border: rgba(233, 237, 245, .14);
   --ng-border-soft: rgba(233, 237, 245, .09);
-  --ng-header-bg: #0B1430;
   --ng-focus: var(--ng-mist);
   --ng-link-hover: var(--ng-mist);
   --ng-tab-fg: #C1CADB;

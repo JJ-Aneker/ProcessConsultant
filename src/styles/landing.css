@@ -94,14 +94,9 @@
 .ng .ng-link-caps .ng-arrow { transition: transform 200ms var(--ease-out); }
 
 /* ── Marca ── */
-.ng .ng-logo { display: inline-flex; text-decoration: none; }
-.ng .ng-brand { display: inline-flex; align-items: center; gap: 10px; }
+.ng .ng-logo { display: inline-flex; flex-shrink: 0; text-decoration: none; }
+.ng .ng-brand { display: block; flex-shrink: 0; max-width: 100%; height: auto; }
 .ng .ng-mark { display: block; flex-shrink: 0; }
-.ng .ng-brand-word {
-  font-family: var(--ng-font-display); font-weight: 700; font-size: 26px; line-height: 1;
-  letter-spacing: -0.02em; color: var(--ng-text) !important;
-}
-.ng .ng-dark .ng-brand-word { color: var(--ng-on-dark) !important; }
 
 /* ── Selector de tema ── */
 .ng .ng-theme {
@@ -119,7 +114,7 @@
 /* ── Cabecera fija ── */
 .ng .ng-header {
   position: sticky; top: 0; z-index: 50;
-  background: var(--ng-header-bg);
+  background: var(--ng-header-bg); color: var(--ng-text);
   border-bottom: 1px solid var(--ng-border);
 }
 .ng .ng-header-row { display: flex; align-items: center; gap: 32px; min-height: 72px; }
@@ -367,13 +362,15 @@
 .ng .ng-closing-title { font-size: clamp(22px, calc((100vw - 144px) / 8), 40px); line-height: 1.15; max-width: 20em; }
 
 /* ── Pie ── */
-.ng .ng-footer.ng-dark { background: var(--ng-night); color: var(--ng-on-dark-footer); font-size: 14px; }
+/* Pie sobre el azul de marca: el halo de los puntos del logotipo es de ese mismo color */
+.ng .ng-footer.ng-dark { background: var(--ng-brand-bg); color: var(--ng-on-dark-footer); font-size: 14px; }
 .ng .ng-footer-row { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 40px; padding-top: 40px; padding-bottom: 40px; }
 .ng .ng-footer-end { margin-left: auto; }
 .ng .ng-footer a { color: var(--ng-mist) !important; text-decoration: underline; text-underline-offset: 3px; }
 
 /* ── Páginas de acceso (entrar / crear cuenta) ── */
 .ng.ng-auth { background: var(--ng-band); }
+.ng .ng-auth-bar { background: var(--ng-brand-bg); color: var(--ng-text); }
 .ng .ng-auth-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 72px; }
 .ng .ng-auth-main { display: flex; justify-content: center; padding: 32px 0 72px; }
 .ng .ng-auth-card {

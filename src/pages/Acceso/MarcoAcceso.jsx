@@ -15,9 +15,11 @@ export default function MarcoAcceso({ titulo, children }) {
 
   return (
     <div className="ng ng-auth" data-ng-theme={tema}>
-      <header className="ng-container ng-auth-top">
-        <Logo variant={tema} />
-        <SelectorTema tema={tema} setTema={setTema} />
+      <header className="ng-auth-bar">
+        <div className="ng-container ng-auth-top">
+          <Logo />
+          <SelectorTema tema={tema} setTema={setTema} />
+        </div>
       </header>
       <main className="ng-container ng-auth-main">
         <div className="ng-auth-card">{children}</div>
