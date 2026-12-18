@@ -1,17 +1,29 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { supabase, supabaseActivo } from '../../services/supabaseClient'
-import { EMAIL_CONTACTO } from '../Landing/Marca'
-import MarcoAcceso from './MarcoAcceso'
+import { EMAIL_CONTACTO, RUTA_DEMO } from '../Landing/Marca'
+import MarcoAcceso, { PestanasAcceso, CampoContrasena } from './MarcoAcceso'
 
 const MIN_PASSWORD = 8
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-const traducir = (msg = '') => {
-  if (/already registered|already exists/i.test(msg)) return 'Ya existe una cuenta con ese email. Prueba a iniciar sesión.'
+const traducir = (err) => {
+  const msg = err?.message || ''
+  if (err?.name === 'TypeError' || /fetch|network/i.test(msg)) return 'No hay conexión con nuestro servidor. Comprueba tu conexión a internet y vuelve a probar.'
+  if (/already registered|already exists|already been registered/i.test(msg)) return 'Ya existe una cuenta con ese correo. Prueba a iniciar sesión.'
   if (/password should be at least/i.test(msg)) return `La contraseña debe tener al menos ${MIN_PASSWORD} caracteres.`
-  if (/invalid.*email|unable to validate email/i.test(msg)) return 'Ese email no parece válido.'
+  if (/invalid.*email|unable to validate email/i.test(msg)) return 'Ese correo no parece válido.'
   if (/rate limit|too many/i.test(msg)) return 'Demasiados intentos seguidos. Espera unos minutos y vuelve a probar.'
   return msg
+}
+
+const PASOS = {
+  titulo: 'Cómo es el alta',
+  items: [
+    ['Confirma tu correo', 'Te enviamos un enlace en cuanto crees la cuenta.'],
+    ['Revisamos la solicitud', 'Activamos cada cuenta a mano y te avisamos.'],
+    ['Empieza con un proceso real', 'Nagare te pregunta como lo haría un consultor.']
+  ]
 }
 
 // Crear cuenta con Supabase. La cuenta queda pendiente de aprobación: el perfil se crea
@@ -21,19 +33,38 @@ export default function CrearCuenta() {
   const [nombre, setNombre] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [errores, setErrores] = useState({})
   const [error, setError] = useState(null)
   const [enviando, setEnviando] = useState(false)
   const [hecho, setHecho] = useState(false)
+  const refs = useRef({})
+  const hechoRef = useRef(null)
+
+  useEffect(() => { if (hecho) hechoRef.current?.focus() }, [hecho])
 
   // En modo local no hay registro: basta con el email al entrar
   if (!supabaseActivo) return <Navigate to="/entrar" replace />
 
   const correo = email.trim().toLowerCase()
-  const ok = nombre.trim().length >= 2 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo) && password.length >= MIN_PASSWORD
+
+  const validar = () => {
+    const e = {}
+    if (nombre.trim().length < 2) e.nombre = 'Escribe tu nombre y apellidos.'
+    if (!correo) e.email = 'Escribe tu correo de trabajo.'
+    else if (!EMAIL_RE.test(correo)) e.email = 'Revisa el correo: debe tener el formato nombre@empresa.com.'
+    if (!password) e.password = 'Elige una contraseña.'
+    else if (password.length < MIN_PASSWORD) e.password = `Usa al menos ${MIN_PASSWORD} caracteres.`
+    return e
+  }
 
   const enviar = async (e) => {
     e.preventDefault()
-    if (!ok || enviando) return
+    if (enviando) return
+    const encontrados = validar()
+    setErrores(encontrados)
+    const primero = ['nombre', 'email', 'password'].find(k => encontrados[k])
+    if (primero) { refs.current[primero]?.focus(); return }
+
     setError(null)
     setEnviando(true)
     try {
@@ -52,64 +83,77 @@ export default function CrearCuenta() {
       if (data?.session) await supabase.auth.signOut()
       setHecho(true)
     } catch (err2) {
-      setError(traducir(err2.message))
+      setError(traducir(err2))
     } finally {
       setEnviando(false)
     }
   }
 
-  if (hecho) {
-    return (
-      <MarcoAcceso titulo="Cuenta creada">
-        <h1>Revisa tu correo</h1>
-        <p className="ng-auth-sub">
-          Te hemos enviado un enlace a <strong>{correo}</strong> para confirmar tu email.
-        </p>
-        <p className="ng-alert ng-alert-ok" style={{ marginTop: 20 }}>
-          Tu cuenta queda pendiente de aprobación. Cuando la activemos podrás iniciar sesión con tu email y tu contraseña.
-        </p>
-        <p className="ng-auth-alt">
-          ¿Dudas? Escríbenos a <a href={`mailto:${EMAIL_CONTACTO}`}>{EMAIL_CONTACTO}</a>
-        </p>
-        <p className="ng-auth-alt" style={{ marginTop: 8 }}><Link to="/">Volver a la página principal</Link></p>
-      </MarcoAcceso>
-    )
-  }
+  const limpiarError = (campo) => errores[campo] && setErrores(p => ({ ...p, [campo]: undefined }))
+  const props = (campo) => ({
+    id: `ng-${campo}`,
+    ref: el => (refs.current[campo] = el),
+    'aria-invalid': errores[campo] ? true : undefined,
+    'aria-describedby': errores[campo] ? `ng-${campo}-err` : undefined
+  })
+  const ErrorCampo = ({ campo }) => errores[campo] ? <p className="ng-field-error" id={`ng-${campo}-err`}>{errores[campo]}</p> : null
 
   return (
-    <MarcoAcceso titulo="Crear cuenta">
-      <h1>Crear cuenta</h1>
-      <p className="ng-auth-sub">Tras confirmar tu email, revisamos la solicitud y activamos la cuenta.</p>
-
-      <form className="ng-form" onSubmit={enviar} noValidate>
-        <div className="ng-field">
-          <label htmlFor="ng-nombre">Nombre y apellidos</label>
-          <input id="ng-nombre" type="text" autoComplete="name" autoFocus required
-            value={nombre} onChange={e => setNombre(e.target.value)} />
+    <MarcoAcceso
+      titulo={hecho ? 'Cuenta creada' : 'Crear cuenta'}
+      titular="Crea tu cuenta"
+      entradilla="Ordena tus procesos antes de automatizarlos: Nagare te devuelve el mapa, los atascos y un plan de mejora que tu equipo puede aplicar."
+      alternativa={<>¿Ya tienes cuenta? <Link to="/entrar" className="ng-inline-link">Inicia sesión</Link>.</>}
+      pasos={PASOS}
+      enlace={{ to: RUTA_DEMO, texto: 'Solicitar una demo', corto: 'Pedir demo' }}
+    >
+      {hecho ? (
+        <div className="ng-auth-done" role="status">
+          <h2 ref={hechoRef} tabIndex={-1}>Revisa tu correo</h2>
+          <p>Te hemos enviado un enlace a <strong>{correo}</strong> para confirmar tu correo.</p>
+          <p className="ng-alert ng-alert-ok">
+            Tu cuenta queda pendiente de aprobación. Cuando la activemos podrás iniciar sesión con tu correo y tu contraseña.
+          </p>
+          <p className="ng-form-help">¿Dudas? Escríbenos a <a href={`mailto:${EMAIL_CONTACTO}`} className="ng-inline-link">{EMAIL_CONTACTO}</a>.</p>
+          <Link to="/" className="ng-btn ng-btn-outline">Volver al inicio</Link>
         </div>
-        <div className="ng-field">
-          <label htmlFor="ng-email">Email de trabajo</label>
-          <input id="ng-email" type="email" autoComplete="email" required
-            value={email} onChange={e => setEmail(e.target.value)} />
-        </div>
-        <div className="ng-field">
-          <label htmlFor="ng-password">Contraseña</label>
-          <input id="ng-password" type="password" autoComplete="new-password" required minLength={MIN_PASSWORD}
-            aria-describedby="ng-password-hint"
-            value={password} onChange={e => setPassword(e.target.value)} />
-          <span id="ng-password-hint" className="ng-field-hint">Al menos {MIN_PASSWORD} caracteres.</span>
-        </div>
+      ) : (
+        <form className="ng-form" onSubmit={enviar} noValidate aria-label="Crear cuenta">
+          <PestanasAcceso />
 
-        <div aria-live="polite">
-          {error && <p className="ng-alert ng-alert-error" role="alert">{error}</p>}
-        </div>
+          <div className="ng-field">
+            <label htmlFor="ng-nombre">Nombre y apellidos</label>
+            <input {...props('nombre')} type="text" autoComplete="name" maxLength={120} required
+              value={nombre} onChange={e => { setNombre(e.target.value); limpiarError('nombre') }} />
+            <ErrorCampo campo="nombre" />
+          </div>
+          <div className="ng-field">
+            <label htmlFor="ng-email">Correo de trabajo</label>
+            <input {...props('email')} type="email" inputMode="email" autoComplete="email" spellCheck={false} maxLength={254} required
+              value={email} onChange={e => { setEmail(e.target.value); limpiarError('email') }} />
+            <ErrorCampo campo="email" />
+          </div>
+          <div className="ng-field">
+            <label htmlFor="ng-password">Contraseña</label>
+            <CampoContrasena id="ng-password" inputRef={el => (refs.current.password = el)}
+              autoComplete="new-password" invalid={!!errores.password}
+              describedBy={errores.password ? 'ng-password-err' : 'ng-password-hint'}
+              value={password} onChange={e => { setPassword(e.target.value); limpiarError('password') }} />
+            {errores.password
+              ? <ErrorCampo campo="password" />
+              : <span id="ng-password-hint" className="ng-field-hint">Al menos {MIN_PASSWORD} caracteres.</span>}
+          </div>
 
-        <button type="submit" className="ng-btn ng-btn-primary" disabled={!ok || enviando}>
-          {enviando ? 'Creando la cuenta…' : 'Crear cuenta'}
-        </button>
-      </form>
+          <div aria-live="polite">
+            {error && <p className="ng-alert ng-alert-error" role="alert">{error}</p>}
+          </div>
 
-      <p className="ng-auth-alt">¿Ya tienes cuenta? <Link to="/entrar">Iniciar sesión</Link></p>
+          <button type="submit" className="ng-btn ng-btn-primary ng-btn-lg" disabled={enviando} aria-busy={enviando || undefined}>
+            {enviando ? 'Creando la cuenta…' : 'Crear cuenta'}
+          </button>
+          <p className="ng-form-help">Tras confirmar tu correo, revisamos la solicitud y activamos la cuenta.</p>
+        </form>
+      )}
     </MarcoAcceso>
   )
 }

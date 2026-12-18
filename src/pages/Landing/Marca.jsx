@@ -4,7 +4,8 @@ import { Link } from 'react-router-dom'
 // Piezas de marca compartidas por la landing y las páginas de acceso.
 
 export const EMAIL_CONTACTO = 'nagare@aneker.es'
-export const MAILTO_DEMO = `mailto:${EMAIL_CONTACTO}?subject=${encodeURIComponent('Solicitud de demo de Nagare')}`
+// Formulario de demo (guarda la solicitud y envía la confirmación por correo)
+export const RUTA_DEMO = '/solicitar-demo'
 
 // Logotipo definitivo (public/brand/LEEME.md): versión horizontal transparente, con el texto
 // en trazos. Solo existe para fondo oscuro: va siempre sobre --ng-brand-bg.
@@ -23,6 +24,19 @@ export function Logo({ to = '/', onClick }) {
     <Link to={to} className="ng-logo" aria-label="Nagare, ir al inicio" onClick={onClick}>
       <Marca alt="" />
     </Link>
+  )
+}
+
+// Pie común de la landing y las páginas de acceso
+export function Pie() {
+  return (
+    <footer className="ng-footer ng-dark">
+      <div className="ng-container ng-footer-row">
+        <Marca height={40} />
+        <span>The Process Consultant · Un producto de Aneker</span>
+        <span className="ng-footer-end">© 2026 Aneker · <a href={`mailto:${EMAIL_CONTACTO}`}>{EMAIL_CONTACTO}</a></span>
+      </div>
+    </footer>
   )
 }
 

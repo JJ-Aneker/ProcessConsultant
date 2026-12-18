@@ -30,6 +30,7 @@ import { LISTA_HERRAMIENTAS, HERRAMIENTAS } from './config/herramientas'
 import Landing from './pages/Landing/Landing'
 import Entrar, { rutaSegura } from './pages/Acceso/Entrar'
 import CrearCuenta from './pages/Acceso/CrearCuenta'
+import SolicitarDemo from './pages/Acceso/SolicitarDemo'
 import Placeholder from './views/Placeholder'
 import Manual from './views/Manual'
 import BotonAyuda from './components/Ayuda'
@@ -118,6 +119,7 @@ function Raiz() {
       <Route path="/" element={sesion ? <Navigate to="/inicio" replace /> : <Landing />} />
       <Route path="/entrar" element={comprobandoSesion ? <Cargando /> : sesion ? <YaDentro /> : <Entrar onListo={entrar} />} />
       <Route path="/crear-cuenta" element={comprobandoSesion ? <Cargando /> : sesion ? <Navigate to="/inicio" replace /> : <CrearCuenta />} />
+      <Route path="/solicitar-demo" element={<SolicitarDemo />} />
       <Route path="/*" element={
         comprobandoSesion ? <Cargando />
           : sesion ? <AppContent usuario={usuario} onSalir={salir} />

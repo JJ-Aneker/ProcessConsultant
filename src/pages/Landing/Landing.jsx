@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import ModesTabs from './ModesTabs'
 import FAQ from './FAQ'
 import NagareMark from './NagareMark'
-import { Logo, Marca, SelectorTema, IconoFlecha, useNgTheme, EMAIL_CONTACTO, MAILTO_DEMO } from './Marca'
+import { Logo, Pie, SelectorTema, IconoFlecha, useNgTheme, RUTA_DEMO } from './Marca'
 import '../../styles/nagare-tokens.css'
 import '../../styles/landing.css'
 
@@ -46,9 +46,9 @@ function IconoMenu({ abierto }) {
 
 function BotonDemo({ children = 'Solicitar una demo', className = '', onClick }) {
   return (
-    <a href={MAILTO_DEMO} className={`ng-btn ng-btn-primary ${className}`.trim()} onClick={onClick}>
+    <Link to={RUTA_DEMO} className={`ng-btn ng-btn-primary ${className}`.trim()} onClick={onClick}>
       {children}<IconoFlecha />
-    </a>
+    </Link>
   )
 }
 
@@ -280,13 +280,7 @@ export default function Landing({ sesion = false }) {
       </main>
 
       {/* ── Pie ── */}
-      <footer className="ng-footer ng-dark">
-        <div className="ng-container ng-footer-row">
-          <Marca height={40} />
-          <span>The Process Consultant · Un producto de Aneker</span>
-          <span className="ng-footer-end">© 2026 Aneker · <a href={`mailto:${EMAIL_CONTACTO}`}>{EMAIL_CONTACTO}</a></span>
-        </div>
-      </footer>
+      <Pie />
     </div>
   )
 }

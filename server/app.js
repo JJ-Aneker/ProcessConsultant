@@ -15,6 +15,7 @@ import { resumen as resumenBiblioteca, publicado } from './biblioteca.js'
 import { extraerTexto, DocumentoError, MAX_BYTES } from './documentos.js'
 import { aFormulario, deFormulario } from './captura-form.js'
 import { detectarDatosSensibles, anonimizar } from '../src/utils/datosSensibles.js'
+import { solicitarDemo } from './demo.js'
 
 // Contexto de empresa: se lee una vez al arrancar
 const NOMBRE_CONTEXTO = process.env.CONTEXTO_EMPRESA_PATH || 'documents/Contexto de empresa Canon Iberia.md'
@@ -80,6 +81,9 @@ app.get('/api/estado', (req, res) => {
     contexto: !!SYSTEM_PROMPT
   })
 })
+
+// ---- Solicitud de demo (pública, sin sesión) ----
+app.post('/api/demo', wrap(solicitarDemo))
 
 // ---- Expedientes ----
 app.use('/api/expedientes', requireUsuario)

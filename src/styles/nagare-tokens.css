@@ -90,6 +90,14 @@
   --ng-btn-ghost-fg: var(--ng-ink);
   --ng-toggle-active: var(--ng-surface);
 
+  /* Tarjeta de formulario de las páginas de acceso (sobre el fondo azul) */
+  --ng-auth-card-bg: var(--ng-white);
+  --ng-auth-card-border: rgba(255, 255, 255, 0);
+  --ng-auth-card-shadow: 0 32px 64px -32px rgba(4, 10, 30, .75);
+  --ng-input-bg: var(--ng-white);
+  --ng-input-border: rgba(27, 36, 64, .22);
+  --ng-step-num-bg: rgba(119, 194, 172, .16);
+
   --ng-error-bg: #FCE8E4;
   --ng-error-fg: #9C2F1A;
   --ng-ok-bg: #E2F2F3;
@@ -136,6 +144,12 @@
   --ng-chip-fg: #E9EDF5;
   --ng-btn-ghost-fg: #E9EDF5;
   --ng-toggle-active: #1D2B55;
+
+  --ng-auth-card-bg: rgba(11, 20, 48, .72);
+  --ng-auth-card-border: rgba(255, 255, 255, .12);
+  --ng-auth-card-shadow: 0 32px 64px -32px rgba(0, 0, 0, .8);
+  --ng-input-bg: #0B1430;
+  --ng-input-border: rgba(233, 237, 245, .18);
 
   --ng-error-bg: #3A1B1B;
   --ng-error-fg: #FFC9BD;
