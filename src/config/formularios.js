@@ -41,7 +41,7 @@ export const FORM_CAPTURA = [
   },
   {
     id: 'sistemas', label: 'Sistemas y herramientas', type: 'multitexto',
-    options: ['Excel', 'Email', 'Outlook/Teams', 'SFDC', 'CPQ', 'Oracle R12 (ERP)', 'Therefore', 'uniFLOW', 'SharePoint', 'Herramienta EMEA', 'Papel', 'Otra']
+    options: ['Excel', 'Email', 'Outlook/Teams', 'SFDC', 'CPQ', 'Oracle R12 (ERP)', 'Oracle MDM', 'Oracle Demantra', 'Therefore', 'uniFLOW', 'SharePoint', 'Herramienta EMEA', 'Papel', 'Otra']
   },
   { id: 'frecuencia', label: '¿Cada cuánto se ejecuta?', type: 'select', required: true, options: ['Varias veces al día', 'Diaria', 'Semanal', 'Mensual', 'Trimestral', 'Anual', 'Bajo demanda'] },
   { id: 'volumen', label: 'Volumen aproximado por periodo', type: 'texto', placeholder: 'Ej.: «200 pedidos/mes»' },

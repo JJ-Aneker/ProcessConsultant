@@ -80,12 +80,16 @@ El analizador debe tener en cuenta estas condiciones antes de proponer cambios, 
 | CPQ | Herramienta del área de Ventas. Cuando una oportunidad pasa a ser venta, se transfiere de SFDC a CPQ, donde se suelen hacer las aprobaciones de producto y precio. |
 | Oracle R12 | ERP. Lo opera Business Operations: la parte administrativa desde el pedido hasta la factura. |
 | Therefore | Gestor documental y de flujos de trabajo de la empresa (en lugar de SharePoint). |
+| Oracle MDM (Master Data Management) | Alta y mantenimiento de los datos maestros: clientes, proveedores, artículos, etc. Hay equipos de MDM distintos para IPSG y para ITCG, porque cada área de negocio tiene sus propios clientes y productos. Los demás sistemas (SFDC, CPQ, Oracle R12) trabajan con estos maestros. |
+| Oracle Demantra | Planificación de la demanda (previsiones de venta). Lo usa sobre todo Business Planning y también los PBD (Product Business Developers) de Marketing de producto, principalmente en el negocio ITCG. |
 
 **Orden del ciclo comercial:**
 
 1. **Ventas (SFDC):** oportunidad y oferta al cliente.
 2. **Ventas (CPQ):** la oportunidad se gana y pasa a venta; aprobaciones de producto y precio.
 3. **Business Operations (Oracle R12):** pedido, gestión administrativa y factura.
+
+**Datos maestros:** antes de vender a un cliente nuevo, comprar a un proveedor nuevo o vender un artículo nuevo, el maestro tiene que existir en Oracle MDM. El alta la hace el equipo de MDM del área de negocio que corresponda (IPSG o ITCG), así que un maestro que falta o está mal puede bloquear o retrasar los procesos comerciales y administrativos.
 
 Ventas es responsable de la venta y cuenta con el apoyo de Sales Administration y de Preventa. En las operaciones especiales (Tender, pliegos, RFP complejas) interviene además **Bid Center**, un departamento de Finance que coordina la respuesta y, cuando hace falta, pide a EMEA una ayuda económica con fondos Tender (tareas de Tender Desk). Business Operations no vende: se encarga de la parte administrativa y de operar con los sistemas.
 
@@ -106,6 +110,10 @@ Ventas es responsable de la venta y cuenta con el apoyo de Sales Administration 
 | SFDC | Salesforce, el CRM: oportunidades y ofertas |
 | CPQ | Configure, Price, Quote: recibe de SFDC las oportunidades ganadas; aprobaciones de producto y precio |
 | Oracle R12 | ERP de la empresa: del pedido a la factura (Business Operations) |
+| MDM | Master Data Management (Oracle): alta y mantenimiento de maestros de clientes, proveedores y artículos; equipos separados para IPSG e ITCG |
+| Demantra | Oracle Demantra: planificación de la demanda y previsiones de venta; lo usan sobre todo Business Planning y los PBD de Marketing de producto, principalmente en ITCG |
+| Business Planning | Equipo que planifica la demanda y las previsiones de venta (principal usuario de Demantra) |
+| PBD | Product Business Developer: responsable de negocio de producto en Marketing de producto, sobre todo en ITCG; también trabaja con Demantra |
 | Sales Administration | Equipo de apoyo administrativo al área de Ventas |
 | Preventa | Equipo técnico de apoyo a Ventas: configuraciones y soluciones para las ofertas |
 | Bid Center | Departamento de Finance que apoya a Ventas en operaciones especiales (Tender, pliegos, RFP complejas). En otras empresas se le llama Deal Desk |
@@ -121,7 +129,7 @@ La web no cuenta cómo funciona Canon Iberia por dentro. Para que el analizador 
 
 - [ ] Organigrama actual de Iberia: direcciones, áreas dentro de ITCG e IPSG y funciones compartidas
 - [ ] Plantilla aproximada por área y por país
-- [ ] Sistemas principales (servicio técnico, RRHH…) y quién los gobierna (Iberia o EMEA). Ya conocidos: SFDC, CPQ, Oracle R12 y Therefore (ver «Sistemas conocidos»)
+- [ ] Sistemas principales (servicio técnico, RRHH…) y quién los gobierna (Iberia o EMEA). Ya conocidos: SFDC, CPQ, Oracle R12, Oracle MDM, Oracle Demantra y Therefore (ver «Sistemas conocidos»)
 - [ ] Indicadores (KPI) clave de cada área
 - [ ] Políticas internas que limitan los cambios (compras, aprobaciones, seguridad de la información)
 - [ ] Lista de procesos críticos por área, como punto de partida del análisis
