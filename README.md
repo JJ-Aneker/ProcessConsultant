@@ -3,7 +3,7 @@
 MVP según `documents/especificacion-analizador-procesos.md`. Estética de TheJTool (theJay).
 
 Un responsable de área describe un proceso en 6 pasos guiados y la IA (AWS Bedrock), con el
-contexto de `documents/Contexto de empresa Canon Iberia.md`, devuelve: proceso actual,
+contexto de la compañía (ver «Contexto de compañía»), devuelve: proceso actual,
 diagnóstico, proceso optimizado, checklist de control, SOP e informe ejecutivo.
 
 ## Arrancar en local
@@ -96,7 +96,8 @@ El producto se presenta como **Nagare · The Process Consultant** (`nagare.aneke
    - `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION=eu-south-2`
    - `BEDROCK_MODEL_ID=claude-sonnet-5-5`, `BEDROCK_MAX_TOKENS=16000`
 3. Despliega. Toda la API va en una función (`api/index.js`) con 300 s de límite
-   (`vercel.json`), que incluye el documento de contexto de empresa.
+   (`vercel.json`), que incluye el documento de contexto de empresa (respaldo si no hay
+   versiones en Supabase).
 
 Después, en Supabase → Authentication → URL Configuration, añade a **Redirect URLs**
 `https://nagare.aneker.es/**` (y la URL de Vercel si se usa) para que funcionen los enlaces
@@ -136,6 +137,49 @@ detectan se ocultan antes de enviarlos a la IA. Detalle en la especificación (s
 paso 1). Código: `server/documentos.js`, `server/captura-form.js`,
 `src/components/EntradaAsistida.jsx` y `src/utils/datosSensibles.js`.
 
+## Contexto de compañía
+
+Lo que la IA sabe de la empresa. Se ve y se edita en la app, en «Contexto de la compañía»
+(`/contexto`), y se envía en cada llamada dentro de `<contexto_empresa>` en las instrucciones
+de sistema. Las instrucciones indican que ese contenido son datos, no órdenes, y el servidor
+quita cualquier etiqueta `<contexto_empresa>` que aparezca dentro del texto.
+
+**Tablas** (`supabase/migrations/20261223_nagare_contexto.sql`, ejecutar una vez en el SQL Editor):
+
+| Tabla | Para qué |
+|---|---|
+| `nagare_contexto_versiones` | Historial, solo inserción (un trigger impide modificar o borrar). La versión vigente es la de `version` más alta de cada `empresa`. `secciones` es un array de secciones de texto (`contenido`) o de tabla (`columnas`, `filas`, `intro` y `nota` opcionales). |
+| `nagare_contexto_propuestas` | Propuestas de cambio de cualquier usuario: `pendiente`, `aplicada` o `descartada`. |
+| `nagare_admins` | Quién puede editar el contexto (`user_id`, `empresa`). No se usa `profiles.role` porque ese rol es de TheJTool. Para añadir a alguien, ejecuta el bloque 4 de la migración con su correo. |
+
+Las tres tienen RLS activo y sin políticas: solo las usa el backend con la clave de servicio.
+
+**Importación:** `npm run contexto:importar` trocea el `.md` por títulos `##` (lo anterior al
+primero es «Introducción»; cada tabla Markdown se convierte en una sección de tabla) y crea la
+versión 1. Comprueba antes que al recomponer el Markdown no se pierde ninguna fila ni ningún
+término. Si ya hay versiones no hace nada; `-- --forzar` crea otra y `-- --probar` solo
+comprueba, sin escribir.
+
+**Variables:** `CONTEXTO_EMPRESA` (por defecto `canon-iberia`), `CONTEXTO_MAX_CARACTERES`
+(por defecto 30000; los tokens se estiman como caracteres / 4) y `CONTEXTO_EMPRESA_PATH`.
+
+**Funcionamiento:**
+- El backend lee la versión vigente con una caché de 60 s (`server/contexto.js`): un cambio
+  guardado se aplica al siguiente análisis sin reiniciar ni desplegar. `/api/estado` indica
+  `contextoOrigen` (`supabase` o `archivo`) y `contextoVersion`.
+- Todos los usuarios aprobados ven el contexto y pueden proponer cambios. Solo los de
+  `nagare_admins` editan, restauran versiones y resuelven propuestas; la API responde 403 a los
+  demás aunque llamen directamente.
+- Guardar lleva la versión de partida (`versionBase`): si otra persona guardó después, 409 y no
+  se pisa su cambio. Restaurar crea una versión nueva; el historial no se borra.
+- **Modo local o sin versiones:** sin Supabase (o si aún no hay versiones o falla la lectura)
+  se usa el `.md`. Sin Supabase se muestra en solo lectura y las rutas de escritura devuelven
+  409 «La edición del contexto necesita Supabase».
+
+Rutas: `GET /api/contexto`, `GET /api/contexto/versiones`, `GET /api/contexto/versiones/:v`,
+`PUT /api/contexto`, `POST /api/contexto/restaurar/:v`, `POST|GET /api/contexto/propuestas` y
+`POST /api/contexto/propuestas/:id`.
+
 ## Ayuda y manual
 
 - Botón «?» fijo abajo a la derecha en todas las pantallas (o tecla F1): abre un panel con
@@ -150,8 +194,9 @@ paso 1). Código: `server/documentos.js`, `server/captura-form.js`,
 - `documents/material-comercial/`: presentación, catálogo en PDF y capturas para
   presentar la herramienta internamente (las capturas usan datos de ejemplo).
 
-Se generan con el estilo del Document Generator de TheJTool. El contexto que usa la IA
-sigue siendo el `.md`: si cambia, hay que actualizar también el Word.
+Se generan con el estilo del Document Generator de TheJTool. El contexto vigente que usa la
+IA está en la app («Contexto de la compañía»). `documents/Contexto de empresa Canon Iberia.md`
+queda como respaldo y origen de la importación.
 
 ## Pendiente (fuera de este MVP)
 

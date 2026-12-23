@@ -1,5 +1,12 @@
 # Contexto de empresa: Canon Iberia
 
+<!--
+RESPALDO. La versión vigente del contexto está en la app: «Contexto de la compañía» (/contexto),
+con historial de versiones en Supabase (nagare_contexto_versiones). Este archivo solo se usa
+cuando no hay Supabase o aún no hay versiones, y es el origen de «npm run contexto:importar».
+Los cambios hechos en la app no se copian aquí: descarga el .md desde la app si lo necesitas.
+-->
+
 Dec 14, 2026 · @JJ
 
 ## Para qué sirve

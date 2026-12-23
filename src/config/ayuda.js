@@ -287,6 +287,54 @@ export const TEMAS = {
         ]
       }
     ]
+  },
+
+  contexto: {
+    titulo: 'Contexto de la compañía',
+    resumen: 'Lo que la IA sabe de la empresa. Se envía en todos los análisis, junto con lo que escribes en cada uno.',
+    bloques: [
+      {
+        titulo: 'Qué es',
+        puntos: [
+          'La descripción de la empresa que usa la IA: estructura, áreas de negocio, funciones, sistemas, rasgos que limitan los cambios y glosario.',
+          'Gracias a él, los resultados hablan de esta empresa y no de una genérica. Si algo falta o está mal, la IA lo arrastra a todos los análisis.',
+          'Usa el índice de la izquierda para ir a una sección. «Descargar .md» guarda el contexto completo en un archivo de texto.'
+        ]
+      },
+      {
+        titulo: 'Quién lo edita',
+        puntos: [
+          'Lo ve cualquier usuario. Solo los administradores del contexto pueden editarlo: para ellos aparece el botón «Editar».',
+          'Se edita por secciones: texto con vista previa, o tablas en las que se añaden, quitan y reordenan filas.',
+          'Al guardar hay que escribir un comentario breve del cambio. Se aplica desde el siguiente análisis, como mucho en un minuto.',
+          'Si otra persona ha guardado mientras editabas, se avisa y no se pisa su cambio: carga la versión nueva y vuelve a aplicar el tuyo.',
+          'No incluyas datos personales ni información confidencial: lo que escribas lo usa la IA en todos los análisis.'
+        ]
+      },
+      {
+        titulo: 'Historial',
+        puntos: [
+          'Cada vez que se guarda se crea una versión nueva. El historial no se borra nunca.',
+          'Al abrir una versión se ven las secciones que cambian respecto a la vigente.',
+          '«Restaurar esta versión» crea una versión nueva con aquel contenido, así que siempre se puede volver atrás.'
+        ]
+      },
+      {
+        titulo: 'Proponer un cambio',
+        puntos: [
+          'Si ves algo que falta o está mal, pulsa «Proponer un cambio» en esa sección y explícalo.',
+          'Los administradores ven las propuestas pendientes en «Propuestas», las aplican en el contexto y las marcan como aplicadas o descartadas.'
+        ]
+      },
+      {
+        titulo: 'Límite de tamaño',
+        puntos: [
+          'El contador muestra los caracteres y los tokens aproximados que ocupa el contexto en cada llamada a la IA.',
+          'Se pone en ámbar a partir del 80 % del límite. Si lo supera, no se puede guardar hasta acortarlo.',
+          'Un contexto concreto funciona mejor que uno largo: mejor pocas líneas claras que párrafos generales.'
+        ]
+      }
+    ]
   }
 }
 
@@ -333,6 +381,7 @@ export const GENERALES = {
         puntos: [
           'Usa Claude en AWS Bedrock (UE) desde el servidor. Las credenciales nunca llegan al navegador.',
           'Conoce el contexto de Canon Iberia: EMEA, ITCG e IPSG, Bid Center y los sistemas SFDC, CPQ, Oracle R12, Oracle MDM (datos maestros), Oracle Demantra (planificación de la demanda) y Therefore.',
+          'Puedes consultar todo lo que sabe de la empresa en «Contexto de la compañía», en el menú lateral. Si ves algo que falta o está mal, propón el cambio desde allí.',
           'Las cifras (tiempos, ahorro, horas al año) son estimaciones. Revísalas antes de presentarlas.',
           'La IA propone; las decisiones sobre precios, descuentos y compromisos con clientes o EMEA siempre las toma una persona.'
         ]
@@ -376,6 +425,7 @@ export const MANUAL = [
   { id: 'biblioteca', tema: TEMAS.biblioteca },
   { id: 'modulo', tema: TEMAS.modulo },
   { id: 'consulta', tema: TEMAS.consulta },
+  { id: 'contexto', tema: TEMAS.contexto },
   { id: 'ia-datos', tema: GENERALES['ia-datos'] },
   { id: 'preguntas', tema: GENERALES.preguntas }
 ]
@@ -391,5 +441,6 @@ export function temaDeRuta(pathname, search) {
   if (pathname.startsWith('/biblioteca')) return 'biblioteca'
   if (pathname.startsWith('/herramientas/')) return 'modulo'
   if (pathname.startsWith('/consultas/')) return 'consulta'
+  if (pathname === '/contexto') return 'contexto'
   return 'primeros-pasos'
 }
