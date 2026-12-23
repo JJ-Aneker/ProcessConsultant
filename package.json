@@ -8,7 +8,8 @@
     "web": "vite",
     "server": "node --watch server/index.js",
     "build": "vite build",
-    "start": "node server/index.js"
+    "start": "node server/index.js",
+    "contexto:importar": "node scripts/importar-contexto.js"
   },
   "dependencies": {
     "@ant-design/icons": "^5.2.6",
