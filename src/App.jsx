@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, useNavigate, useLocation, useParams, useSearchParams } from 'react-router-dom'
-import { Layout, Menu, Dropdown, Spin } from 'antd'
+import { Layout, Menu, Dropdown, Spin, App as AntdApp } from 'antd'
 import {
   HomeOutlined,
   FolderOpenOutlined,
@@ -13,7 +13,8 @@ import {
   FileTextOutlined,
   CheckOutlined,
   BookOutlined,
-  QuestionCircleOutlined
+  QuestionCircleOutlined,
+  BankOutlined
 } from '@ant-design/icons'
 import { useTheme } from './hooks/useTheme'
 import { getUsuario, setUsuario } from './services/api'
@@ -33,6 +34,8 @@ import CrearCuenta from './pages/Acceso/CrearCuenta'
 import SolicitarDemo from './pages/Acceso/SolicitarDemo'
 import Placeholder from './views/Placeholder'
 import Manual from './views/Manual'
+import ContextoCompania from './views/ContextoCompania'
+import { avisoSalida } from './utils/salidaSinGuardar'
 import BotonAyuda from './components/Ayuda'
 
 const { Content } = Layout
@@ -52,6 +55,9 @@ const getMenuItems = () => [
   { type: 'divider' },
   { key: 'herramientas-header', type: 'group', label: 'Módulos de análisis' },
   ...LISTA_HERRAMIENTAS.map(h => ({ key: `h-${h.key}`, icon: h.icon, label: h.corto, path: `/herramientas/${h.key}` })),
+  { type: 'divider' },
+  { key: 'empresa-header', type: 'group', label: 'Empresa' },
+  { key: 'contexto', icon: <BankOutlined />, label: 'Contexto de la compañía', path: '/contexto' },
   { type: 'divider' },
   { key: 'ayuda', icon: <QuestionCircleOutlined />, label: 'Manual de uso', path: '/ayuda' }
 ]
@@ -167,12 +173,18 @@ function AppContent({ usuario, onSalir }) {
     return item ? [item.key] : ['home']
   }
 
+  const { modal } = AntdApp.useApp()
   const handleMenuClick = (e) => {
     const item = menuItems.find(m => m.key === e.key)
-    if (item) {
+    if (!item) return
+    const ir = () => {
       navigate(item.path)
       if (isMobile) setMobileOpen(false)
     }
+    // Una pantalla con cambios sin guardar (p. ej. el contexto en edición) pide confirmación
+    const aviso = item.path !== location.pathname && avisoSalida()
+    if (!aviso) return ir()
+    modal.confirm({ title: 'Tienes cambios sin guardar', content: aviso, okText: 'Salir sin guardar', okButtonProps: { danger: true }, cancelText: 'Seguir editando', onOk: ir })
   }
 
   // Menú del pie de la barra lateral: apariencia y usuario (como en TheJTool)
@@ -372,6 +384,7 @@ function AppContent({ usuario, onSalir }) {
             <Route path="/biblioteca/:id" element={<AnalisisBiblioteca />} />
             <Route path="/herramientas/:tipo" element={<HerramientaRoute />} />
             <Route path="/consultas/:id" element={<Consulta />} />
+            <Route path="/contexto" element={<ContextoCompania />} />
             <Route path="/ayuda" element={<Manual />} />
             <Route path="*" element={<Placeholder title="Página no encontrada" status="—" />} />
           </Routes>

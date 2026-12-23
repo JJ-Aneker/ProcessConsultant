@@ -69,6 +69,16 @@ export const api = {
   extraerDocumento: (file) => enviarArchivo('/api/asistente/extraer', file),
   rellenarDesdeDocumento: (id, { texto, nombre }) => request('POST', `/api/asistente/${id}/rellenar`, { texto, nombre, ocultarDatos: true }),
   entrevista: (id, { datos, historial }) => request('POST', `/api/asistente/${id}/entrevista`, { datos, historial }),
+  // Contexto de la compañía (mejora 8)
+  contexto: () => request('GET', '/api/contexto'),
+  contextoVersiones: () => request('GET', '/api/contexto/versiones'),
+  contextoVersion: (v) => request('GET', `/api/contexto/versiones/${v}`),
+  // `versionBase`: versión sobre la que se edita; si otra persona guardó después, 409 (conflicto)
+  guardarContexto: ({ secciones, comentario, versionBase }) => request('PUT', '/api/contexto', { secciones, comentario, versionBase }),
+  restaurarContexto: (v) => request('POST', `/api/contexto/restaurar/${v}`),
+  proponerCambio: ({ seccionId, texto }) => request('POST', '/api/contexto/propuestas', { seccionId, texto }),
+  propuestas: () => request('GET', '/api/contexto/propuestas'),
+  resolverPropuesta: (id, estado) => request('POST', `/api/contexto/propuestas/${id}`, { estado }),
   portadas: () => request('GET', '/api/portadas'),
   // Sube un PNG de portada a Supabase Storage (bucket compartido con TheJTool)
   subirPortada: async (file) => {
