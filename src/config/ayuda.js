@@ -58,8 +58,7 @@ export const TEMAS = {
         puntos: [
           'Los campos con asterisco son obligatorios. Hasta que estén completos no se puede pasar a la IA.',
           'Elige bien el área (ITCG, IPSG o transversal) y la función: la IA usa el contexto de Canon Iberia de esa función.',
-          'En el objetivo, di qué quieres conseguir con tus palabras: reducir tiempo, quitar errores, depender menos de una persona…',
-          'La frecuencia y el volumen sirven para calcular las horas al año que se pueden liberar.'
+          'En el objetivo, di qué quieres conseguir con tus palabras: reducir tiempo, quitar errores, depender menos de una persona…'
         ]
       },
       {
@@ -91,6 +90,7 @@ export const TEMAS = {
         puntos: [
           'Explica el proceso como se lo contarías a un compañero nuevo, aunque sea desordenado: quién hace qué, con qué sistema y cuánto tarda.',
           'Usa roles («gestor de pedidos»), no nombres de personas.',
+          'Indica la frecuencia y el volumen: sirven para calcular las horas al año que se pueden liberar.',
           'Si hay excepciones o atajos que se hacen en la práctica, cuéntalos: son los que más información dan.'
         ]
       },
@@ -299,7 +299,7 @@ export const GENERALES = {
       {
         titulo: 'En cinco minutos',
         puntos: [
-          'Entra con tu usuario de TheJTool.',
+          'Entra con tu cuenta en «Entrar». Si aún no tienes, pulsa «Crear cuenta», confirma tu correo con el enlace que te llega y espera a que la activemos: cada cuenta se revisa a mano.',
           'Pulsa «Ver un ejemplo» en el inicio y recorre los seis pasos para ver qué devuelve la IA en cada uno.',
           'Elige un proceso tuyo que te quite tiempo cada semana y crea un «Nuevo análisis».',
           'Si ya tienes el proceso escrito, en el paso 1 pulsa «Subir un documento»; si no, «Entrevista guiada».',
@@ -332,7 +332,7 @@ export const GENERALES = {
         titulo: 'Cómo trabaja la IA',
         puntos: [
           'Usa Claude en AWS Bedrock (UE) desde el servidor. Las credenciales nunca llegan al navegador.',
-          'Conoce el contexto de Canon Iberia: EMEA, ITCG e IPSG, Bid Center, SFDC, CPQ, Oracle R12 y Therefore.',
+          'Conoce el contexto de Canon Iberia: EMEA, ITCG e IPSG, Bid Center y los sistemas SFDC, CPQ, Oracle R12, Oracle MDM (datos maestros), Oracle Demantra (planificación de la demanda) y Therefore.',
           'Las cifras (tiempos, ahorro, horas al año) son estimaciones. Revísalas antes de presentarlas.',
           'La IA propone; las decisiones sobre precios, descuentos y compromisos con clientes o EMEA siempre las toma una persona.'
         ]
