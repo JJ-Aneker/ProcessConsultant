@@ -1,10 +1,8 @@
 // API del Analizador de Procesos Canon Iberia.
 // La usan igual el servidor local (server/index.js) y Vercel (api/index.js).
 // Las credenciales de AWS y Supabase solo viven aquí (variables de entorno).
-import { ROOT, enVercel } from './env.js'
+import './env.js'
 import express from 'express'
-import fs from 'node:fs'
-import path from 'node:path'
 import * as store from './store.js'
 import { requireUsuario, modoAuth } from './auth.js'
 import { EJEMPLOS, ejemploHerramienta } from './ejemplos.js'
@@ -16,17 +14,16 @@ import { extraerTexto, DocumentoError, MAX_BYTES } from './documentos.js'
 import { aFormulario, deFormulario } from './captura-form.js'
 import { detectarDatosSensibles, anonimizar } from '../src/utils/datosSensibles.js'
 import { solicitarDemo } from './demo.js'
+import { obtenerContexto, rutas as rutasContexto } from './contexto.js'
 
-// Contexto de empresa: se lee una vez al arrancar
-const NOMBRE_CONTEXTO = process.env.CONTEXTO_EMPRESA_PATH || 'documents/Contexto de empresa Canon Iberia.md'
-const candidatos = [path.resolve(ROOT, NOMBRE_CONTEXTO), path.resolve(process.cwd(), NOMBRE_CONTEXTO)]
-const CONTEXTO_PATH = candidatos.find(p => fs.existsSync(p))
-let SYSTEM_PROMPT = null
-if (CONTEXTO_PATH) {
-  SYSTEM_PROMPT = buildSystemPrompt(fs.readFileSync(CONTEXTO_PATH, 'utf8'))
-} else {
-  console.error(`No se encuentra el contexto de empresa (${NOMBRE_CONTEXTO})`)
+// Instrucciones de sistema con el contexto de empresa vigente (Supabase o, si no, el archivo).
+// Se piden en cada llamada: los cambios del contexto se aplican al siguiente análisis
+// (como mucho, 60 s de caché).
+async function systemPrompt() {
+  const ctx = await obtenerContexto()
+  return ctx ? buildSystemPrompt(ctx.markdown) : null
 }
+const SIN_CONTEXTO = { error: 'contexto', detalle: 'No se encuentra el contexto de empresa en el servidor.' }
 
 const app = express()
 app.use(express.json({ limit: '2mb' }))
@@ -69,7 +66,8 @@ const wrap = (fn) => (req, res) => fn(req, res).catch(e => {
 })
 
 // ---- Estado del servicio ----
-app.get('/api/estado', (req, res) => {
+app.get('/api/estado', wrap(async (req, res) => {
+  const ctx = await obtenerContexto()
   res.json({
     ok: true,
     mock: isMock(),
@@ -78,12 +76,17 @@ app.get('/api/estado', (req, res) => {
     credenciales: isMock() || credencialesOk(),
     auth: modoAuth(),
     almacen: store.modoAlmacen(),
-    contexto: !!SYSTEM_PROMPT
+    contexto: !!ctx,
+    contextoOrigen: ctx?.origen || null,
+    contextoVersion: ctx?.version ?? null
   })
-})
+}))
 
 // ---- Solicitud de demo (pública, sin sesión) ----
 app.post('/api/demo', wrap(solicitarDemo))
+
+// ---- Contexto de la compañía (ver, proponer y, los administradores, editar) ----
+app.use('/api/contexto', requireUsuario, rutasContexto)
 
 // ---- Expedientes ----
 app.use('/api/expedientes', requireUsuario)
@@ -217,7 +220,8 @@ app.post('/api/analisis/:id/paso/:paso', wrap(async (req, res) => {
   if (!exp) return
   const tipo = store.tipoDe(exp)
 
-  if (!SYSTEM_PROMPT) return res.status(500).json({ error: 'contexto', detalle: 'No se encuentra el documento de contexto de empresa en el servidor.' })
+  const sistema = await systemPrompt()
+  if (!sistema) return res.status(500).json(SIN_CONTEXTO)
 
   let userPrompt
   if (tipo === 'completo') {
@@ -238,7 +242,7 @@ app.post('/api/analisis/:id/paso/:paso', wrap(async (req, res) => {
 
   let resultado
   try {
-    resultado = await ejecutarPaso(paso, SYSTEM_PROMPT, userPrompt)
+    resultado = await ejecutarPaso(paso, sistema, userPrompt)
   } catch (e) {
     if (e instanceof ValidacionError) return res.status(422).json({ error: 'validacion', detalle: e.detalle })
     console.error(e)
@@ -288,12 +292,13 @@ app.post('/api/asistente/extraer',
 
 // Errores de la IA comunes a las dos llamadas del asistente
 async function llamarAsistente(res, tipo, prompt) {
-  if (!SYSTEM_PROMPT) {
-    res.status(500).json({ error: 'contexto', detalle: 'No se encuentra el documento de contexto de empresa en el servidor.' })
+  const sistema = await systemPrompt()
+  if (!sistema) {
+    res.status(500).json(SIN_CONTEXTO)
     return null
   }
   try {
-    return await ejecutarPaso(tipo, SYSTEM_PROMPT, prompt)
+    return await ejecutarPaso(tipo, sistema, prompt)
   } catch (e) {
     if (e instanceof ValidacionError) { res.status(422).json({ error: 'validacion', detalle: e.detalle }); return null }
     console.error(e)
