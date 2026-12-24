@@ -14,10 +14,11 @@ import {
   CheckOutlined,
   BookOutlined,
   QuestionCircleOutlined,
-  BankOutlined
+  BankOutlined,
+  TeamOutlined
 } from '@ant-design/icons'
 import { useTheme } from './hooks/useTheme'
-import { getUsuario, setUsuario } from './services/api'
+import { api, getUsuario, setUsuario } from './services/api'
 import { supabase, supabaseActivo } from './services/supabaseClient'
 import './styles/design-tokens.css'
 import './styles/analizador.css'
@@ -35,6 +36,7 @@ import SolicitarDemo from './pages/Acceso/SolicitarDemo'
 import Placeholder from './views/Placeholder'
 import Manual from './views/Manual'
 import ContextoCompania from './views/ContextoCompania'
+import Administradores from './views/Administradores'
 import { avisoSalida } from './utils/salidaSinGuardar'
 import BotonAyuda from './components/Ayuda'
 
@@ -46,7 +48,7 @@ const APP_SUBTITLE = 'The Process Consultant'
 // Icono de la marca (placa azul con el símbolo): se lee igual sobre la barra clara y la oscura
 const APP_ICON = '/brand/nagare-icono.svg'
 
-const getMenuItems = () => [
+const getMenuItems = ({ esAdmin = false } = {}) => [
   { key: 'home', icon: <HomeOutlined />, label: 'Inicio', path: '/inicio' },
   { type: 'divider' },
   { key: 'analisis-header', type: 'group', label: 'Análisis completo' },
@@ -58,6 +60,7 @@ const getMenuItems = () => [
   { type: 'divider' },
   { key: 'empresa-header', type: 'group', label: 'Empresa' },
   { key: 'contexto', icon: <BankOutlined />, label: 'Contexto de la compañía', path: '/contexto' },
+  ...(esAdmin ? [{ key: 'administradores', icon: <TeamOutlined />, label: 'Administradores', path: '/administradores' }] : []),
   { type: 'divider' },
   { key: 'ayuda', icon: <QuestionCircleOutlined />, label: 'Manual de uso', path: '/ayuda' }
 ]
@@ -161,7 +164,10 @@ function AppContent({ usuario, onSalir }) {
     try { localStorage.setItem('sidebar_collapsed', JSON.stringify(value)) } catch { /* sin persistencia */ }
   }
 
-  const menuItems = getMenuItems()
+  // Los administradores del contexto ven además «Administradores»
+  const [esAdmin, setEsAdmin] = useState(false)
+  useEffect(() => { api.yo().then(r => setEsAdmin(!!r.esAdmin)).catch(() => setEsAdmin(false)) }, [usuario])
+  const menuItems = getMenuItems({ esAdmin })
 
   const getSelectedKey = () => {
     if (location.pathname.startsWith('/biblioteca') || location.state?.desde === 'biblioteca') return ['biblioteca']
@@ -385,6 +391,7 @@ function AppContent({ usuario, onSalir }) {
             <Route path="/herramientas/:tipo" element={<HerramientaRoute />} />
             <Route path="/consultas/:id" element={<Consulta />} />
             <Route path="/contexto" element={<ContextoCompania />} />
+            <Route path="/administradores" element={<Administradores />} />
             <Route path="/ayuda" element={<Manual />} />
             <Route path="*" element={<Placeholder title="Página no encontrada" status="—" />} />
           </Routes>

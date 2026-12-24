@@ -24,6 +24,8 @@ const T_ADMINS = 'nagare_admins'
 let dbFn = () => (supabaseConfigurado() ? getAdmin() : null)
 export const _usarDb = (fn) => { dbFn = fn; cache.clear(); admins.clear() }
 const db = () => dbFn()
+// Lo usa también la gestión de administradores (server/admins.js)
+export const baseDatos = db
 
 export class ContextoError extends Error {
   constructor(status, detalle, extra = {}) { super(detalle); this.status = status; this.extra = extra }
@@ -109,6 +111,11 @@ export async function esAdmin(userId, empresa = EMPRESA) {
   const ok = !error && !!data && data.empresa === empresa
   admins.set(clave, { ok, t: Date.now() })
   return ok
+}
+
+// Tras añadir o quitar un administrador. En Vercel, otras instancias lo ven en 5 min como mucho.
+export const invalidarAdmin = (userId) => {
+  for (const k of admins.keys()) if (k.startsWith(`${userId}:`)) admins.delete(k)
 }
 
 // ---- Escritura ----

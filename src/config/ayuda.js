@@ -304,7 +304,7 @@ export const TEMAS = {
       {
         titulo: 'Quién lo edita',
         puntos: [
-          'Lo ve cualquier usuario. Solo los administradores del contexto pueden editarlo: para ellos aparece el botón «Editar».',
+          'Lo ve cualquier usuario. Solo los administradores del contexto pueden editarlo: para ellos aparece el botón «Editar». Los administradores se gestionan en «Administradores», en el menú.',
           'Se edita por secciones: texto con vista previa, o tablas en las que se añaden, quitan y reordenan filas.',
           'Al guardar hay que escribir un comentario breve del cambio. Se aplica desde el siguiente análisis, como mucho en un minuto.',
           'Si otra persona ha guardado mientras editabas, se avisa y no se pisa su cambio: carga la versión nueva y vuelve a aplicar el tuyo.',
@@ -332,6 +332,29 @@ export const TEMAS = {
           'El contador muestra los caracteres y los tokens aproximados que ocupa el contexto en cada llamada a la IA.',
           'Se pone en ámbar a partir del 80 % del límite. Si lo supera, no se puede guardar hasta acortarlo.',
           'Un contexto concreto funciona mejor que uno largo: mejor pocas líneas claras que párrafos generales.'
+        ]
+      }
+    ]
+  },
+
+  administradores: {
+    titulo: 'Administradores',
+    resumen: 'Quién puede editar el contexto de la compañía. Esta pantalla solo la ven los administradores.',
+    bloques: [
+      {
+        titulo: 'Qué puede hacer un administrador',
+        puntos: [
+          'Editar el contexto de la compañía, restaurar versiones anteriores y marcar las propuestas de cambio como aplicadas o descartadas.',
+          'Añadir y quitar otros administradores desde esta pantalla.'
+        ]
+      },
+      {
+        titulo: 'Añadir y quitar',
+        puntos: [
+          'Busca a la persona por nombre o correo y pulsa «Añadir administrador». Solo aparecen usuarios con la cuenta aprobada.',
+          'Para quitar a alguien, pulsa «Quitar» en su fila y confirma.',
+          'No puedes quitarte a ti mismo: pídeselo a otro administrador. Y siempre tiene que quedar al menos uno.',
+          'El cambio puede tardar unos minutos en notarse en la sesión de la otra persona: que recargue la página.'
         ]
       }
     ]
@@ -426,6 +449,7 @@ export const MANUAL = [
   { id: 'modulo', tema: TEMAS.modulo },
   { id: 'consulta', tema: TEMAS.consulta },
   { id: 'contexto', tema: TEMAS.contexto },
+  { id: 'administradores', tema: TEMAS.administradores },
   { id: 'ia-datos', tema: GENERALES['ia-datos'] },
   { id: 'preguntas', tema: GENERALES.preguntas }
 ]
@@ -442,5 +466,6 @@ export function temaDeRuta(pathname, search) {
   if (pathname.startsWith('/herramientas/')) return 'modulo'
   if (pathname.startsWith('/consultas/')) return 'consulta'
   if (pathname === '/contexto') return 'contexto'
+  if (pathname === '/administradores') return 'administradores'
   return 'primeros-pasos'
 }

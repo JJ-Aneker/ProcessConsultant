@@ -15,6 +15,7 @@ import { aFormulario, deFormulario } from './captura-form.js'
 import { detectarDatosSensibles, anonimizar } from '../src/utils/datosSensibles.js'
 import { solicitarDemo } from './demo.js'
 import { obtenerContexto, rutas as rutasContexto } from './contexto.js'
+import { rutas as rutasAdmins } from './admins.js'
 
 // Instrucciones de sistema con el contexto de empresa vigente (Supabase o, si no, el archivo).
 // Se piden en cada llamada: los cambios del contexto se aplican al siguiente análisis
@@ -87,6 +88,7 @@ app.post('/api/demo', wrap(solicitarDemo))
 
 // ---- Contexto de la compañía (ver, proponer y, los administradores, editar) ----
 app.use('/api/contexto', requireUsuario, rutasContexto)
+app.use('/api/admins', requireUsuario, rutasAdmins)
 
 // ---- Expedientes ----
 app.use('/api/expedientes', requireUsuario)

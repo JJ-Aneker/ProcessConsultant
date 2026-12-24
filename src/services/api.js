@@ -79,6 +79,12 @@ export const api = {
   proponerCambio: ({ seccionId, texto }) => request('POST', '/api/contexto/propuestas', { seccionId, texto }),
   propuestas: () => request('GET', '/api/contexto/propuestas'),
   resolverPropuesta: (id, estado) => request('POST', `/api/contexto/propuestas/${id}`, { estado }),
+  // Administradores del contexto
+  yo: () => request('GET', '/api/admins/yo'),
+  admins: () => request('GET', '/api/admins'),
+  candidatosAdmin: () => request('GET', '/api/admins/candidatos'),
+  anadirAdmin: (userId) => request('POST', '/api/admins', { userId }),
+  quitarAdmin: (userId) => request('DELETE', `/api/admins/${userId}`),
   portadas: () => request('GET', '/api/portadas'),
   // Sube un PNG de portada a Supabase Storage (bucket compartido con TheJTool)
   subirPortada: async (file) => {

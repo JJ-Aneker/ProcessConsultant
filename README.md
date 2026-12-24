@@ -150,7 +150,7 @@ quita cualquier etiqueta `<contexto_empresa>` que aparezca dentro del texto.
 |---|---|
 | `nagare_contexto_versiones` | Historial, solo inserción (un trigger impide modificar o borrar). La versión vigente es la de `version` más alta de cada `empresa`. `secciones` es un array de secciones de texto (`contenido`) o de tabla (`columnas`, `filas`, `intro` y `nota` opcionales). |
 | `nagare_contexto_propuestas` | Propuestas de cambio de cualquier usuario: `pendiente`, `aplicada` o `descartada`. |
-| `nagare_admins` | Quién puede editar el contexto (`user_id`, `empresa`). No se usa `profiles.role` porque ese rol es de TheJTool. Para añadir a alguien, ejecuta el bloque 4 de la migración con su correo. |
+| `nagare_admins` | Quién puede editar el contexto (`user_id`, `empresa`). No se usa `profiles.role` porque ese rol es de TheJTool. Se gestiona en la pantalla «Administradores» (`/administradores`, solo para administradores). El primero se da de alta con el bloque 4 de la migración. |
 
 Las tres tienen RLS activo y sin políticas: solo las usa el backend con la clave de servicio.
 
@@ -179,6 +179,11 @@ comprueba, sin escribir.
 Rutas: `GET /api/contexto`, `GET /api/contexto/versiones`, `GET /api/contexto/versiones/:v`,
 `PUT /api/contexto`, `POST /api/contexto/restaurar/:v`, `POST|GET /api/contexto/propuestas` y
 `POST /api/contexto/propuestas/:id`.
+
+**Administradores** (`server/admins.js`): `GET /api/admins/yo` (todos: ¿soy administrador?),
+`GET /api/admins`, `GET /api/admins/candidatos` (usuarios aprobados que aún no lo son),
+`POST /api/admins` y `DELETE /api/admins/:userId`. Solo los usa un administrador. No se puede
+quitar uno mismo ni dejar la empresa sin administradores.
 
 ## Ayuda y manual
 
