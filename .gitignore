@@ -61,3 +61,6 @@ documents/*.pdf
 
 # Proyecto de Vercel enlazado en local (vercel link)
 .vercel
+
+# Copias de seguridad locales (datos personales: nunca a GitHub)
+backups/

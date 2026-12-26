@@ -81,17 +81,18 @@ El producto se presenta como **Nagare · The Process Consultant** (`nagare.aneke
 
 ## Login y datos
 
-- **Con Supabase** (el mismo proyecto que TheJTool): login con email y contraseña,
-  solo usuarios aprobados (`profiles.approved`), y los análisis se guardan en la tabla
-  `pc_expedientes`. Antes de usarlo, ejecuta una vez
-  `supabase/migrations/20261215_process_consultant.sql` en Supabase → SQL Editor.
+- **Con Supabase** (proyecto propio de Nagare, `cbsltaxliskdwgzxabxl`, Frankfurt): login
+  con email y contraseña, solo usuarios aprobados (`profiles.approved`), y los análisis se
+  guardan en la tabla `pc_expedientes`. El esquema está en `supabase/nagare/001_esquema.sql`.
 - **Sin Supabase** (solo en local): se entra con el email y los análisis van a `data/`.
 - En Vercel el modo sin Supabase está bloqueado, para que la app no quede abierta.
 - Contraseña olvidada: `/recuperar` envía el enlace y `/nueva-contrasena` la guarda.
 
 ### Proyecto Supabase propio (separación de TheJTool)
 
-Nagare se está pasando a su propio proyecto Supabase (base de datos, usuarios y Storage).
+Desde el 26-12-2026 Nagare usa su propio proyecto Supabase (base de datos, usuarios y
+Storage), también en Vercel. Las tablas de Nagare se borraron del proyecto de TheJTool
+(copia en `backups/`, que no se sube). `supabase/migrations/` queda como historial.
 
 - Esquema completo en `supabase/nagare/001_esquema.sql`: perfiles con alta automática
   (sin aprobar), `is_user_approved`, análisis, demos, contexto, administradores y el bucket
