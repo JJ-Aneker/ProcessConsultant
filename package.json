@@ -11,7 +11,8 @@
     "start": "node server/index.js",
     "contexto:importar": "node scripts/importar-contexto.js",
     "nagare:migrar": "node scripts/migrar-a-nagare.js",
-    "nagare:plantillas": "node scripts/plantillas-correo-auth.js"
+    "nagare:plantillas": "node scripts/plantillas-correo-auth.js",
+    "nagare:empresas": "node scripts/aplicar-empresas.js"
   },
   "dependencies": {
     "@ant-design/icons": "^5.2.6",
