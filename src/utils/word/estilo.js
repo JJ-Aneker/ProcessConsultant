@@ -5,6 +5,8 @@ import {
   WidthType, ShadingType, VerticalAlign, SimpleField, PageBreak, Header, Footer, TabStopType,
   ImageRun, LevelFormat
 } from 'docx'
+import { empresaActiva } from '../../config/empresaActiva'
+import { razonSocial } from '../../config/empresaConfig'
 
 export const C = {
   RED: 'C00000',
@@ -29,11 +31,11 @@ export const PAGE_PROPS = {
   }
 }
 
+// Datos de la empresa activa (src/config/empresaActiva.js)
 export const TEXTOS = {
-  contraportada: {
-    empresa: 'Canon España, S.A.U.',
-    direccion: 'Parque Empresarial La Moraleja · Avda de Europa, 6 · 28108 Alcobendas (Madrid)',
-    web: 'canon-europe.com  ·  canon.es'
+  get contraportada() {
+    const e = empresaActiva()
+    return { empresa: razonSocial(e), direccion: e.direccion, web: e.web }
   }
 }
 
@@ -250,7 +252,7 @@ export function cabecera(titulo) {
       spacing: { after: 80 },
       tabStops: [{ type: TabStopType.RIGHT, position: CONTENT_W }],
       children: [
-        new TextRun({ text: 'Canon Iberia · Análisis de procesos', font: F.BODY, size: 14, color: C.GREY }),
+        new TextRun({ text: `${empresaActiva().nombre} · Análisis de procesos`, font: F.BODY, size: 14, color: C.GREY }),
         new TextRun({ text: '\t' }),
         new TextRun({ text: titulo || '', font: F.BODY, size: 14, color: C.GREY })
       ]
@@ -265,7 +267,7 @@ export function pie() {
       spacing: { before: 80 },
       tabStops: [{ type: TabStopType.RIGHT, position: CONTENT_W }],
       children: [
-        new TextRun({ text: 'Confidencial · Canon España, S.A.U.', font: F.BODY, size: 14, color: C.GREY }),
+        new TextRun({ text: `Confidencial · ${razonSocial(empresaActiva())}`, font: F.BODY, size: 14, color: C.GREY }),
         new TextRun({ text: '\t' }),
         new TextRun({ text: 'Página ', font: F.BODY, size: 14, color: C.GREY }),
         new SimpleField('PAGE', { font: F.BODY, size: 14, color: C.GREY })

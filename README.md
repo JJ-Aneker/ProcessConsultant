@@ -136,6 +136,28 @@ Storage), también en Vercel. Las tablas de Nagare se borraron del proyecto de T
   redirige): pide también la empresa (`profiles.empresa_solicitada`,
   `supabase/nagare/003_solicitudes_acceso.sql`). Invitar implica aprobar la cuenta.
 
+### Configuración de cada empresa
+
+- Lo que antes estaba escrito para Canon Iberia es configuración de cada empresa
+  (`src/config/empresaConfig.js`, compartido por servidor y web): quién es, de quién
+  depende (`matriz`, lo que en los datos se llama «emea»), las herramientas de IA
+  aprobadas, consideraciones para la IA, las listas de los formularios (áreas, funciones,
+  países, sistemas, herramientas) y los datos del Word (razón social, dirección, web).
+- Plantillas: `CONFIG_CANON` para `canon-iberia` (los valores de siempre: sus
+  instrucciones a la IA salen idénticas) y `CONFIG_GENERICA` para el resto.
+  `nagare_empresas.config` (jsonb, `004_config_empresa.sql`) guarda solo lo que la
+  empresa cambia.
+- Servidor: `requireEmpresa` deja la configuración efectiva en `req.config`; la usan
+  `prompts.js` (instrucciones, oportunidades de IA, tipos de rol del asistente),
+  `captura-form.js` y el ejemplo («Ver un ejemplo» se adapta a las listas de la empresa).
+- Web: `/api/yo` la devuelve en `config`; App la fija con `fijarEmpresaActiva`
+  (`src/config/empresaActiva.js`), que ajusta las listas de los formularios y las
+  etiquetas («Requiere EMEA», «Interno Canon», nombre en Markdown y Word).
+- Pantalla **Configuración** (`/configuracion`, administradores). API
+  `GET|PUT /api/empresa/config`; `PUT` con `{}` restablece la plantilla.
+- Los campos de datos `requiere_emea` y el tipo de rol `emea` se mantienen para no romper
+  los análisis ya hechos; en otras empresas la IA recibe a qué se refieren.
+
 ## Publicar en Vercel
 
 1. Importa el repositorio `JJ-Aneker/ProcessConsultant` en Vercel (framework: Vite).

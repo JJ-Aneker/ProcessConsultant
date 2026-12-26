@@ -4,6 +4,7 @@ import { EText, EPara, ENum, EList, Seccion, TagNivel, setIn } from './comunes'
 import VisionGeneral, { Flujo } from '../graficos/VisionGeneral'
 import { TiempoPorPaso, TiempoPorRol, CausasPorCapa, MatrizImpactoEsfuerzo, AntesDespues, HojaDeRuta, AhorroIA, TagDisponibilidad } from '../graficos/Graficos'
 import { TIPO_IA, mapaColoresRol } from '../graficos/datos'
+import { capaExterna, etiquetaTipoRol, matrizCorta, empresaActiva } from '../../config/empresaActiva'
 import '../../styles/graficos.css'
 
 // Columna de tabla con celda editable
@@ -18,7 +19,7 @@ const col = (title, key, set, readOnly, arrKey, opts = {}) => ({
     if (opts.select) {
       return readOnly
         ? (opts.tag ? opts.tag(v) : v)
-        : <Select size="small" value={v} onChange={x => set(ruta, x)} options={opts.select.map(o => ({ value: o, label: o }))} style={{ minWidth: 100 }} variant="borderless" />
+        : <Select size="small" value={v} onChange={x => set(ruta, x)} options={opts.select.map(o => ({ value: o, label: opts.etiqueta ? opts.etiqueta(o) : o }))} style={{ minWidth: 100 }} variant="borderless" />
     }
     if (opts.bool) return <Switch size="small" checked={!!v} disabled={readOnly} onChange={x => set(ruta, x)} />
     return <EText value={v} readOnly={readOnly} onChange={x => set(ruta, x)} />
@@ -107,7 +108,11 @@ export function CapturaView({ json, set, readOnly }) {
         {tabla(json.roles, [
           col('Rol', 'rol', set, readOnly, 'roles'),
           col('Responsabilidad', 'responsabilidad', set, readOnly, 'roles'),
-          col('Tipo', 'tipo', set, readOnly, 'roles', { select: ['interno', 'emea', 'partner', 'cliente', 'proveedor'], width: 120 })
+          col('Tipo', 'tipo', set, readOnly, 'roles', {
+            // «emea» es la organización de la que depende la empresa; sin ella no se ofrece
+            select: ['interno', ...(empresaActiva().matriz ? ['emea'] : []), 'partner', 'cliente', 'proveedor'],
+            etiqueta: etiquetaTipoRol, tag: etiquetaTipoRol, width: 120
+          })
         ])}
       </Seccion>
 
@@ -119,7 +124,7 @@ export function CapturaView({ json, set, readOnly }) {
 }
 
 // ---------- 2 · Diagnóstico ----------
-const CAPAS = { proceso: 'Proceso', rol: 'Roles', decision: 'Decisiones', comunicacion: 'Comunicación', sistema: 'Sistemas', externa: 'Externa (EMEA, partners, clientes)' }
+const CAPAS = { proceso: 'Proceso', rol: 'Roles', decision: 'Decisiones', comunicacion: 'Comunicación', sistema: 'Sistemas', get externa() { return capaExterna() } }
 const NIVELES = ['alto', 'medio', 'bajo']
 
 export function DiagnosticoView({ json, set, readOnly }) {
@@ -242,7 +247,7 @@ export function OptimizacionView({ json, set, readOnly, resultados }) {
           { title: 'Beneficio', key: 'b', render: r => <EText value={r.beneficio} readOnly={readOnly} onChange={v => set(['mejoras', r._i, 'beneficio'], v)} /> },
           { title: 'Esfuerzo', key: 'e', width: 90, render: r => <TagNivel value={r.esfuerzo} /> },
           { title: 'Plazo', key: 'pl', render: r => <EText value={r.plazo} readOnly={readOnly} onChange={v => set(['mejoras', r._i, 'plazo'], v)} /> },
-          { title: 'EMEA', key: 'em', width: 70, render: r => (r.requiere_emea ? <Tag color="purple">Sí</Tag> : 'No') }
+          { title: matrizCorta(), key: 'em', width: 70, render: r => (r.requiere_emea ? <Tag color="purple">Sí</Tag> : 'No') }
         ]} />
     )
   }

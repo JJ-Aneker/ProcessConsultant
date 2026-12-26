@@ -107,3 +107,53 @@ export function ejemploHerramienta(ej, tipo) {
   }
   return { general, modulo }
 }
+
+// ---- Ejemplo en otra empresa ----
+// El ejemplo está escrito para Canon Iberia. En otra empresa se adapta lo justo para que
+// encaje con sus formularios: su nombre en lugar de Canon, su matriz en lugar de EMEA (o
+// «la central»), y área, función, país, tipos de rol, sistemas y herramientas dentro de
+// sus listas (lo que no está pasa a «Otra»). Sigue siendo un ejemplo ficticio.
+export function adaptarEjemplo(datos, cfg) {
+  if (!cfg || cfg.matriz === 'EMEA' && cfg.areas?.includes('IPSG')) return datos
+  const matriz = cfg.matriz || 'la central'
+  const texto = JSON.stringify(datos)
+    .replace(/Canon Iberia|Canon España|Canon/g, cfg.nombre.replace(/"/g, ''))
+    .replace(/Interno [^"]*?(?=")/g, '__INTERNO__')
+    .replace(/EMEA/g, matriz.replace(/"/g, ''))
+  const d = JSON.parse(texto)
+  const etiquetaInterno = cfg.interno || 'Interno'
+  const enLista = (v, lista) => (lista.includes(v) ? v : (lista.includes('Otra') ? 'Otra' : lista[0]))
+  const g = d.general || {}
+  if (g.area_negocio !== undefined) g.area_negocio = cfg.areas[0]
+  if (g.funcion !== undefined && !cfg.funciones.includes(g.funcion)) { g.funcion_otra = g.funcion; g.funcion = 'Otra' }
+  if (g.pais !== undefined) g.pais = enLista(g.pais, cfg.paises)
+  const ajustarSistemas = (s) => {
+    if (!s?.seleccion) return
+    const fuera = s.seleccion.filter(x => !cfg.sistemas.includes(x))
+    s.seleccion = [...new Set(s.seleccion.map(x => enLista(x, cfg.sistemas)))]
+    if (fuera.length) s.otra = [s.otra, ...fuera.filter(x => x !== 'Otra')].filter(Boolean).join(', ')
+  }
+  const ajustarRoles = (roles) => (roles || []).forEach(r => {
+    if (r.tipo === '__INTERNO__') r.tipo = etiquetaInterno
+    else if (r.tipo === matriz) r.tipo = cfg.matriz || 'Proveedor'
+  })
+  for (const bloque of [d.captura, d.modulo]) {
+    if (!bloque) continue
+    ajustarSistemas(bloque.sistemas)
+    ajustarRoles(bloque.roles)
+  }
+  for (const bloque of [d.diagnostico, d.modulo]) {
+    if (Array.isArray(bloque?.afectados)) bloque.afectados = bloque.afectados.filter(x => x !== 'la central')
+  }
+  for (const bloque of [d.optimizacion, d.modulo]) {
+    const r = bloque?.restricciones
+    if (r?.seleccion && !cfg.matriz) r.seleccion = r.seleccion.map(x => (x === 'Normas la central' ? 'Normas internas' : x))
+    const h = bloque?.herramientas_disponibles
+    if (h?.seleccion) {
+      const fuera = h.seleccion.filter(x => !cfg.herramientas.includes(x))
+      h.seleccion = [...new Set(h.seleccion.map(x => enLista(x, cfg.herramientas)))]
+      if (fuera.length) h.otra = [h.otra, ...fuera.filter(x => x !== 'Otra')].filter(Boolean).join(', ')
+    }
+  }
+  return JSON.parse(JSON.stringify(d).replace(/__INTERNO__/g, etiquetaInterno))
+}

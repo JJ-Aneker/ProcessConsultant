@@ -8,6 +8,7 @@ import {
 import { api, getUsuario } from '../services/api'
 import { useCrearExpediente, rutaDe } from './Expedientes'
 import { LISTA_HERRAMIENTAS, HERRAMIENTAS } from '../config/herramientas'
+import { empresaActiva } from '../config/empresaActiva'
 import '../styles/home.css'
 
 const getGreeting = () => {
@@ -36,7 +37,7 @@ const PASOS_TEXTO = [
 const BENEFICIOS = [
   { icon: <ApartmentOutlined />, titulo: 'Tu proceso, a la vista', texto: 'El flujo de trabajo por roles, con tiempos, sistemas y los puntos donde se atasca.' },
   { icon: <AimOutlined />, titulo: 'Causas, no síntomas', texto: 'Por qué falla de verdad y qué hacer primero, ordenado por impacto y esfuerzo.' },
-  { icon: <RobotOutlined />, titulo: 'IA donde aporta', texto: 'Casos de uso concretos con Copilot y el ahorro estimado. Las decisiones siguen siendo de las personas.' },
+  { icon: <RobotOutlined />, titulo: 'IA donde aporta', texto: 'Casos de uso concretos con tus herramientas y el ahorro estimado. Las decisiones siguen siendo de las personas.' },
   { icon: <FileWordOutlined />, titulo: 'Listo para dirección', texto: 'Informe ejecutivo, SOP y checklist en Word con el formato corporativo.' }
 ]
 
@@ -107,8 +108,8 @@ export default function Home() {
           <p className="home-eyebrow">{getGreeting()}{nombre ? `, ${nombre}` : ''} · {getFormattedDate()}</p>
           <h1 id="home-titulo" className="home-hero-titulo">Tus procesos, analizados en una tarde</h1>
           <p className="home-hero-sub">
-            Cuenta cómo trabajas hoy. La IA, que conoce cómo funciona Canon Iberia, encuentra las causas de los problemas,
-            diseña el proceso mejorado, propone dónde usar Copilot y te entrega el informe en Word.
+            Cuenta cómo trabajas hoy. La IA, que conoce cómo funciona {empresaActiva().nombre}, encuentra las causas de los problemas,
+            diseña el proceso mejorado, propone dónde usar la IA y te entrega el informe en Word.
           </p>
           <div className="home-hero-cta">
             <Button type="primary" size="large" icon={<PlusOutlined />} onClick={crear} loading={creando}>Nuevo análisis</Button>

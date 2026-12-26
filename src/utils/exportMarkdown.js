@@ -1,5 +1,6 @@
 // Exporta el expediente completo a Markdown.
 import { FORM_GENERAL, FORM_CAPTURA, FORM_DIAGNOSTICO, FORM_OPTIMIZACION, camposVisibles } from '../config/formularios'
+import { empresaActiva, matrizCorta } from '../config/empresaActiva'
 
 const esc = (v) => String(v ?? '').replace(/\|/g, '\\|').replace(/\n/g, ' ')
 const lista = (items) => (items || []).length ? items.map(i => `- ${i}`).join('\n') : '_Nada que señalar._'
@@ -117,7 +118,7 @@ const SECCIONES = {
         (j.proceso_futuro || []).map(p => [p.n, p.accion, p.rol, p.sistema, p.tiempo_min ?? '', sino(p.automatizable), p.herramienta, p.cambio])), '',
       '#### Pasos eliminados', '', lista((j.pasos_eliminados || []).map(p => `Paso ${p.paso_actual}: ${p.motivo}`)), '',
       '#### Mejoras', '',
-      tabla(['Id', 'Tipo', 'Mejora', 'Pasos', 'Beneficio', 'Esfuerzo', 'Plazo', 'EMEA'],
+      tabla(['Id', 'Tipo', 'Mejora', 'Pasos', 'Beneficio', 'Esfuerzo', 'Plazo', matrizCorta()],
         (j.mejoras || []).map(m => [m.id, m.tipo === 'rapida' ? 'Rápida' : 'De fondo', m.descripcion, (m.pasos_afectados || []).join(', '), m.beneficio, m.esfuerzo, m.plazo, sino(m.requiere_emea)])), '',
       ...(ia.length ? [
         '#### Oportunidades de IA', '',
@@ -180,7 +181,7 @@ export function expedienteToMarkdown(exp) {
   const g = exp.datos?.general || {}
   const out = [
     `# ${g.nombre_proceso || 'Proceso sin nombre'}`, '',
-    `Análisis de proceso · Canon Iberia · ${[g.area_negocio, g.funcion === 'Otra' ? g.funcion_otra : g.funcion, g.pais].filter(Boolean).join(' · ')}  `,
+    `Análisis de proceso · ${empresaActiva().nombre} · ${[g.area_negocio, g.funcion === 'Otra' ? g.funcion_otra : g.funcion, g.pais].filter(Boolean).join(' · ')}  `,
     `Autor: ${exp.autor || ''} · Actualizado: ${new Date(exp.actualizado).toLocaleString('es-ES')}`, '',
     '## Datos aportados', '',
     datosForm('Datos del análisis', FORM_GENERAL, exp.datos?.general),
@@ -202,7 +203,7 @@ export function consultaToMarkdown(exp, herramienta, formBasico) {
   const r = exp.resultados?.[herramienta.ia]
   const out = [
     `# ${herramienta.titulo}: ${g.nombre_proceso || 'Proceso sin nombre'}`, '',
-    `Canon Iberia · ${[g.area_negocio, g.funcion === 'Otra' ? g.funcion_otra : g.funcion, g.pais].filter(Boolean).join(' · ')}  `,
+    `${empresaActiva().nombre} · ${[g.area_negocio, g.funcion === 'Otra' ? g.funcion_otra : g.funcion, g.pais].filter(Boolean).join(' · ')}  `,
     `Autor: ${exp.autor || ''} · Actualizado: ${new Date(exp.actualizado).toLocaleString('es-ES')}`, '',
     '## Datos aportados', '',
     datosForm('Proceso', formBasico, exp.datos?.general),

@@ -167,3 +167,16 @@
 .gestion-titulo-modal { margin: 8px 0 12px; font-size: 13px; font-weight: 600; color: var(--text-secondary); }
 .gestion-invitar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .gestion-fila { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+
+/* Configuración de la empresa */
+.cfg { max-width: 820px; }
+.cfg-acciones { display: flex; gap: 8px; flex-wrap: wrap; }
+.cfg-grupo { margin-bottom: 8px; }
+.cfg-campo { margin: 14px 0 0; }
+.cfg-label { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--text-primary); margin-bottom: 2px; }
+.cfg-ayuda { margin: 0 0 6px; font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+.cfg-valor { margin: 0; font-size: 13px; color: var(--text-primary); }
+.cfg-vacio { color: var(--text-secondary); font-style: italic; }
+.cfg-tags { display: flex; flex-wrap: wrap; gap: 4px 0; }
+.cfg-propio { font-weight: 400; margin-inline-start: 0; }
+.cfg textarea.ant-input { min-height: 0; }

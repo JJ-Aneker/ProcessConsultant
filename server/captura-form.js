@@ -1,14 +1,23 @@
 // Conversión entre los «campos» que devuelve la IA (asistente de entrada) y los datos del
-// formulario de captura. Las opciones salen del propio formulario, para no duplicarlas.
+// formulario de captura. Frecuencia y documentación son iguales para todas las empresas y
+// salen del propio formulario; los tipos de rol y los sistemas, de la configuración de la
+// empresa activa (cfg, ver src/config/empresaConfig.js).
 import { FORM_CAPTURA } from '../src/config/formularios.js'
+import { tiposRol, CONFIG_CANON } from '../src/config/empresaConfig.js'
 
 const campo = (id) => FORM_CAPTURA.find(f => f.id === id)
 const OPC_FRECUENCIA = campo('frecuencia').options
 const OPC_DOCUMENTACION = campo('documentacion').options
-const OPC_TIPO_ROL = campo('roles').columns.find(c => c.id === 'tipo').options
-const OPC_SISTEMAS = campo('sistemas').options.filter(o => o !== 'Otra')
 
-export const OPCIONES = { frecuencia: OPC_FRECUENCIA, documentacion: OPC_DOCUMENTACION, tipo_rol: OPC_TIPO_ROL, sistemas: OPC_SISTEMAS }
+// Comunes a todas las empresas (las usa el esquema de respuesta de la IA)
+export const OPCIONES = { frecuencia: OPC_FRECUENCIA, documentacion: OPC_DOCUMENTACION }
+
+// Listas de una empresa
+export const opcionesDe = (cfg = CONFIG_CANON) => ({
+  ...OPCIONES,
+  tipo_rol: tiposRol(cfg).map(t => t.etiqueta),
+  sistemas: (cfg.sistemas || []).filter(o => o !== 'Otra')
+})
 
 const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim()
 
@@ -24,14 +33,17 @@ const ALIAS_SISTEMAS = [
   [/sharepoint/, 'SharePoint'],
   [/excel/, 'Excel'],
   [/papel|impres/, 'Papel'],
-  [/emea/, 'Herramienta EMEA']
+  [/emea/, 'Herramienta EMEA'],
+  [/erp|sap|navision|dynamics|oracle/, 'ERP'],
+  [/crm|hubspot|salesforce|sfdc/, 'CRM']
 ]
 
-function sistemaOpcion(nombre) {
+// Solo se usa un alias si su opción existe en la lista de la empresa
+function sistemaOpcion(nombre, opciones) {
   const n = norm(nombre)
-  const exacta = OPC_SISTEMAS.find(o => norm(o) === n)
+  const exacta = opciones.find(o => norm(o) === n)
   if (exacta) return exacta
-  const alias = ALIAS_SISTEMAS.find(([re]) => re.test(n))
+  const alias = ALIAS_SISTEMAS.find(([re, o]) => re.test(n) && opciones.includes(o))
   return alias ? alias[1] : null
 }
 
@@ -39,7 +51,8 @@ const texto = (v) => (typeof v === 'string' ? v.trim() : '')
 const enLista = (v, opciones) => (opciones.includes(v) ? v : undefined)
 
 /** Campos de la IA → datos del formulario de captura (solo lo que trae contenido). */
-export function aFormulario(c = {}) {
+export function aFormulario(c = {}, cfg) {
+  const opc = opcionesDe(cfg)
   const out = {}
   if (texto(c.disparador)) out.disparador = texto(c.disparador)
   if (texto(c.resultado_final)) out.resultado_final = texto(c.resultado_final)
@@ -56,14 +69,14 @@ export function aFormulario(c = {}) {
 
   const roles = (c.roles || [])
     .filter(r => texto(r?.rol))
-    .map(r => ({ rol: texto(r.rol), equipo: texto(r.equipo) || undefined, tipo: enLista(r.tipo, OPC_TIPO_ROL) }))
+    .map(r => ({ rol: texto(r.rol), equipo: texto(r.equipo) || undefined, tipo: enLista(r.tipo, opc.tipo_rol) }))
   if (roles.length) out.roles = roles
 
   const seleccion = new Set()
   const otras = []
   for (const s of c.sistemas || []) {
     if (!texto(s)) continue
-    const o = sistemaOpcion(s)
+    const o = sistemaOpcion(s, opc.sistemas)
     if (o) seleccion.add(o)
     else otras.push(texto(s))
   }

@@ -1,8 +1,9 @@
-// Plan multiempresa: aplica supabase/nagare/002_empresas.sql y 003_solicitudes_acceso.sql,
-// y nombra superadministradores.
+// Plan multiempresa: aplica supabase/nagare/002_empresas.sql, 003_solicitudes_acceso.sql y
+// 004_config_empresa.sql, y nombra superadministradores.
 //
 //   npm run nagare:empresas -- --superadmin jj@canon.es
 //   npm run nagare:empresas -- --mover-portadas     (al publicar el código multiempresa)
+//   npm run nagare:empresas -- --quitar-admins-antiguos   (005: borra nagare_admins; ídem)
 //
 // Usa NAGARE_DATABASE_URL (Session pooler) y, para mover portadas, NAGARE_SUPABASE_URL y
 // NAGARE_SUPABASE_SERVICE_KEY. Se puede repetir sin duplicar nada.
@@ -24,6 +25,7 @@ const args = process.argv.slice(2)
 const valor = (nombre) => { const i = args.indexOf(nombre); return i >= 0 ? args[i + 1] : null }
 const SUPERADMIN = valor('--superadmin')
 const MOVER = args.includes('--mover-portadas')
+const QUITAR_ADMINS = args.includes('--quitar-admins-antiguos')
 const EMPRESA_INICIAL = 'canon-iberia'
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -55,10 +57,11 @@ async function main() {
   const db = new pg.Client({ connectionString: process.env.NAGARE_DATABASE_URL, ssl: { rejectUnauthorized: false } })
   await db.connect()
   try {
-    for (const f of ['002_empresas.sql', '003_solicitudes_acceso.sql']) {
+    const archivos = ['002_empresas.sql', '003_solicitudes_acceso.sql', '004_config_empresa.sql', ...(QUITAR_ADMINS ? ['005_quitar_nagare_admins.sql'] : [])]
+    for (const f of archivos) {
       await db.query(fs.readFileSync(path.join(ROOT, 'supabase/nagare', f), 'utf8'))
     }
-    console.log('Esquema de empresas aplicado.')
+    console.log(`Esquema de empresas aplicado (${archivos.join(', ')}).`)
 
     if (SUPERADMIN) {
       const r = await db.query(

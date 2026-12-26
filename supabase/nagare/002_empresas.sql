@@ -79,10 +79,13 @@ end $$;
 -- 6) Datos iniciales ----------------------------------------------------------
 -- Todos los usuarios aprobados de hoy son de Canon Iberia; los administradores del
 -- contexto (nagare_admins) pasan a ser administradores de la empresa.
+-- Solo la primera vez (Canon Iberia sin miembros): al repetirlo, las cuentas aprobadas de
+-- otras empresas no deben entrar en Canon Iberia.
 insert into public.nagare_miembros (user_id, empresa, rol)
 select p.user_id, 'canon-iberia', 'usuario'
 from public.profiles p
 where p.approved
+  and not exists (select 1 from public.nagare_miembros m where m.empresa = 'canon-iberia')
 on conflict (user_id, empresa) do nothing;
 
 do $$
@@ -94,7 +97,7 @@ begin
   end if;
 end $$;
 
--- nagare_admins se borra en 003, cuando el código publicado ya no la use.
+-- nagare_admins se borra en 005, cuando el código publicado ya no la use.
 
 -- Comprobación:
 -- select e.nombre, u.email, m.rol from nagare_miembros m

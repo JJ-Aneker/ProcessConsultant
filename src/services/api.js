@@ -103,6 +103,8 @@ export const api = {
   yo: () => request('GET', '/api/yo'),
   // Usuarios de la empresa activa (solo sus administradores)
   miembros: () => request('GET', '/api/miembros'),
+  configEmpresa: () => request('GET', '/api/empresa/config'),
+  guardarConfigEmpresa: (config) => request('PUT', '/api/empresa/config', { config }),
   // Invita por correo (o añade, si ya tiene cuenta). Devuelve { invitado }
   invitarMiembro: ({ email, nombre, rol }) => request('POST', '/api/miembros', { email, nombre, rol }),
   cambiarRol: (userId, rol) => request('PATCH', `/api/miembros/${userId}`, { rol }),

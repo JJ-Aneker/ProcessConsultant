@@ -16,11 +16,13 @@ import {
   QuestionCircleOutlined,
   BankOutlined,
   TeamOutlined,
-  ApartmentOutlined
+  ApartmentOutlined,
+  ControlOutlined
 } from '@ant-design/icons'
 import { useTheme } from './hooks/useTheme'
 import { YoContext } from './hooks/useYo'
 import { api, getUsuario, setUsuario, getEmpresa, setEmpresa } from './services/api'
+import { fijarEmpresaActiva } from './config/empresaActiva'
 import { EMAIL_CONTACTO } from './pages/Landing/Marca'
 import { supabase, supabaseActivo } from './services/supabaseClient'
 import './styles/design-tokens.css'
@@ -41,6 +43,7 @@ import Placeholder from './views/Placeholder'
 import Manual from './views/Manual'
 import ContextoCompania from './views/ContextoCompania'
 import Usuarios from './views/Usuarios'
+import ConfiguracionEmpresa from './views/ConfiguracionEmpresa'
 import Empresas from './views/Empresas'
 import { avisoSalida } from './utils/salidaSinGuardar'
 import BotonAyuda from './components/Ayuda'
@@ -72,7 +75,10 @@ const getMenuItems = ({ esAdmin = false, superadmin = false } = {}) => [
   { type: 'divider' },
   { key: 'empresa-header', type: 'group', label: 'Empresa' },
   { key: 'contexto', icon: <BankOutlined />, label: 'Contexto de la compañía', path: '/contexto' },
-  ...(esAdmin ? [{ key: 'usuarios', icon: <TeamOutlined />, label: 'Usuarios', path: '/usuarios' }] : []),
+  ...(esAdmin ? [
+    { key: 'usuarios', icon: <TeamOutlined />, label: 'Usuarios', path: '/usuarios' },
+    { key: 'configuracion', icon: <ControlOutlined />, label: 'Configuración', path: '/configuracion' }
+  ] : []),
   ...(superadmin ? [{ key: 'empresas', icon: <ApartmentOutlined />, label: 'Empresas', path: '/empresas' }] : []),
   { type: 'divider' },
   { key: 'ayuda', icon: <QuestionCircleOutlined />, label: 'Manual de uso', path: '/ayuda' }
@@ -193,6 +199,8 @@ function AppContent({ usuario, onSalir }) {
         if (!vivo) return
         // Si la empresa guardada ya no es suya, el servidor ha elegido otra: se recuerda esa
         if (r.empresa?.id && r.empresa.id !== getEmpresa()) setEmpresa(r.empresa.id)
+        // Listas de los formularios, nombre en los informes… antes de pintar nada
+        fijarEmpresaActiva(r.config)
         setYo(r)
       })
       .catch(() => vivo && setYo({ error: true, empresas: [] }))
@@ -468,6 +476,7 @@ function AppContent({ usuario, onSalir }) {
             <Route path="/consultas/:id" element={<Consulta />} />
             <Route path="/contexto" element={<ContextoCompania />} />
             <Route path="/usuarios" element={<Usuarios />} />
+            <Route path="/configuracion" element={<ConfiguracionEmpresa />} />
             <Route path="/administradores" element={<Navigate to="/usuarios" replace />} />
             <Route path="/empresas" element={<Empresas />} />
             <Route path="/ayuda" element={<Manual />} />

@@ -7,13 +7,14 @@ import {
   tabla, tablaClaveValor, imagen, cabecera, pie, cabeceraVacia, pieVacio
 } from './estilo'
 import { capturarGraficos } from './capturas'
+import { empresaActiva, capaExterna, etiquetaTipoRol, matrizCorta } from '../../config/empresaActiva'
+import { razonSocial } from '../../config/empresaConfig'
 
 const NIVEL = { alto: 'Alto', medio: 'Medio', bajo: 'Bajo' }
-const CAPAS = { proceso: 'Proceso', rol: 'Roles', decision: 'Decisiones', comunicacion: 'Comunicación', sistema: 'Sistemas', externa: 'Externa (EMEA, partners, clientes)' }
+const CAPAS = { proceso: 'Proceso', rol: 'Roles', decision: 'Decisiones', comunicacion: 'Comunicación', sistema: 'Sistemas', get externa() { return capaExterna() } }
 const CAMBIO = { nuevo: 'Nuevo', modificado: 'Modificado', igual: 'Igual' }
 const TIPO_ALERTA = { dependencia_persona: 'Dependencia de una persona', decision_mal_ubicada: 'Decisión mal ubicada', paso_innecesario: 'Paso innecesario', sin_dueno: 'Paso sin dueño', otro: 'Otro' }
 const TIPO_IA = { asistente: 'Asistente', automatizacion: 'Automatización', extraccion: 'Extracción de datos', analisis: 'Análisis', generacion: 'Generación de textos' }
-const TIPO_ROL = { interno: 'Interno Canon', emea: 'EMEA', partner: 'Partner / canal', cliente: 'Cliente', proveedor: 'Proveedor' }
 
 const sino = (b) => (b ? 'Sí' : 'No')
 const min = (v) => (typeof v === 'number' && Number.isFinite(v) ? `${v} min` : '—')
@@ -80,9 +81,9 @@ function contraportada() {
     ...Array.from({ length: 20 }, gap),
     hline(),
     p(TEXTOS.contraportada.empresa, { size: 18, bold: true, sa: 80 }),
-    p(TEXTOS.contraportada.direccion, { size: 16, color: C.GREY, sa: 60 }),
-    p(TEXTOS.contraportada.web, { size: 16, color: C.GREY, sa: 160 }),
-    p(`© Canon España S.A.U. ${new Date().getFullYear()}`, { size: 14, color: C.GREY, italic: true, sa: 0 })
+    ...(TEXTOS.contraportada.direccion ? [p(TEXTOS.contraportada.direccion, { size: 16, color: C.GREY, sa: 60 })] : []),
+    ...(TEXTOS.contraportada.web ? [p(TEXTOS.contraportada.web, { size: 16, color: C.GREY, sa: 160 })] : []),
+    p(`© ${razonSocial(empresaActiva())} ${new Date().getFullYear()}`, { size: 14, color: C.GREY, italic: true, sa: 0 })
   ]
 }
 
@@ -109,8 +110,8 @@ function ficha(exp, d) {
     ),
     gap(),
     h2('Cómo se ha elaborado'),
-    p('Este documento recoge el análisis del proceso realizado con el Analizador de procesos de Canon Iberia. El responsable del área describe el proceso y sus problemas; la IA ordena la información, diagnostica las causas y propone el proceso optimizado. Cada resultado lo revisa y aprueba el responsable antes de darlo por bueno.'),
-    p('Las cifras de tiempos y ahorros son estimaciones salvo que se indique lo contrario. Documento de uso interno: no lo distribuyas fuera de Canon sin autorización.', { italic: true, color: C.GREY })
+    p(`Este documento recoge el análisis del proceso realizado con Nagare, el analizador de procesos de ${empresaActiva().nombre}. El responsable del área describe el proceso y sus problemas; la IA ordena la información, diagnostica las causas y propone el proceso optimizado. Cada resultado lo revisa y aprueba el responsable antes de darlo por bueno.`),
+    p(`Las cifras de tiempos y ahorros son estimaciones salvo que se indique lo contrario. Documento de uso interno: no lo distribuyas fuera de ${empresaActiva().nombre} sin autorización.`, { italic: true, color: C.GREY })
   ]
 }
 
@@ -196,7 +197,7 @@ function capCaptura(j, r, img) {
     ...imagen(img.tiempo_paso, 'Dónde se va el tiempo'),
     h2('Roles'),
     tabla([{ titulo: 'Rol', peso: 25 }, { titulo: 'Responsabilidad', peso: 55 }, { titulo: 'Tipo', peso: 20 }],
-      (j.roles || []).map(x => [{ text: x.rol, bold: true }, x.responsabilidad, TIPO_ROL[x.tipo] || x.tipo])),
+      (j.roles || []).map(x => [{ text: x.rol, bold: true }, x.responsabilidad, etiquetaTipoRol(x.tipo)])),
     h2('Puntos críticos'), ...lista(j.puntos_criticos),
     ...supuestos(j)
   ]
@@ -240,7 +241,7 @@ function capOptimizacion(j, r, img) {
   const mejoras = j.mejoras || []
   const ia = j.oportunidades_ia || []
   const tablaMejoras = (tipo) => tabla(
-    [{ titulo: 'Id', peso: 6, center: true }, { titulo: 'Mejora', peso: 32 }, { titulo: 'Pasos', peso: 8, center: true }, { titulo: 'Beneficio', peso: 26 }, { titulo: 'Esfuerzo', peso: 9, center: true }, { titulo: 'Plazo', peso: 11 }, { titulo: 'EMEA', peso: 8, center: true }],
+    [{ titulo: 'Id', peso: 6, center: true }, { titulo: 'Mejora', peso: 32 }, { titulo: 'Pasos', peso: 8, center: true }, { titulo: 'Beneficio', peso: 26 }, { titulo: 'Esfuerzo', peso: 9, center: true }, { titulo: 'Plazo', peso: 11 }, { titulo: matrizCorta(), peso: 8, center: true }],
     mejoras.filter(m => (tipo === 'rapida' ? m.tipo === 'rapida' : m.tipo !== 'rapida'))
       .map(m => [{ text: m.id, bold: true }, m.descripcion, (m.pasos_afectados || []).join(', '), m.beneficio, NIVEL[m.esfuerzo] || m.esfuerzo, m.plazo, sino(m.requiere_emea)]),
     { vacio: 'Ninguna.' }
@@ -268,7 +269,7 @@ function capOptimizacion(j, r, img) {
     h2('Mejoras de fondo'), tablaMejoras('fondo'),
     ...(ia.length ? [
       h2('Oportunidades de inteligencia artificial'),
-      p('Casos de uso en los que la IA ahorra tiempo o reduce errores. Las decisiones sobre precios, descuentos, contratos y ante el cliente o EMEA las toma siempre una persona.'),
+      p(`Casos de uso en los que la IA ahorra tiempo o reduce errores. Las decisiones sobre precios, descuentos, contratos y ante el cliente${empresaActiva().matriz ? ` o ${empresaActiva().matriz}` : ''} las toma siempre una persona.`),
       ...imagen(img.ahorro_ia, 'Ahorro estimado por oportunidad de IA'),
       ...ia.flatMap(o => [
         h3(`${o.id} · ${o.titulo}`),
@@ -358,7 +359,7 @@ export async function generarWord(exp, opciones, onProgreso) {
   const d = {
     titulo: g.nombre_proceso || 'Proceso sin nombre',
     tipoDoc: opciones.tipoDoc || (soloInforme ? 'Informe ejecutivo' : 'Análisis de proceso'),
-    subtitulo: ['Canon Iberia', g.area_negocio, funcionDe(g)].filter(Boolean).join(' · '),
+    subtitulo: [empresaActiva().nombre, g.area_negocio, funcionDe(g)].filter(Boolean).join(' · '),
     version: opciones.version || '1.0',
     fecha: fecha(),
     estado: ESTADO[exp.estado] || exp.estado || '—'
@@ -421,9 +422,9 @@ export async function generarWord(exp, opciones, onProgreso) {
   secciones.push({ properties: { ...PAGE_PROPS }, headers: { default: cabeceraVacia() }, footers: { default: pieVacio() }, children: contraportada() })
 
   const doc = new Document({
-    creator: exp.autor || 'Canon Iberia',
+    creator: exp.autor || empresaActiva().nombre,
     title: `${d.titulo} - ${d.tipoDoc}`,
-    description: 'Análisis de proceso generado con el Analizador de procesos de Canon Iberia',
+    description: `Análisis de proceso generado con Nagare para ${empresaActiva().nombre}`,
     features: { updateFields: true },
     styles: ESTILOS,
     numbering: NUMERACION,

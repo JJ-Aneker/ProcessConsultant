@@ -66,7 +66,7 @@ export const TEMAS = {
         titulo: 'Cómo rellenarlo',
         puntos: [
           'Los campos con asterisco son obligatorios. Hasta que estén completos no se puede pasar a la IA.',
-          'Elige bien el área (ITCG, IPSG o transversal) y la función: la IA usa el contexto de Canon Iberia de esa función.',
+          'Elige bien el área y la función: la IA usa el contexto de tu empresa para esa función.',
           'En el objetivo, di qué quieres conseguir con tus palabras: reducir tiempo, quitar errores, depender menos de una persona…'
         ]
       },
@@ -154,7 +154,7 @@ export const TEMAS = {
       {
         titulo: 'Qué escribir',
         puntos: [
-          'Qué se puede tocar y qué no: sistemas fijos, normas de EMEA, presupuesto, plazos.',
+          'Qué se puede tocar y qué no: sistemas fijos, normas del grupo o de la casa matriz, presupuesto, plazos.',
           'Ideas que ya tengáis, aunque sean parciales.'
         ]
       },
@@ -170,7 +170,7 @@ export const TEMAS = {
       {
         titulo: 'IA con herramientas aprobadas',
         puntos: [
-          'La IA propone primero herramientas aprobadas por la empresa (hoy, Microsoft Copilot).',
+          'La IA propone primero las herramientas de IA aprobadas por tu empresa (las indica su administrador en «Configuración»). Cualquier otra la marca como «requiere aprobación».',
           'Cualquier otra se marca como «Requiere aprobación»: no la uses hasta que IT la apruebe.',
           'En el flujo, el interruptor «Resaltar IA y automatización» marca los pasos donde entran.'
         ]
@@ -346,6 +346,30 @@ export const TEMAS = {
     ]
   },
 
+  configuracion: {
+    titulo: 'Configuración de la empresa',
+    resumen: 'Las listas de los formularios y lo que la IA tiene siempre presente de tu empresa. La cambian sus administradores.',
+    bloques: [
+      {
+        titulo: 'Qué se configura',
+        puntos: [
+          'Quién es la empresa, en una frase, y de quién depende (grupo, matriz o sede regional). Si depende de alguien, aparece en los formularios («¿Lo condiciona alguna norma de …?») y en las mejoras («Requiere …»).',
+          'Las herramientas de IA aprobadas: la IA las propone como «aprobadas» y cualquier otra como «requiere aprobación».',
+          'Las listas de los formularios: áreas, funciones, países, sistemas y herramientas disponibles. «Otra» se añade sola.',
+          'La razón social, la dirección y la web que salen en el documento Word.'
+        ]
+      },
+      {
+        titulo: 'Configuración y contexto',
+        puntos: [
+          'Aquí van datos cortos y listas. Cómo funciona la empresa por dentro (organización, procesos, sistemas, normas) va en «Contexto de la compañía», que la IA lee entero en cada análisis.',
+          'Los cambios se aplican a los análisis que se lancen después. Los ya hechos conservan lo que se eligió.',
+          '«Restablecer» vuelve a la configuración inicial de la empresa. Una etiqueta «Propio de la empresa» marca lo que se ha cambiado.'
+        ]
+      }
+    ]
+  },
+
   usuarios: {
     titulo: 'Usuarios',
     resumen: 'Quién está en tu empresa y con qué papel. Esta pantalla solo la ven sus administradores.',
@@ -446,10 +470,10 @@ export const GENERALES = {
         titulo: 'Cómo trabaja la IA',
         puntos: [
           'Usa Claude en AWS Bedrock (UE) desde el servidor. Las credenciales nunca llegan al navegador.',
-          'Conoce el contexto de Canon Iberia: EMEA, ITCG e IPSG, Bid Center y los sistemas SFDC, CPQ, Oracle R12, Oracle MDM (datos maestros), Oracle Demantra (planificación de la demanda) y Therefore.',
+          'Conoce el contexto de tu empresa: cómo se organiza, sus áreas, sus sistemas y sus normas, tal como están descritos en «Contexto de la compañía».',
           'Puedes consultar todo lo que sabe de la empresa en «Contexto de la compañía», en el menú lateral. Si ves algo que falta o está mal, propón el cambio desde allí.',
           'Las cifras (tiempos, ahorro, horas al año) son estimaciones. Revísalas antes de presentarlas.',
-          'La IA propone; las decisiones sobre precios, descuentos y compromisos con clientes o EMEA siempre las toma una persona.'
+          'La IA propone; las decisiones sobre precios, descuentos y compromisos con clientes o con el grupo siempre las toma una persona.'
         ]
       }
     ]
@@ -493,6 +517,7 @@ export const MANUAL = [
   { id: 'consulta', tema: TEMAS.consulta },
   { id: 'contexto', tema: TEMAS.contexto },
   { id: 'usuarios', tema: TEMAS.usuarios },
+  { id: 'configuracion', tema: TEMAS.configuracion },
   { id: 'empresas', tema: TEMAS.empresas },
   { id: 'ia-datos', tema: GENERALES['ia-datos'] },
   { id: 'preguntas', tema: GENERALES.preguntas }
@@ -512,5 +537,6 @@ export function temaDeRuta(pathname, search) {
   if (pathname === '/contexto') return 'contexto'
   if (pathname === '/usuarios' || pathname === '/administradores') return 'usuarios'
   if (pathname === '/empresas') return 'empresas'
+  if (pathname === '/configuracion') return 'configuracion'
   return 'primeros-pasos'
 }

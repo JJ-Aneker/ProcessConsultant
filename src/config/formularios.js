@@ -1,5 +1,6 @@
 // Formularios de los pasos 0 a 3 (sección 4 de la especificación).
 // Tipos: texto · area · select · multi · multitexto (multi + «Otra» con texto) · numero · lista · escala
+import { tiposRol } from './empresaConfig.js'
 
 export const FORM_GENERAL = [
   { id: 'nombre_proceso', label: 'Nombre del proceso', type: 'texto', required: true, placeholder: 'Ej.: «Alta de pedidos de partners»' },
@@ -75,6 +76,28 @@ export const FORM_OPTIMIZACION = [
   { id: 'prioridad', label: 'Lo más importante a mejorar', type: 'select', required: true, options: ['Tiempo', 'Calidad/errores', 'Coste', 'Control', 'Experiencia del cliente'] },
   { id: 'ideas_usuario', label: '¿Tienes ideas de mejora?', type: 'area' }
 ]
+
+// ---- Listas de cada empresa ----
+// Las opciones de arriba son las de Canon Iberia. En la web, al saber la empresa activa, se
+// cambian por las suyas (la app se recarga al cambiar de empresa). El servidor no usa esto:
+// calcula las listas de cada petición con configEmpresa (ver server/captura-form.js).
+const campoDe = (form, id) => form.find(f => f.id === id)
+
+export function aplicarConfigFormularios(cfg) {
+  if (!cfg) return
+  const matriz = cfg.matriz
+  campoDe(FORM_GENERAL, 'area_negocio').options = cfg.areas
+  campoDe(FORM_GENERAL, 'funcion').options = cfg.funciones
+  campoDe(FORM_GENERAL, 'pais').options = cfg.paises
+  campoDe(FORM_CAPTURA, 'roles').columns.find(c => c.id === 'tipo').options = tiposRol(cfg).map(t => t.etiqueta)
+  campoDe(FORM_CAPTURA, 'sistemas').options = cfg.sistemas
+  campoDe(FORM_CAPTURA, 'normas_externas').label = matriz
+    ? `¿Lo condiciona alguna norma o sistema de ${matriz}, cliente o ley?`
+    : '¿Lo condiciona alguna norma interna, de clientes o ley?'
+  campoDe(FORM_DIAGNOSTICO, 'afectados').options = ['Mi equipo', 'Otras áreas', 'Clientes', 'Partners', 'Dirección', ...(matriz ? [matriz] : [])]
+  campoDe(FORM_OPTIMIZACION, 'restricciones').options = ['Sistemas corporativos', ...(matriz ? [`Normas ${matriz}`] : ['Normas internas']), 'Requisitos legales', 'Contratos con clientes/partners', 'Presupuesto', 'Plantilla', 'Ninguna', 'Otra']
+  campoDe(FORM_OPTIMIZACION, 'herramientas_disponibles').options = cfg.herramientas
+}
 
 // ---- Validación ----
 const vacio = v => v === undefined || v === null || (typeof v === 'string' && !v.trim()) || (Array.isArray(v) && v.length === 0)

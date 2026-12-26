@@ -5,7 +5,7 @@ import './env.js'
 import express from 'express'
 import * as store from './store.js'
 import { requireUsuario, modoAuth } from './auth.js'
-import { EJEMPLOS, ejemploHerramienta } from './ejemplos.js'
+import { EJEMPLOS, ejemploHerramienta, adaptarEjemplo } from './ejemplos.js'
 import { buildSystemPrompt, buildUserPrompt, buildUserPromptHerramienta, promptExtraccion, promptEntrevista, HERRAMIENTAS, PASOS_IA, REQUISITOS, ORDEN } from './prompts.js'
 import { ejecutarPaso, ValidacionError, isMock, modelId, credencialesOk } from './bedrock.js'
 import portadas from './portadas.js'
@@ -16,6 +16,7 @@ import { detectarDatosSensibles, anonimizar } from '../src/utils/datosSensibles.
 import { solicitarDemo } from './demo.js'
 import { obtenerContexto, rutas as rutasContexto } from './contexto.js'
 import { rutas as rutasMiembros } from './miembros.js'
+import { rutas as rutasConfig } from './config-empresa.js'
 import { rutas as rutasPlataforma } from './plataforma.js'
 import { requireEmpresa, quienSoy, esAdminEmpresa, EMPRESA_POR_DEFECTO } from './empresas.js'
 
@@ -25,9 +26,9 @@ import { requireEmpresa, quienSoy, esAdminEmpresa, EMPRESA_POR_DEFECTO } from '.
 // tiene contexto analiza solo con su nombre.
 async function systemPrompt(req) {
   const ctx = await obtenerContexto(req.empresa)
-  if (ctx?.secciones?.length) return buildSystemPrompt(ctx.markdown)
+  if (ctx?.secciones?.length) return buildSystemPrompt(ctx.markdown, req.config)
   if (req.empresa === EMPRESA_POR_DEFECTO) return null
-  return buildSystemPrompt(`# ${req.empresaNombre}\n\nEsta empresa aún no ha descrito su contexto. Analiza el proceso solo con los datos que da el usuario.`)
+  return buildSystemPrompt(`# ${req.empresaNombre}\n\nEsta empresa aún no ha descrito su contexto. Analiza el proceso solo con los datos que da el usuario.`, req.config)
 }
 const SIN_CONTEXTO = { error: 'contexto', detalle: 'No se encuentra el contexto de empresa en el servidor.' }
 
@@ -105,6 +106,7 @@ app.get('/api/yo', requireUsuario, wrap(async (req, res) => res.json(await quien
 // Todo lo que sigue trabaja dentro de la empresa activa (cabecera X-Empresa)
 app.use('/api/contexto', requireUsuario, requireEmpresa, rutasContexto)
 app.use('/api/miembros', requireUsuario, requireEmpresa, rutasMiembros)
+app.use('/api/empresa/config', requireUsuario, requireEmpresa, rutasConfig)
 
 // ---- Plataforma: empresas y solicitudes de acceso (solo superadministradores) ----
 app.use('/api/plataforma', requireUsuario, rutasPlataforma)
@@ -156,7 +158,7 @@ app.post('/api/expedientes/ejemplo/:clave', wrap(async (req, res) => {
   const tipo = req.body?.tipo || 'completo'
   if (!TIPOS.includes(tipo)) return res.status(400).json({ error: 'tipo', detalle: `Tipo no válido: ${tipo}` })
   const exp = store.nuevoExpediente(owner(req), tipo)
-  exp.datos = tipo === 'completo' ? structuredClone(ej) : ejemploHerramienta(ej, tipo)
+  exp.datos = adaptarEjemplo(tipo === 'completo' ? structuredClone(ej) : ejemploHerramienta(ej, tipo), req.config)
   await store.guardar(exp)
   res.status(201).json(exp)
 }))
@@ -259,11 +261,11 @@ app.post('/api/analisis/:id/paso/:paso', wrap(async (req, res) => {
     if (pendientes.length) {
       return res.status(409).json({ error: 'requisitos', detalle: `Antes hay que aprobar: ${pendientes.join(', ')}` })
     }
-    userPrompt = buildUserPrompt(paso, exp)
+    userPrompt = buildUserPrompt(paso, exp, req.config)
   } else {
     // Herramienta suelta: un único paso, sin requisitos previos
     if (HERRAMIENTAS[tipo] !== paso) return res.status(400).json({ error: 'paso', detalle: `Esta herramienta solo genera «${HERRAMIENTAS[tipo]}»` })
-    userPrompt = buildUserPromptHerramienta(tipo, exp)
+    userPrompt = buildUserPromptHerramienta(tipo, exp, req.config)
   }
 
   let resultado
@@ -340,10 +342,10 @@ app.post('/api/asistente/:id/rellenar', wrap(async (req, res) => {
   const { texto, nombre, ocultarDatos = true } = req.body || {}
   if (typeof texto !== 'string' || texto.trim().length < 40) return res.status(400).json({ error: 'texto', detalle: 'No hay texto suficiente para rellenar el formulario.' })
   const limpio = (ocultarDatos ? anonimizar(texto) : texto).slice(0, 60000)
-  const r = await llamarAsistente(req, res, 'extraccion', promptExtraccion(exp, { texto: limpio, nombre }))
+  const r = await llamarAsistente(req, res, 'extraccion', promptExtraccion(exp, { texto: limpio, nombre }, req.config))
   if (!r) return
   res.json({
-    propuesta: aFormulario(r.json.campos),
+    propuesta: aFormulario(r.json.campos, req.config),
     preguntas: r.json.datos_faltantes || [],
     supuestos: r.json.supuestos || [],
     confianza: r.json.confianza,
@@ -359,11 +361,11 @@ app.post('/api/asistente/:id/entrevista', wrap(async (req, res) => {
   if (!Array.isArray(historial) || historial.length > 20) return res.status(400).json({ error: 'historial', detalle: 'La entrevista no es válida o es demasiado larga.' })
   // Las respuestas se envían a la IA sin datos personales
   const hist = historial.map(h => ({ pregunta: String(h?.pregunta || '').slice(0, 500), respuesta: anonimizar(String(h?.respuesta || '')).slice(0, 4000) }))
-  const r = await llamarAsistente(req, res, 'entrevista', promptEntrevista(exp, { campos: deFormulario(datos), historial: hist }))
+  const r = await llamarAsistente(req, res, 'entrevista', promptEntrevista(exp, { campos: deFormulario(datos), historial: hist }, req.config))
   if (!r) return
   const terminado = !!r.json.terminado || !r.json.siguiente_pregunta?.trim() || hist.length >= 12
   res.json({
-    propuesta: aFormulario(r.json.campos),
+    propuesta: aFormulario(r.json.campos, req.config),
     pregunta: terminado ? '' : r.json.siguiente_pregunta.trim(),
     porQue: terminado ? '' : (r.json.por_que || ''),
     terminado,

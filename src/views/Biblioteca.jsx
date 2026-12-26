@@ -7,6 +7,7 @@ import { SearchOutlined, SwapOutlined, GlobalOutlined, RobotOutlined, ShareAltOu
 import { api } from '../services/api'
 import { Panel, Barras, Kpis, Leyenda, CausasPorCapa } from '../components/graficos/Graficos'
 import { colorSerie, fmtMin, num, TIPO_IA } from '../components/graficos/datos'
+import { empresaActiva, textoRequiereMatriz } from '../config/empresaActiva'
 import '../styles/graficos.css'
 import '../styles/analizador.css'
 
@@ -116,7 +117,7 @@ export function PanelBiblioteca({ items }) {
     { label: 'Tiempo liberable', valor: ag.conHoras ? fmtHoras(ag.horas) : '—', sub: ag.conHoras ? `Estimado con ${ag.conHoras} proceso${ag.conHoras === 1 ? '' : 's'}` : 'Falta frecuencia u optimización', tono: ag.horas ? 'bien' : undefined },
     ag.reduccionMedia !== null && { label: 'Reducción media de tiempo', valor: `${ag.reduccionMedia} %`, sub: 'Por ejecución', tono: ag.reduccionMedia > 0 ? 'bien' : undefined },
     { label: 'Acciones para hacer ya', valor: ag.acciones.filter(hacerYa).length, sub: 'Impacto alto, esfuerzo bajo o medio' },
-    { label: 'Mejoras', valor: ag.mejoras.length, sub: `${ag.mejoras.filter(m => m.tipo === 'rapida').length} rápidas · ${ag.mejoras.filter(m => m.emea).length} requieren EMEA` },
+    { label: 'Mejoras', valor: ag.mejoras.length, sub: `${ag.mejoras.filter(m => m.tipo === 'rapida').length} rápidas · ${ag.mejoras.filter(m => m.emea).length} requieren ${empresaActiva().matriz || 'aprobación externa'}` },
     { label: 'Oportunidades de IA', valor: ag.ia.length, sub: `${ag.ia.filter(o => o.disponibilidad === 'aprobada').length} con herramienta aprobada`, tono: 'ia' }
   ]
 
@@ -176,7 +177,7 @@ export function PanelBiblioteca({ items }) {
     },
     rapidas: {
       datos: ag.mejoras.filter(m => m.tipo === 'rapida'),
-      columnas: [colProceso, { title: 'Mejora', dataIndex: 'descripcion', key: 'd' }, { title: 'Plazo', dataIndex: 'plazo', key: 'p', width: 130 }, { title: 'Esfuerzo', dataIndex: 'esfuerzo', key: 'e', width: 100, render: nivel }, { title: '', dataIndex: 'emea', key: 'emea', width: 50, render: v => v ? <Tooltip title="Requiere EMEA"><GlobalOutlined /></Tooltip> : null }],
+      columnas: [colProceso, { title: 'Mejora', dataIndex: 'descripcion', key: 'd' }, { title: 'Plazo', dataIndex: 'plazo', key: 'p', width: 130 }, { title: 'Esfuerzo', dataIndex: 'esfuerzo', key: 'e', width: 100, render: nivel }, { title: '', dataIndex: 'emea', key: 'emea', width: 50, render: v => v ? <Tooltip title={textoRequiereMatriz()}><GlobalOutlined /></Tooltip> : null }],
       vacio: 'No hay mejoras rápidas.'
     },
     ia: {

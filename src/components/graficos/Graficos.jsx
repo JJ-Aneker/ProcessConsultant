@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react'
 import { Segmented, Tooltip, Tag } from 'antd'
 import { RobotOutlined, GlobalOutlined } from '@ant-design/icons'
 import { colorSerie, fmtMin, num, pct, sumaTiempos, hayTiempos, TIPO_IA } from './datos'
+import { textoRequiereMatriz } from '../../config/empresaActiva'
 
 // ---------- Contenedor ----------
 // `ayuda`: instrucciones de uso (se ocultan al capturar el gráfico para Word)
@@ -301,12 +302,12 @@ export function HojaDeRuta({ plan = [], mejoras = [], oportunidades = [] }) {
                 const color = a ? TIPOS_RUTA[a.tipo].color : 'var(--viz-antes)'
                 return (
                   <Tooltip key={id} title={a ? (
-                    <span><b>{id} · {a.titulo}</b><br />{a.detalle}{a.esfuerzo ? <><br />Esfuerzo: {a.esfuerzo}</> : null}{a.emea ? <><br />Requiere EMEA</> : null}{a.aprobacion ? <><br />Herramienta pendiente de aprobación</> : null}</span>
+                    <span><b>{id} · {a.titulo}</b><br />{a.detalle}{a.esfuerzo ? <><br />Esfuerzo: {a.esfuerzo}</> : null}{a.emea ? <><br />{textoRequiereMatriz()}</> : null}{a.aprobacion ? <><br />Herramienta pendiente de aprobación</> : null}</span>
                   ) : id}>
                     <div className="viz-ruta-accion" style={{ '--accion-color': color }}>
                       <span className="viz-ruta-id">{a?.tipo === 'ia' ? <RobotOutlined /> : null} {id}</span>
                       <span className="viz-ruta-txt">{a?.titulo || ''}</span>
-                      {(a?.emea || a?.aprobacion) && <span className="viz-ruta-flag" title={a.emea ? 'Requiere EMEA' : 'Requiere aprobación'}><GlobalOutlined /></span>}
+                      {(a?.emea || a?.aprobacion) && <span className="viz-ruta-flag" title={a.emea ? textoRequiereMatriz() : 'Requiere aprobación'}><GlobalOutlined /></span>}
                     </div>
                   </Tooltip>
                 )

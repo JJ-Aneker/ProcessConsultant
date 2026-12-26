@@ -5,6 +5,7 @@
 //   de las suyas por nombre.
 // - Sin Supabase (modo local) hay una sola empresa y nadie es administrador.
 import { supabaseConfigurado, getAdmin } from './supabase.js'
+import { configEmpresa } from '../src/config/empresaConfig.js'
 
 export const EMPRESA_POR_DEFECTO = process.env.CONTEXTO_EMPRESA || 'canon-iberia'
 const NOMBRE_POR_DEFECTO = 'Canon Iberia'
@@ -18,19 +19,30 @@ export class EmpresaError extends Error {
   constructor(status, codigo, detalle) { super(detalle); this.status = status; this.codigo = codigo }
 }
 
-// ---- Catálogo de empresas (caché de 5 min) ----
+// ---- Catálogo de empresas (caché de 60 s: lleva la configuración, que los administradores
+// cambian y en Vercel la lee otra instancia) ----
 const TTL = 5 * 60 * 1000
+const TTL_CATALOGO = 60 * 1000
 let catalogo = null
 
 export async function empresas({ fresco = false } = {}) {
-  if (!fresco && catalogo && Date.now() - catalogo.t < TTL) return catalogo.lista
-  const { data, error } = await db().from('nagare_empresas').select('id, nombre, activa').order('nombre')
+  if (!fresco && catalogo && Date.now() - catalogo.t < TTL_CATALOGO) return catalogo.lista
+  // «*»: la columna config llega con 004_config_empresa.sql; sin ella, la plantilla
+  const { data, error } = await db().from('nagare_empresas').select('*').order('nombre')
   if (error) throw new Error(`No se pudieron leer las empresas: ${error.message}`)
-  catalogo = { lista: data, t: Date.now() }
-  return data
+  const lista = data.map(({ id, nombre, activa, config }) => ({ id, nombre, activa, config: config || {} }))
+  catalogo = { lista, t: Date.now() }
+  return lista
 }
 
 export const invalidarEmpresas = () => { catalogo = null }
+
+// Configuración efectiva de una empresa (listas, matriz, herramientas de IA…)
+export async function configDe(id, nombre) {
+  if (!db()) return configEmpresa(id, nombre)
+  const e = (await empresas()).find(x => x.id === id)
+  return configEmpresa(id, nombre || e?.nombre, e?.config)
+}
 
 // ---- Membresías de un usuario (caché de 5 min) ----
 const cache = new Map()
@@ -44,7 +56,9 @@ export async function membresias(userId) {
     empresas()
   ])
   if (mi.error) throw new Error(`No se pudieron leer tus empresas: ${mi.error.message}`)
-  const porId = new Map(cat.map(e => [e.id, e]))
+  // Una empresa recién creada (quizá en otra instancia) aún no está en el catálogo
+  const lista = mi.data.some(x => !cat.some(e => e.id === x.empresa)) ? await empresas({ fresco: true }) : cat
+  const porId = new Map(lista.map(e => [e.id, e]))
   const m = {
     superadmin: !sa.error && !!sa.data,
     empresas: mi.data
@@ -88,12 +102,14 @@ export async function requireEmpresa(req, res, next) {
       req.empresa = EMPRESA_POR_DEFECTO
       req.empresaNombre = NOMBRE_POR_DEFECTO
       req.rol = 'usuario'
+      req.config = configEmpresa(EMPRESA_POR_DEFECTO, NOMBRE_POR_DEFECTO)
       return next()
     }
     const e = await resolverEmpresa(req.userId, req.get('X-Empresa'))
     req.empresa = e.id
     req.empresaNombre = e.nombre
     req.rol = e.rol
+    req.config = await configDe(e.id, e.nombre)
     next()
   } catch (e) {
     if (e instanceof EmpresaError) return res.status(e.status).json({ error: e.codigo, detalle: e.message })
@@ -112,7 +128,8 @@ export async function quienSoy(req) {
       email: req.usuario, superadmin: false, gestion: false,
       empresas: [{ id: EMPRESA_POR_DEFECTO, nombre: NOMBRE_POR_DEFECTO, rol: 'usuario' }],
       empresa: { id: EMPRESA_POR_DEFECTO, nombre: NOMBRE_POR_DEFECTO, rol: 'usuario' },
-      esAdmin: false
+      esAdmin: false,
+      config: configEmpresa(EMPRESA_POR_DEFECTO, NOMBRE_POR_DEFECTO)
     }
   }
   const m = await membresias(req.userId)
@@ -128,5 +145,6 @@ export async function quienSoy(req) {
   const lista = m.superadmin
     ? (await empresas()).filter(e => e.activa).map(e => m.empresas.find(x => x.id === e.id) || { id: e.id, nombre: e.nombre, rol: 'admin' })
     : m.empresas
-  return { email: req.usuario, superadmin: m.superadmin, gestion: true, empresas: lista, empresa, esAdmin: empresa?.rol === 'admin' }
+  const config = empresa ? await configDe(empresa.id, empresa.nombre) : null
+  return { email: req.usuario, superadmin: m.superadmin, gestion: true, empresas: lista, empresa, esAdmin: empresa?.rol === 'admin', config }
 }

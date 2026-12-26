@@ -183,12 +183,15 @@ import { OPCIONES } from './captura-form.js'
 
 const enumVacio = (opciones) => ({ type: 'string', enum: [...opciones, ''] })
 const lista = (o) => o.join('|')
+// Los tipos de rol dependen de la empresa: prompts.js cambia esta marca por su lista, y el
+// esquema acepta cualquier texto (captura-form.js descarta lo que no esté en la lista).
+export const MARCA_TIPOS_ROL = '__TIPOS_ROL__'
 
 const CAMPOS_EJEMPLO = `{
     "disparador": "qué hace que empiece el proceso",
     "resultado_final": "cuándo se da por terminado",
     "pasos": [ { "paso": "qué se hace", "quien": "rol", "sistema": "string", "tiempo_min": 0 } ],
-    "roles": [ { "rol": "string", "equipo": "string", "tipo": "${lista(OPCIONES.tipo_rol)}" } ],
+    "roles": [ { "rol": "string", "equipo": "string", "tipo": "${MARCA_TIPOS_ROL}" } ],
     "sistemas": ["string"],
     "frecuencia": "${lista(OPCIONES.frecuencia)}",
     "volumen": "string",
@@ -212,7 +215,7 @@ const CAMPOS_SCHEMA = obj({
   disparador: str,
   resultado_final: str,
   pasos: arr(obj({ paso: str, quien: str, sistema: str, tiempo_min: num }, ['paso'])),
-  roles: arr(obj({ rol: str, equipo: str, tipo: enumVacio(OPCIONES.tipo_rol) }, ['rol'])),
+  roles: arr(obj({ rol: str, equipo: str, tipo: str }, ['rol'])),
   sistemas: strArr,
   frecuencia: enumVacio(OPCIONES.frecuencia),
   volumen: str,
