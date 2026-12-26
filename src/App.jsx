@@ -18,6 +18,7 @@ import {
   TeamOutlined
 } from '@ant-design/icons'
 import { useTheme } from './hooks/useTheme'
+import { YoContext } from './hooks/useYo'
 import { api, getUsuario, setUsuario, getEmpresa, setEmpresa } from './services/api'
 import { EMAIL_CONTACTO } from './pages/Landing/Marca'
 import { supabase, supabaseActivo } from './services/supabaseClient'
@@ -452,6 +453,7 @@ function AppContent({ usuario, onSalir }) {
               extra={<a className="ant-btn" href={`mailto:${EMAIL_CONTACTO}`}>Escribir a {EMAIL_CONTACTO}</a>}
             />
           ) : (
+          <YoContext.Provider value={yo}>
           <Routes>
             <Route path="/inicio" element={<Home />} />
             <Route path="/expedientes" element={<Expedientes key="completo" tipo="completo" />} />
@@ -465,6 +467,7 @@ function AppContent({ usuario, onSalir }) {
             <Route path="/ayuda" element={<Manual />} />
             <Route path="*" element={<Placeholder title="Página no encontrada" status="—" />} />
           </Routes>
+          </YoContext.Provider>
           )}
         </Content>
         <BotonAyuda />

@@ -31,15 +31,15 @@ export function nuevoExpediente(owner, tipo = 'completo') {
 
 export const tipoDe = (exp) => exp.tipo || 'completo'
 
-// ¿El expediente es de este usuario?
 // ¿El expediente es de la empresa activa? Los de antes de las empresas (sin campo) son
 // de la empresa por defecto (solo pasa en modo local).
 export const deLaEmpresa = (exp, owner, porDefecto) => (exp.empresa || porDefecto) === owner.empresa
 
+// ¿El expediente es de este usuario?
 export const esPropio = (exp, owner) => (exp.user_id ? exp.user_id === owner.id : exp.autor === owner.email)
 
-export const listar = async (owner, tipo) => {
-  const items = await impl().listar(owner, tipo)
+export const listar = async (owner, tipo, opciones) => {
+  const items = await impl().listar(owner, tipo, opciones)
   return tipo ? items.filter(e => tipoDe(e) === tipo) : items
 }
 export const listarBiblioteca = (owner) => impl().listarBiblioteca(owner)

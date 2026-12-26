@@ -68,7 +68,13 @@ async function respuesta(res) {
 
 export const api = {
   estado: () => request('GET', '/api/estado'),
-  listar: (tipo) => request('GET', `/api/expedientes${tipo ? `?tipo=${encodeURIComponent(tipo)}` : ''}`),
+  // alcance 'empresa': los de toda la empresa (solo administradores)
+  listar: (tipo, alcance) => {
+    const q = new URLSearchParams()
+    if (tipo) q.set('tipo', tipo)
+    if (alcance === 'empresa') q.set('alcance', 'empresa')
+    return request('GET', `/api/expedientes${q.toString() ? `?${q}` : ''}`)
+  },
   crear: (tipo = 'completo') => request('POST', '/api/expedientes', { tipo }),
   crearEjemplo: (clave = 'preparar-oferta', tipo = 'completo') => request('POST', `/api/expedientes/ejemplo/${clave}`, { tipo }),
   leer: (id) => request('GET', `/api/expedientes/${id}`),

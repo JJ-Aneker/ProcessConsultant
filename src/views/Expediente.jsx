@@ -371,8 +371,9 @@ export default function Expediente() {
   const todosAprobados = pasoDef.ia.length > 0 && pasoDef.ia.every(k => exp.resultados?.[k]?.aprobado && !exp.resultados?.[k]?.desactualizado)
 
   // Análisis de otra persona publicado en la biblioteca: se edita igual, pero sin publicar ni borrar
+  // Un administrador también abre los no publicados de su empresa (comoAdmin)
   const ajeno = exp.propio === false
-  const desdeBiblioteca = ajeno || location.state?.desde === 'biblioteca'
+  const desdeBiblioteca = (ajeno && !exp.comoAdmin && location.state?.desde !== 'empresa') || location.state?.desde === 'biblioteca'
   const ue = exp.datos?.ultima_edicion
   const fmtFecha = (f) => new Date(f).toLocaleString('es-ES', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
 
@@ -393,7 +394,9 @@ export default function Expediente() {
           {(ajeno || exp.datos?.publicacion?.publicado) && (
             <p className="compartido-info">
               <TeamOutlined />{' '}
-              {ajeno ? <>Compartido por <b>{exp.autor}</b>. Los cambios que hagas los verán todos.</> : 'Compartido en la biblioteca: el resto de usuarios puede editarlo.'}
+              {exp.comoAdmin
+                ? <>Análisis de <b>{exp.autor}</b>, sin publicar. Lo ves porque eres administrador de la empresa: los cambios que hagas los verá su autor.</>
+                : ajeno ? <>Compartido por <b>{exp.autor}</b>. Los cambios que hagas los verán todos.</> : 'Compartido en la biblioteca: el resto de usuarios puede editarlo.'}
               {ue?.por && ue.fecha && <span className="compartido-ultima"> Última edición: {ue.por === exp.autor && !ajeno ? 'tú' : ue.por}, {fmtFecha(ue.fecha)}.</span>}
             </p>
           )}

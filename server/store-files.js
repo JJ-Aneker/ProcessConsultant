@@ -14,8 +14,8 @@ const file = (id) => {
   return path.join(DIR, `${id}.json`)
 }
 
-export async function listar(owner) {
-  const autor = owner?.email
+export async function listar(owner, _tipo, { todos = false } = {}) {
+  const autor = todos ? null : owner?.email
   await ensureDir()
   const files = (await fs.readdir(DIR)).filter(f => f.endsWith('.json'))
   const items = []

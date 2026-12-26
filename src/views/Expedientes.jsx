@@ -1,8 +1,9 @@
 import { useEffect, useState, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Button, Input, Table, Tag, Tooltip, App as AntdApp, Empty } from 'antd'
+import { Button, Input, Table, Tag, Tooltip, Segmented, App as AntdApp, Empty } from 'antd'
 import { PlusOutlined, CopyOutlined, DeleteOutlined, SearchOutlined, ExperimentOutlined, ShareAltOutlined } from '@ant-design/icons'
 import { api } from '../services/api'
+import { useYo } from '../hooks/useYo'
 import { HERRAMIENTAS } from '../config/herramientas'
 import '../styles/analizador.css'
 
@@ -60,11 +61,17 @@ export default function Expedientes({ tipo = 'completo' }) {
   const [items, setItems] = useState([])
   const [cargando, setCargando] = useState(true)
   const [q, setQ] = useState('')
+  // Los administradores pueden ver los de toda la empresa
+  const { esAdmin, empresa } = useYo()
+  // Se recuerda en la sesión, para volver a la misma vista desde un análisis
+  const [alcance, setAlcanceState] = useState(() => { try { return sessionStorage.getItem('nagare-alcance') || 'mios' } catch { return 'mios' } })
+  const setAlcance = (v) => { setAlcanceState(v); try { sessionStorage.setItem('nagare-alcance', v) } catch { /* sin persistencia */ } }
+  const deEmpresa = esAdmin && alcance === 'empresa'
 
   const cargar = async () => {
     setCargando(true)
     try {
-      setItems(await api.listar(tipo))
+      setItems(await api.listar(tipo, deEmpresa ? 'empresa' : null))
     } catch (err) {
       message.error(`No se pudo cargar la lista: ${err.message}`)
     } finally {
@@ -72,12 +79,12 @@ export default function Expedientes({ tipo = 'completo' }) {
     }
   }
 
-  useEffect(() => { cargar() }, [tipo]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { cargar() }, [tipo, deEmpresa]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const filtrados = useMemo(() => {
     const t = q.trim().toLowerCase()
     if (!t) return items
-    return items.filter(i => [i.nombre, i.area, i.funcion].some(v => (v || '').toLowerCase().includes(t)))
+    return items.filter(i => [i.nombre, i.area, i.funcion, i.autor].some(v => (v || '').toLowerCase().includes(t)))
   }, [items, q])
 
   const duplicar = async (id) => {
@@ -117,6 +124,7 @@ export default function Expedientes({ tipo = 'completo' }) {
         <div className="cell-stack">
           <span className="cell-title">{r.nombre} {r.publicado && <Tooltip title="Publicado en la biblioteca"><ShareAltOutlined className="bib-publicado" /></Tooltip>}</span>
           <span className="cell-sub">{[r.area, r.funcion].filter(Boolean).join(' · ') || 'Sin datos todavía'}</span>
+          {deEmpresa && <span className="cell-sub">{r.propio ? 'Tuyo' : r.autor}</span>}
         </div>
       )
     },
@@ -154,8 +162,8 @@ export default function Expedientes({ tipo = 'completo' }) {
       width: 100,
       render: (_v, r) => (
         <span onClick={e => e.stopPropagation()} style={{ display: 'inline-flex', gap: 2 }}>
-          <Tooltip title="Duplicar"><Button type="text" icon={<CopyOutlined />} onClick={() => duplicar(r.id)} aria-label="Duplicar" /></Tooltip>
-          <Tooltip title="Borrar"><Button type="text" danger icon={<DeleteOutlined />} onClick={() => borrar(r)} aria-label="Borrar" /></Tooltip>
+          <Tooltip title="Duplicar en mis análisis"><Button type="text" icon={<CopyOutlined />} onClick={() => duplicar(r.id)} aria-label="Duplicar" /></Tooltip>
+          {r.propio !== false && <Tooltip title="Borrar"><Button type="text" danger icon={<DeleteOutlined />} onClick={() => borrar(r)} aria-label="Borrar" /></Tooltip>}
         </span>
       )
     }
@@ -167,7 +175,7 @@ export default function Expedientes({ tipo = 'completo' }) {
     <div className="expedientes">
       <div className="header-main">
         <div>
-          <h1 className="header-title">{herramienta ? herramienta.titulo : 'Mis análisis completos'}</h1>
+          <h1 className="header-title">{herramienta ? herramienta.titulo : deEmpresa ? `Análisis completos de ${empresa?.nombre || 'la empresa'}` : 'Mis análisis completos'}</h1>
           <p className="header-subtitle">
             {herramienta ? herramienta.descripcion : 'Análisis de principio a fin: capturar, diagnosticar, optimizar, controlar y salidas.'}
           </p>
@@ -178,16 +186,23 @@ export default function Expedientes({ tipo = 'completo' }) {
         </div>
       </div>
 
-      {herramienta && <h2 className="home-section-title" style={{ marginBottom: 12 }}>Tu historial · {items.length} {items.length === 1 ? 'consulta' : 'consultas'}</h2>}
+      {herramienta && <h2 className="home-section-title" style={{ marginBottom: 12 }}>{deEmpresa ? 'Historial de la empresa' : 'Tu historial'} · {items.length} {items.length === 1 ? 'consulta' : 'consultas'}</h2>}
 
-      <Input
-        prefix={<SearchOutlined />}
-        placeholder="Buscar por proceso, área o función"
-        value={q}
-        onChange={e => setQ(e.target.value)}
-        allowClear
-        style={{ maxWidth: 380, marginBottom: 16 }}
-      />
+      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center', marginBottom: 16 }}>
+        <Input
+          prefix={<SearchOutlined />}
+          placeholder={deEmpresa ? 'Buscar por proceso, área, función o autor' : 'Buscar por proceso, área o función'}
+          value={q}
+          onChange={e => setQ(e.target.value)}
+          allowClear
+          style={{ maxWidth: 380 }}
+        />
+        {esAdmin && (
+          <Tooltip title="Como administrador puedes ver y editar los análisis de todas las personas de la empresa.">
+            <Segmented value={alcance} onChange={setAlcance} options={[{ label: 'Míos', value: 'mios' }, { label: 'Toda la empresa', value: 'empresa' }]} />
+          </Tooltip>
+        )}
+      </div>
 
       <Table
         rowKey="id"
@@ -195,7 +210,7 @@ export default function Expedientes({ tipo = 'completo' }) {
         dataSource={filtrados}
         columns={columnas}
         pagination={{ pageSize: 20, hideOnSinglePage: true }}
-        onRow={r => ({ onClick: () => navigate(rutaDe(r), { state: { tipo: r.tipo } }), style: { cursor: 'pointer' } })}
+        onRow={r => ({ onClick: () => navigate(rutaDe(r), { state: { tipo: r.tipo, desde: deEmpresa ? 'empresa' : undefined } }), style: { cursor: 'pointer' } })}
         locale={{ emptyText: <Empty description={q ? 'Nada coincide con la búsqueda' : herramienta ? 'Todavía no has usado esta herramienta' : 'Todavía no tienes análisis'} /> }}
       />
     </div>

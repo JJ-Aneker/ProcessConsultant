@@ -16,7 +16,7 @@ import { detectarDatosSensibles, anonimizar } from '../src/utils/datosSensibles.
 import { solicitarDemo } from './demo.js'
 import { obtenerContexto, rutas as rutasContexto } from './contexto.js'
 import { rutas as rutasAdmins } from './admins.js'
-import { requireEmpresa, quienSoy, EMPRESA_POR_DEFECTO } from './empresas.js'
+import { requireEmpresa, quienSoy, esAdminEmpresa, EMPRESA_POR_DEFECTO } from './empresas.js'
 
 // Instrucciones de sistema con el contexto vigente de la empresa activa (Supabase o, para
 // la empresa por defecto, el archivo). Se piden en cada llamada: los cambios del contexto
@@ -35,8 +35,9 @@ app.use(express.json({ limit: '2mb' }))
 
 const owner = (req) => ({ email: req.usuario, id: req.userId, empresa: req.empresa })
 
-// Permisos sobre un expediente:
-// - 'editar': su autor y, si es un análisis completo publicado en la biblioteca, cualquier usuario.
+// Permisos sobre un expediente (siempre dentro de la empresa activa):
+// - 'editar': su autor, los administradores de la empresa y, si es un análisis completo
+//   publicado en la biblioteca, cualquier miembro.
 // - 'autor': solo su autor (publicar, retirar y borrar).
 async function cargar(req, res, permiso = 'editar') {
   let exp
@@ -50,14 +51,19 @@ async function cargar(req, res, permiso = 'editar') {
   if (!exp || !store.deLaEmpresa(exp, owner(req), EMPRESA_POR_DEFECTO)) { res.status(404).json({ error: 'no_encontrado' }); return null }
   const propio = store.esPropio(exp, owner(req))
   const compartido = store.tipoDe(exp) === 'completo' && publicado(exp)
-  if (!propio && (permiso === 'autor' || !compartido)) {
+  if (!propio && (permiso === 'autor' || !(compartido || esAdminEmpresa(req)))) {
     res.status(403).json({ error: 'prohibido', detalle: permiso === 'autor' ? 'Solo el autor del análisis puede hacer esto.' : 'Este análisis no es tuyo ni está publicado en la biblioteca.' })
     return null
   }
   return exp
 }
 
-const conPropio = (exp, req) => ({ ...exp, propio: store.esPropio(exp, owner(req)) })
+// propio: es del usuario. comoAdmin: lo ve solo por ser administrador (no está publicado)
+const conPropio = (exp, req) => {
+  const propio = store.esPropio(exp, owner(req))
+  const compartido = store.tipoDe(exp) === 'completo' && publicado(exp)
+  return { ...exp, propio, comoAdmin: !propio && !compartido && esAdminEmpresa(req) }
+}
 
 // Quién tocó el análisis por última vez (útil en los compartidos)
 const marcarEdicion = (exp, req) => {
@@ -109,12 +115,17 @@ app.use('/api/portadas', requireUsuario, requireEmpresa, (req, res, next) => por
 
 const TIPOS = ['completo', ...Object.keys(HERRAMIENTAS)]
 
+// ?alcance=empresa: los de todas las personas de la empresa (solo administradores)
 app.get('/api/expedientes', wrap(async (req, res) => {
   const tipo = req.query.tipo
-  const items = await store.listar(owner(req), tipo)
+  const todos = req.query.alcance === 'empresa'
+  if (todos && !esAdminEmpresa(req)) return res.status(403).json({ error: 'prohibido', detalle: 'Solo los administradores ven los análisis de toda la empresa.' })
+  const items = await store.listar(owner(req), tipo, { todos })
   res.json(items.map(e => ({
     id: e.id,
     tipo: store.tipoDe(e),
+    autor: e.autor || '',
+    propio: store.esPropio(e, owner(req)),
     nombre: e.datos?.general?.nombre_proceso || 'Sin nombre',
     area: e.datos?.general?.area_negocio || '',
     funcion: e.datos?.general?.funcion || '',

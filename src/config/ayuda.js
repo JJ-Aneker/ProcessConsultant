@@ -43,7 +43,8 @@ export const TEMAS = {
         puntos: [
           'Los puntos de avance indican el estado de cada paso: gris pendiente, rojo generado sin aprobar, verde aprobado y naranja desactualizado.',
           'El icono de compartir junto al nombre indica que el análisis está publicado en la biblioteca.',
-          'Busca por proceso, área o función con el buscador.'
+          'Busca por proceso, área o función con el buscador.',
+          'Si eres administrador de la empresa, «Toda la empresa» muestra los análisis de todas las personas, con su autor. Puedes abrirlos y editarlos aunque no estén publicados; publicarlos y borrarlos sigue siendo cosa de su autor.'
         ]
       },
       {
@@ -353,6 +354,7 @@ export const TEMAS = {
         titulo: 'Qué puede hacer un administrador',
         puntos: [
           'Editar el contexto de la compañía, restaurar versiones anteriores y marcar las propuestas de cambio como aplicadas o descartadas.',
+          'Ver y editar todos los análisis de la empresa, publicados o no («Toda la empresa», en Mis análisis). Publicarlos y borrarlos sigue siendo cosa de su autor.',
           'Añadir y quitar otros administradores desde esta pantalla.',
           'Cada empresa tiene sus propios administradores: serlo en una no da permisos en otra.'
         ]

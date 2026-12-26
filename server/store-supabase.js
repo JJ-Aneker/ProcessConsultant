@@ -41,8 +41,11 @@ const deEmpresa = (q, owner) => {
   return q.eq('empresa', owner.empresa)
 }
 
-export async function listar(owner, tipo) {
-  let q = deEmpresa(getAdmin().from(TABLA).select('*').eq('user_id', owner.id), owner).order('updated_at', { ascending: false })
+// todos: los de toda la empresa (solo para sus administradores; lo decide app.js)
+export async function listar(owner, tipo, { todos = false } = {}) {
+  let q = getAdmin().from(TABLA).select('*')
+  if (!todos) q = q.eq('user_id', owner.id)
+  q = deEmpresa(q, owner).order('updated_at', { ascending: false })
   if (tipo) q = q.eq('tipo', tipo)
   const { data, error } = await q
   fallo(error, 'listar')
