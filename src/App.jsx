@@ -62,7 +62,7 @@ const getMenuItems = ({ esAdmin = false } = {}) => [
   { key: 'expedientes', icon: <FolderOpenOutlined />, label: 'Mis análisis', path: '/expedientes' },
   { key: 'biblioteca', icon: <BookOutlined />, label: 'Biblioteca de procesos', path: '/biblioteca' },
   { type: 'divider' },
-  { key: 'herramientas-header', type: 'group', label: 'Módulos de análisis' },
+  { key: 'herramientas-header', type: 'group', label: 'Solo una parte del análisis' },
   ...LISTA_HERRAMIENTAS.map(h => ({ key: `h-${h.key}`, icon: h.icon, label: h.corto, path: `/herramientas/${h.key}` })),
   { type: 'divider' },
   { key: 'empresa-header', type: 'group', label: 'Empresa' },

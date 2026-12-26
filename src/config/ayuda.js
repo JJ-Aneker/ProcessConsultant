@@ -13,7 +13,7 @@ export const TEMAS = {
           '«Nuevo análisis» crea un análisis completo en seis pasos: datos, captura, diagnóstico, optimización, control y salidas.',
           '«Ver un ejemplo» abre el proceso «Preparar oferta a cliente» con los formularios ya rellenos. Es la forma más rápida de ver cómo funciona.',
           '«Biblioteca de procesos» muestra tus análisis y los que han publicado otras personas, con un panel de indicadores.',
-          'Los módulos sueltos sirven si solo necesitas una parte: documentar un proceso, analizar un problema, optimizar o crear una checklist.'
+          'En el menú, «Solo una parte del análisis» sirve si no necesitas los seis pasos: documentar un proceso, analizar un problema, optimizar o crear una checklist.'
         ]
       },
       {
@@ -249,11 +249,11 @@ export const TEMAS = {
   },
 
   modulo: {
-    titulo: 'Módulos sueltos',
+    titulo: 'Solo una parte del análisis',
     resumen: 'Para cuando solo necesitas una parte del análisis, sin los seis pasos.',
     bloques: [
       {
-        titulo: 'Los cuatro módulos',
+        titulo: 'Las cuatro opciones',
         puntos: [
           'Documentar un proceso: convierte tu explicación en el proceso tal como se hace hoy.',
           'Analizar un problema: separa el síntoma de la causa y ordena las acciones por impacto.',
@@ -266,7 +266,7 @@ export const TEMAS = {
         puntos: [
           'Pulsa «Nueva consulta», rellena el formulario y pide el resultado a la IA.',
           'En «Documentar un proceso» también puedes subir un documento o hacer la entrevista guiada para rellenar el formulario.',
-          'La lista guarda tus consultas anteriores de ese módulo.',
+          'La lista guarda tus consultas anteriores de esa opción.',
           'Si el problema es grande o afecta a varias áreas, mejor un análisis completo.'
         ]
       }
@@ -274,8 +274,8 @@ export const TEMAS = {
   },
 
   consulta: {
-    titulo: 'Consulta de un módulo',
-    resumen: 'Rellena el formulario y la IA devuelve el resultado de este módulo.',
+    titulo: 'Consulta de una parte del análisis',
+    resumen: 'Rellena el formulario y la IA devuelve el resultado de esta parte del análisis.',
     bloques: [
       {
         titulo: 'Cómo funciona',

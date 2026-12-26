@@ -163,7 +163,7 @@ export default function Home() {
 
       <div className="home-grid">
         <section className="home-section" aria-labelledby="home-herr">
-          <h2 id="home-herr" className="home-section-title">¿Solo necesitas una parte? Módulos sueltos</h2>
+          <h2 id="home-herr" className="home-section-title">¿Solo necesitas una parte del análisis?</h2>
           <ul className="home-actions">
             {LISTA_HERRAMIENTAS.map(h => (
               <li key={h.key}>
