@@ -10,8 +10,9 @@
 // Se puede repetir: lo que ya está en el destino se deja como está.
 // Qué copia:
 //   1. Usuarios: solo los que tienen algo en Nagare (análisis, contexto, administración),
-//      con el mismo id. Entran sin contraseña: la eligen con «He olvidado mi contraseña»
-//      o con una invitación.
+//      con el mismo id. Con THEJTOOL_DATABASE_URL (Session pooler del proyecto de TheJTool)
+//      se copia también su contraseña cifrada; sin ella entran sin contraseña y la eligen
+//      en /recuperar.
 //   2. Perfiles (nombre, apellidos, aprobado).
 //   3. Tablas: análisis, contexto (versiones y propuestas), administradores y demos.
 //   4. Portadas (PNG del bucket document-uploads; el resto del bucket es de TheJTool),
@@ -155,6 +156,37 @@ async function main() {
       console.log(`  · ${u.user.email}${perfil.approved ? '' : ' (sin aprobar)'}`)
     }
     console.log(`Usuarios: ${ids.size} (${usuariosNuevos} nuevos en el destino).`)
+
+    // 2b) Contraseñas (opcional, con THEJTOOL_DATABASE_URL): se copia el hash cifrado tal
+    //     cual, así cada uno entra con su contraseña de siempre. Solo a quien nunca ha
+    //     entrado en el destino (al crearlo, Supabase le pone una contraseña aleatoria);
+    //     así no se pisa la que alguien haya elegido ya en Nagare. En el origen solo se lee.
+    if (process.env.THEJTOOL_DATABASE_URL) {
+      const dbOrigen = new pg.Client({ connectionString: process.env.THEJTOOL_DATABASE_URL, ssl: { rejectUnauthorized: false } })
+      await dbOrigen.connect()
+      try {
+        const { rows } = await dbOrigen.query(
+          "select id, encrypted_password from auth.users where id = any($1::uuid[]) and encrypted_password like '$2%'",
+          [[...ids]]
+        )
+        let copiadas = 0
+        for (const r of rows) {
+          if (PROBAR) { copiadas++; continue }
+          const u = await db.query(
+            `update auth.users set encrypted_password = $2, updated_at = now()
+             where id = $1 and last_sign_in_at is null
+               and encrypted_password is distinct from $2`,
+            [r.id, r.encrypted_password]
+          )
+          copiadas += u.rowCount
+        }
+        console.log(`Contraseñas: ${rows.length} en el origen, ${copiadas} ${PROBAR ? 'se copiarían' : 'copiadas ahora'}.`)
+      } finally {
+        await dbOrigen.end()
+      }
+    } else {
+      console.log('Contraseñas: no se copian (falta THEJTOOL_DATABASE_URL).')
+    }
 
     // 3) Tablas
     for (const [t, conflicto] of TABLAS) {
