@@ -3,8 +3,9 @@ import { useNavigate } from 'react-router-dom'
 import { Button, Tag } from 'antd'
 import {
   PlusOutlined, RightOutlined, FileSearchOutlined, ExperimentOutlined, BookOutlined,
-  ApartmentOutlined, AimOutlined, RobotOutlined, FileWordOutlined, ArrowRightOutlined
+  ApartmentOutlined, AimOutlined, RobotOutlined, FileWordOutlined, ArrowRightOutlined, CheckCircleFilled
 } from '@ant-design/icons'
+import { useYo } from '../hooks/useYo'
 import { api, getUsuario } from '../services/api'
 import { useCrearExpediente, rutaDe } from './Expedientes'
 import { LISTA_HERRAMIENTAS, HERRAMIENTAS } from '../config/herramientas'
@@ -48,7 +49,7 @@ const nf = new Intl.NumberFormat('es-ES')
 function Ilustracion() {
   const carriles = [
     ['Ventas', [['Oferta', 1], ['Revisión', 0]]],
-    ['Bid Center', [['Pliego', 2, 'ia']]],
+    ['Finanzas', [['Pliego', 2, 'ia']]],
     ['Business Ops', [['Pedido', 3]]]
   ]
   return (
@@ -72,6 +73,67 @@ function Ilustracion() {
       </div>
       <span className="home-ilus-nota">Ejemplo ilustrativo</span>
     </div>
+  )
+}
+
+// Puesta en marcha de una empresa nueva: solo para sus administradores, hasta que tenga
+// contexto, configuración propia y alguien más en la empresa. Se puede ocultar.
+const CLAVE_OCULTA = (id) => `nagare-puesta-en-marcha-${id}`
+
+function PuestaEnMarcha() {
+  const navigate = useNavigate()
+  const { empresa, esAdmin } = useYo() || {}
+  const [pasos, setPasos] = useState(null)
+  const [oculta, setOculta] = useState(() => !!empresa?.id && localStorage.getItem(CLAVE_OCULTA(empresa.id)) === '1')
+
+  useEffect(() => {
+    if (!esAdmin || oculta) return
+    let vivo = true
+    Promise.all([
+      api.contexto().catch(() => null),
+      api.configEmpresa().catch(() => null),
+      api.miembros().catch(() => null)
+    ]).then(([ctx, cfg, miembros]) => {
+      if (!vivo || !ctx || !cfg || !miembros) return
+      // Una empresa que ya tiene contexto y equipo está en marcha (la configuración sola no cuenta)
+      if (ctx.origen !== 'vacio' && miembros.length > 1) return
+      setPasos([
+        { k: 'config', hecho: cfg.cambiados.length > 0, titulo: 'Revisa la configuración', texto: 'De quién depende la empresa, qué IA tiene aprobada y las listas de los formularios.', ruta: '/configuracion' },
+        { k: 'contexto', hecho: ctx.origen !== 'vacio', titulo: 'Escribe el contexto', texto: 'A qué se dedica, cómo se organiza y con qué sistemas trabaja. Hay una plantilla para empezar.', ruta: '/contexto' },
+        { k: 'usuarios', hecho: miembros.length > 1, titulo: 'Invita a tu equipo', texto: 'Por correo. Elige quién más será administrador.', ruta: '/usuarios' }
+      ])
+    })
+    return () => { vivo = false }
+  }, [esAdmin, oculta])
+
+  if (!esAdmin || oculta || !pasos || pasos.every(p => p.hecho)) return null
+  const ocultar = () => { localStorage.setItem(CLAVE_OCULTA(empresa.id), '1'); setOculta(true) }
+  const hechos = pasos.filter(p => p.hecho).length
+
+  return (
+    <section className="home-marcha" aria-labelledby="home-marcha-titulo">
+      <div className="home-marcha-cab">
+        <div>
+          <h2 id="home-marcha-titulo" className="home-section-title">Pon en marcha {empresa?.nombre}</h2>
+          <p className="home-marcha-sub">{hechos} de {pasos.length} hechos. Con esto, la IA analiza cada proceso conociendo tu empresa.</p>
+        </div>
+        <Button type="text" size="small" onClick={ocultar}>Ocultar</Button>
+      </div>
+      <ol className="home-marcha-pasos">
+        {pasos.map((p, i) => (
+          <li key={p.k} className={p.hecho ? 'is-hecho' : ''}>
+            <button type="button" className="home-marcha-paso" onClick={() => navigate(p.ruta)}>
+              {p.hecho ? <CheckCircleFilled className="home-marcha-check" aria-label="Hecho" /> : <span className="home-paso-n">{i + 1}</span>}
+              <span className="cell-stack" style={{ flex: 1, textAlign: 'left' }}>
+                <span className="cell-title">{p.titulo}</span>
+                <span className="cell-sub">{p.texto}</span>
+              </span>
+              <RightOutlined className="home-action-chevron" aria-hidden="true" />
+            </button>
+          </li>
+        ))}
+      </ol>
+    </section>
   )
 }
 
@@ -124,6 +186,8 @@ export default function Home() {
         </div>
         <Ilustracion />
       </section>
+
+      <PuestaEnMarcha />
 
       {cifras.analisis > 0 && (
         <section className="home-cifras" aria-label="Tus cifras">

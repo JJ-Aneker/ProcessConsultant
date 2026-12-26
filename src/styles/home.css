@@ -268,3 +268,28 @@
   .home-beneficios li { transition: none; }
   .home-beneficios li:hover { transform: none; }
 }
+
+/* ---- Puesta en marcha de una empresa nueva (administradores) ---- */
+.home-marcha {
+  padding: 16px 18px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+}
+.home-marcha-cab { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.home-marcha-cab .home-section-title { margin-bottom: 2px; }
+.home-marcha-sub { margin: 0 0 12px; font-size: 13px; color: var(--text-secondary); }
+.home-marcha-pasos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.home .home-marcha-paso {
+  width: 100%; height: 100%;
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 12px; border: 1px solid var(--border-default); border-radius: var(--radius-md);
+  background: none; cursor: pointer; color: inherit; font: inherit;
+  transition: border-color 0.15s ease;
+}
+.home .home-marcha-paso:hover { border-color: var(--border-hover); }
+.home .home-marcha-paso:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
+.home-marcha-paso .cell-sub { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.45; }
+.home-marcha-pasos li.is-hecho .cell-title { color: var(--text-secondary); }
+.home-marcha-check { font-size: 20px; color: var(--accent-success); }
+@media (max-width: 900px) { .home-marcha-pasos { grid-template-columns: minmax(0, 1fr); } }

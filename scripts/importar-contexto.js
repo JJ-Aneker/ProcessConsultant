@@ -1,16 +1,25 @@
-// Importa el contexto de compañía del archivo .md a Supabase (versión 1).
+// Importa el contexto de compañía de un archivo .md a Supabase (versión 1).
 //   npm run contexto:importar             → crea la versión 1 si aún no hay ninguna
 //   npm run contexto:importar -- --forzar → crea una versión nueva aunque ya haya versiones
 //   npm run contexto:importar -- --probar → solo trocea y comprueba, sin escribir nada
+//   npm run contexto:importar -- --empresa acme --archivo "documents/Contexto Acme.md"
+//                                          → otra empresa (por defecto, canon-iberia y su archivo)
+// Los administradores también pueden importar un .md desde «Contexto de la compañía».
 import { ROOT } from '../server/env.js'
 import fs from 'node:fs'
 import path from 'node:path'
 import { supabaseConfigurado, getAdmin } from '../server/supabase.js'
 import { parsearMarkdown, componerMarkdown, validarSecciones, medir } from '../src/utils/contextoMd.js'
 
-const EMPRESA = process.env.CONTEXTO_EMPRESA || 'canon-iberia'
-const ARCHIVO = path.resolve(ROOT, process.env.CONTEXTO_EMPRESA_PATH || 'documents/Contexto de empresa Canon Iberia.md')
-const args = new Set(process.argv.slice(2))
+const argv = process.argv.slice(2)
+const valor = (nombre) => { const i = argv.indexOf(nombre); return i >= 0 ? argv[i + 1] : null }
+const EMPRESA = valor('--empresa') || process.env.CONTEXTO_EMPRESA || 'canon-iberia'
+const ARCHIVO = path.resolve(ROOT, valor('--archivo') || process.env.CONTEXTO_EMPRESA_PATH || 'documents/Contexto de empresa Canon Iberia.md')
+if (valor('--empresa') && !valor('--archivo') && EMPRESA !== 'canon-iberia') {
+  console.error('✖ Con --empresa indica también --archivo (el archivo por defecto es el de Canon Iberia).')
+  process.exit(1)
+}
+const args = new Set(argv)
 const forzar = args.has('--forzar')
 const probar = args.has('--probar')
 
@@ -57,6 +66,8 @@ if (probar) { console.log('\nModo prueba: no se ha escrito nada.'); return }
 if (!supabaseConfigurado()) salir('Falta configurar Supabase (VITE_SUPABASE_URL y SUPABASE_SERVICE_KEY) en .env.')
 
 const db = getAdmin()
+const { data: emp } = await db.from('nagare_empresas').select('id').eq('id', EMPRESA).maybeSingle()
+if (!emp) salir(`No existe la empresa «${EMPRESA}». Créala antes en la pantalla Empresas.`)
 const { data: ultima, error: e1 } = await db.from('nagare_contexto_versiones')
   .select('version').eq('empresa', EMPRESA).order('version', { ascending: false }).limit(1).maybeSingle()
 if (e1) salir(`No se pudo leer el historial: ${e1.message}. ¿Has ejecutado la migración 20261223_nagare_contexto.sql?`)

@@ -180,3 +180,4 @@
 .cfg-tags { display: flex; flex-wrap: wrap; gap: 4px 0; }
 .cfg-propio { font-weight: 400; margin-inline-start: 0; }
 .cfg textarea.ant-input { min-height: 0; }
+.ctx-vacio-texto { margin: 0 0 10px; }

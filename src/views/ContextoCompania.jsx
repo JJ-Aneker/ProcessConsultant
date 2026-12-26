@@ -6,12 +6,13 @@ import { App as AntdApp, Alert, Badge, Button, Drawer, Empty, Input, Modal, Popc
 import {
   EditOutlined, HistoryOutlined, DownloadOutlined, InboxOutlined, MessageOutlined, ArrowUpOutlined,
   ArrowDownOutlined, DeleteOutlined, PlusOutlined, SaveOutlined, RollbackOutlined, CheckOutlined,
-  CloseOutlined, FileTextOutlined, TableOutlined
+  CloseOutlined, FileTextOutlined, TableOutlined, UploadOutlined, FileAddOutlined
 } from '@ant-design/icons'
 import Markdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { api } from '../services/api'
-import { componerMarkdown, medir, validarSecciones, diferencias, idUnico } from '../utils/contextoMd'
+import { componerMarkdown, medir, validarSecciones, diferencias, idUnico, parsearMarkdown } from '../utils/contextoMd'
+import { plantillaContexto } from '../config/plantillaContexto'
 import { registrarGuardia } from '../utils/salidaSinGuardar'
 import '../styles/contexto.css'
 
@@ -233,6 +234,7 @@ export default function ContextoCompania() {
   const [propuestasAbiertas, setPropuestasAbiertas] = useState(false)
   const [propuestas, setPropuestas] = useState([])
   const [proponiendo, setProponiendo] = useState(null)
+  const archivoRef = useRef(null)
 
   const cargar = useCallback(async () => {
     try {
@@ -268,6 +270,30 @@ export default function ContextoCompania() {
 
   // ---- Acciones ----
   const empezar = () => { setBorrador(copia(datos.secciones)); setBase(datos.version); setEditando(true) }
+  // Empezar con otras secciones (plantilla o .md importado): se revisan en el editor y no se
+  // guarda nada hasta pulsar «Guardar»
+  const empezarCon = (secciones, aviso) => {
+    if (!secciones.length) { message.error('No se ha encontrado ninguna sección en el archivo.'); return }
+    setBorrador(secciones); setBase(datos.version); setEditando(true)
+    if (aviso) message.info(aviso)
+  }
+  const usarPlantilla = () => empezarCon(parsearMarkdown(plantillaContexto(datos.empresaNombre || 'la empresa')), 'Plantilla cargada: sustituye las preguntas por las respuestas y guarda.')
+  const importar = () => {
+    const abrir = () => archivoRef.current?.click()
+    if (!datos.secciones.length) return abrir()
+    modal.confirm({
+      title: '¿Importar un archivo .md?',
+      content: 'Sus secciones sustituyen a las actuales en el editor. No se guarda nada hasta que pulses «Guardar», y la versión actual queda en el historial.',
+      okText: 'Elegir archivo', cancelText: 'Cancelar', onOk: abrir
+    })
+  }
+  const leerArchivo = async (e) => {
+    const f = e.target.files?.[0]
+    e.target.value = ''
+    if (!f) return
+    if (f.size > 500000) { message.error('El archivo es demasiado grande (máximo 500 KB).'); return }
+    empezarCon(parsearMarkdown(await f.text()), `«${f.name}» importado: revísalo y guarda.`)
+  }
   const cancelar = () => {
     if (!sinGuardar) return setEditando(false)
     modal.confirm({ title: '¿Descartar los cambios?', content: AVISO_SALIDA, okText: 'Descartar', okButtonProps: { danger: true }, cancelText: 'Seguir editando', onOk: () => setEditando(false) })
@@ -369,7 +395,9 @@ export default function ContextoCompania() {
                   <Button icon={<InboxOutlined />} onClick={() => setPropuestasAbiertas(true)}>Propuestas</Button>
                 </Badge>
               )}
+              {datos.puedeEditar && <Button icon={<UploadOutlined />} onClick={importar}>Importar .md</Button>}
               {datos.puedeEditar && <Button type="primary" icon={<EditOutlined />} onClick={empezar}>Editar</Button>}
+              <input ref={archivoRef} type="file" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden onChange={leerArchivo} />
             </div>
           </div>
         )}
@@ -385,7 +413,15 @@ export default function ContextoCompania() {
       {datos.origen === 'vacio' && !editando && (
         <Alert className="ctx-alerta" type="info" showIcon message="Esta empresa aún no tiene contexto"
           description={datos.puedeEditar
-            ? 'Mientras tanto, la IA analiza cada proceso solo con lo que escribe el usuario. Pulsa «Editar» y añade secciones: a qué se dedica la empresa, cómo se organiza, sus sistemas y su forma de trabajar.'
+            ? (
+              <>
+                <p className="ctx-vacio-texto">Mientras tanto, la IA analiza cada proceso solo con lo que escribe el usuario. Empieza con la plantilla (a qué se dedica la empresa, cómo se organiza, sus sistemas, sus normas) o importa un documento que ya tengas en Markdown.</p>
+                <div className="ctx-botones">
+                  <Button type="primary" icon={<FileAddOutlined />} onClick={usarPlantilla}>Empezar con la plantilla</Button>
+                  <Button icon={<UploadOutlined />} onClick={importar}>Importar .md</Button>
+                </div>
+              </>
+            )
             : 'Mientras tanto, la IA analiza cada proceso solo con lo que escribe el usuario. Un administrador de la empresa puede escribirlo.'} />
       )}
 

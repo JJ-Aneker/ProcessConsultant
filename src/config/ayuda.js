@@ -321,6 +321,14 @@ export const TEMAS = {
         ]
       },
       {
+        titulo: 'Empezar el contexto',
+        puntos: [
+          'Si la empresa aún no tiene contexto, su administrador puede empezar con la plantilla: secciones con preguntas (a qué se dedica, cómo se organiza, áreas, sistemas, clientes, normas, glosario) que se sustituyen por las respuestas.',
+          '«Importar .md» carga un documento que ya tengas en Markdown: cada título «## » es una sección y cada tabla, una sección de tabla. Se revisa en el editor y no se guarda nada hasta pulsar «Guardar».',
+          'Las listas de los formularios y las herramientas de IA aprobadas no van aquí, sino en «Configuración».'
+        ]
+      },
+      {
         titulo: 'Historial',
         puntos: [
           'Cada vez que se guarda se crea una versión nueva. El historial no se borra nunca.',
@@ -413,6 +421,13 @@ export const TEMAS = {
           'El icono de persona añade a alguien a una empresa sin entrar en ella. El de la flecha entra en la empresa y abre sus «Usuarios».',
           'Desactivar una empresa impide entrar en ella, pero no borra nada: se puede volver a activar.',
           'Como superadministrador entras en cualquier empresa como administrador.'
+        ]
+      },
+      {
+        titulo: 'Poner en marcha una empresa nueva',
+        puntos: [
+          'Su administrador ve en Inicio «Pon en marcha»: revisar la configuración, escribir el contexto (con la plantilla o importando un .md) e invitar a su equipo.',
+          'Hasta que tenga contexto, la IA analiza cada proceso solo con el nombre de la empresa y lo que escribe el usuario.'
         ]
       },
       {

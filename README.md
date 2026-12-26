@@ -158,6 +158,15 @@ Storage), también en Vercel. Las tablas de Nagare se borraron del proyecto de T
 - Los campos de datos `requiere_emea` y el tipo de rol `emea` se mantienen para no romper
   los análisis ya hechos; en otras empresas la IA recibe a qué se refieren.
 
+### Poner en marcha una empresa nueva
+
+1. El superadministrador la crea en **Empresas** con su primer administrador.
+2. Ese administrador ve en Inicio «Pon en marcha» (hasta que la empresa tenga contexto y
+   alguien más): **Configuración**, **Contexto de la compañía** e **Invitar**.
+3. Contexto: «Empezar con la plantilla» (`src/config/plantillaContexto.js`) o «Importar
+   .md» (también desde la consola:
+   `npm run contexto:importar -- --empresa acme --archivo "ruta.md"`).
+
 ## Publicar en Vercel
 
 1. Importa el repositorio `JJ-Aneker/ProcessConsultant` en Vercel (framework: Vite).
