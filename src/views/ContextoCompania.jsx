@@ -348,12 +348,14 @@ export default function ContextoCompania() {
         <div className="ctx-cabecera-texto">
           <h1 className="header-title">Contexto de la compañía</h1>
           <p className="header-subtitle">
-            Lo que la IA sabe de la empresa. Se envía en todos los análisis, junto con lo que escribes en cada uno.
+            Lo que la IA sabe de {datos.empresaNombre || 'la empresa'}. Se envía en todos sus análisis, junto con lo que escribes en cada uno.
           </p>
           <p className="ctx-meta">
             {datos.origen === 'supabase'
               ? <>Versión {datos.version} · {fecha(datos.fecha)}{datos.editado_por ? <> · editado por {datos.editado_por}</> : null}</>
-              : <>Archivo del servidor · actualizado {fecha(datos.fecha)}</>}
+              : datos.origen === 'vacio'
+                ? <>Sin contexto todavía</>
+                : <>Archivo del servidor · actualizado {fecha(datos.fecha)}</>}
           </p>
         </div>
         {!editando && (
@@ -378,6 +380,13 @@ export default function ContextoCompania() {
       )}
       {datos.edicion && datos.origen === 'archivo' && datos.puedeEditar && !editando && (
         <Alert className="ctx-alerta" type="info" showIcon message="Aún no hay versiones guardadas" description="Se muestra el archivo del servidor. Al guardar desde «Editar» se crea la versión 1 (o importa el archivo con «npm run contexto:importar»)." />
+      )}
+
+      {datos.origen === 'vacio' && !editando && (
+        <Alert className="ctx-alerta" type="info" showIcon message="Esta empresa aún no tiene contexto"
+          description={datos.puedeEditar
+            ? 'Mientras tanto, la IA analiza cada proceso solo con lo que escribe el usuario. Pulsa «Editar» y añade secciones: a qué se dedica la empresa, cómo se organiza, sus sistemas y su forma de trabajar.'
+            : 'Mientras tanto, la IA analiza cada proceso solo con lo que escribe el usuario. Un administrador de la empresa puede escribirlo.'} />
       )}
 
       <div className="ctx-layout">

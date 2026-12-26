@@ -107,6 +107,28 @@ Storage), también en Vercel. Las tablas de Nagare se borraron del proyecto de T
   `https://nagare.aneker.es`, Redirect URLs (`https://nagare.aneker.es/**`,
   `http://localhost:5180/**`) y SMTP propio con `hola@aneker.es`.
 
+## Empresas (multiempresa)
+
+- Tablas: `nagare_empresas`, `nagare_miembros` (persona + empresa + rol `usuario`|`admin`;
+  una persona puede estar en varias) y `nagare_superadmins`. Esquema en
+  `supabase/nagare/002_empresas.sql`; se aplica con `npm run nagare:empresas`
+  (`-- --superadmin correo` nombra superadministrador).
+- Cada petición lleva la empresa activa en la cabecera `X-Empresa`
+  (`server/empresas.js`): el servidor comprueba que la persona pertenece a ella. Sin
+  cabecera, la primera de las suyas. `GET /api/yo` devuelve sus empresas y la activa.
+- Las empresas no comparten nada: análisis (`pc_expedientes.empresa`), biblioteca,
+  contexto y propuestas, administradores y portadas (`<empresa>/<usuario>/` en Storage).
+  Un análisis de otra empresa responde 404.
+- El superadministrador entra en cualquier empresa activa, como administrador.
+- Una empresa sin contexto analiza solo con su nombre; sus administradores lo escriben
+  en «Contexto de la compañía».
+- Altas de empresas y miembros, de momento a mano en SQL:
+  ```sql
+  insert into nagare_empresas (id, nombre) values ('acme', 'Acme');
+  insert into nagare_miembros (user_id, empresa, rol)
+  select id, 'acme', 'admin' from auth.users where email = 'persona@acme.com';
+  ```
+
 ## Publicar en Vercel
 
 1. Importa el repositorio `JJ-Aneker/ProcessConsultant` en Vercel (framework: Vite).

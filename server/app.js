@@ -16,20 +16,24 @@ import { detectarDatosSensibles, anonimizar } from '../src/utils/datosSensibles.
 import { solicitarDemo } from './demo.js'
 import { obtenerContexto, rutas as rutasContexto } from './contexto.js'
 import { rutas as rutasAdmins } from './admins.js'
+import { requireEmpresa, quienSoy, EMPRESA_POR_DEFECTO } from './empresas.js'
 
-// Instrucciones de sistema con el contexto de empresa vigente (Supabase o, si no, el archivo).
-// Se piden en cada llamada: los cambios del contexto se aplican al siguiente análisis
-// (como mucho, 60 s de caché).
-async function systemPrompt() {
-  const ctx = await obtenerContexto()
-  return ctx ? buildSystemPrompt(ctx.markdown) : null
+// Instrucciones de sistema con el contexto vigente de la empresa activa (Supabase o, para
+// la empresa por defecto, el archivo). Se piden en cada llamada: los cambios del contexto
+// se aplican al siguiente análisis (como mucho, 60 s de caché). Una empresa que aún no
+// tiene contexto analiza solo con su nombre.
+async function systemPrompt(req) {
+  const ctx = await obtenerContexto(req.empresa)
+  if (ctx?.secciones?.length) return buildSystemPrompt(ctx.markdown)
+  if (req.empresa === EMPRESA_POR_DEFECTO) return null
+  return buildSystemPrompt(`# ${req.empresaNombre}\n\nEsta empresa aún no ha descrito su contexto. Analiza el proceso solo con los datos que da el usuario.`)
 }
 const SIN_CONTEXTO = { error: 'contexto', detalle: 'No se encuentra el contexto de empresa en el servidor.' }
 
 const app = express()
 app.use(express.json({ limit: '2mb' }))
 
-const owner = (req) => ({ email: req.usuario, id: req.userId })
+const owner = (req) => ({ email: req.usuario, id: req.userId, empresa: req.empresa })
 
 // Permisos sobre un expediente:
 // - 'editar': su autor y, si es un análisis completo publicado en la biblioteca, cualquier usuario.
@@ -42,7 +46,8 @@ async function cargar(req, res, permiso = 'editar') {
     res.status(400).json({ error: 'id', detalle: 'Identificador no válido' })
     return null
   }
-  if (!exp) { res.status(404).json({ error: 'no_encontrado' }); return null }
+  // Un análisis de otra empresa no existe para esta (404, sin decir de quién es)
+  if (!exp || !store.deLaEmpresa(exp, owner(req), EMPRESA_POR_DEFECTO)) { res.status(404).json({ error: 'no_encontrado' }); return null }
   const propio = store.esPropio(exp, owner(req))
   const compartido = store.tipoDe(exp) === 'completo' && publicado(exp)
   if (!propio && (permiso === 'autor' || !compartido)) {
@@ -86,14 +91,18 @@ app.get('/api/estado', wrap(async (req, res) => {
 // ---- Solicitud de demo (pública, sin sesión) ----
 app.post('/api/demo', wrap(solicitarDemo))
 
+// ---- Quién soy: mis empresas y la activa (no exige tener empresa) ----
+app.get('/api/yo', requireUsuario, wrap(async (req, res) => res.json(await quienSoy(req))))
+
 // ---- Contexto de la compañía (ver, proponer y, los administradores, editar) ----
-app.use('/api/contexto', requireUsuario, rutasContexto)
-app.use('/api/admins', requireUsuario, rutasAdmins)
+// Todo lo que sigue trabaja dentro de la empresa activa (cabecera X-Empresa)
+app.use('/api/contexto', requireUsuario, requireEmpresa, rutasContexto)
+app.use('/api/admins', requireUsuario, requireEmpresa, rutasAdmins)
 
 // ---- Expedientes ----
-app.use('/api/expedientes', requireUsuario)
-app.use('/api/analisis', requireUsuario)
-app.use('/api/portadas', requireUsuario, (req, res, next) => portadas(req, res, err => {
+app.use('/api/expedientes', requireUsuario, requireEmpresa)
+app.use('/api/analisis', requireUsuario, requireEmpresa)
+app.use('/api/portadas', requireUsuario, requireEmpresa, (req, res, next) => portadas(req, res, err => {
   if (err) { console.error(err); return res.status(500).json({ error: 'interno', detalle: err.message }) }
   next()
 }))
@@ -198,8 +207,8 @@ app.post('/api/expedientes/:id/publicar', wrap(async (req, res) => {
 }))
 
 // ---- Biblioteca de procesos ----
-// Tus análisis completos más los que otros han publicado. Todos se abren en el editor.
-app.use('/api/biblioteca', requireUsuario)
+// Tus análisis completos más los que otros de tu empresa han publicado. Todos se abren en el editor.
+app.use('/api/biblioteca', requireUsuario, requireEmpresa)
 
 app.get('/api/biblioteca', wrap(async (req, res) => {
   const items = await store.listarBiblioteca(owner(req))
@@ -222,7 +231,7 @@ app.post('/api/analisis/:id/paso/:paso', wrap(async (req, res) => {
   if (!exp) return
   const tipo = store.tipoDe(exp)
 
-  const sistema = await systemPrompt()
+  const sistema = await systemPrompt(req)
   if (!sistema) return res.status(500).json(SIN_CONTEXTO)
 
   let userPrompt
@@ -275,7 +284,7 @@ app.post('/api/analisis/:id/paso/:paso', wrap(async (req, res) => {
 // Rellena el formulario de captura desde un documento o con una entrevista guiada.
 // Los documentos se leen en memoria y no se guardan. El formulario solo cambia cuando el
 // usuario aplica la propuesta en el navegador (y se guarda como cualquier otra edición).
-app.use('/api/asistente', requireUsuario)
+app.use('/api/asistente', requireUsuario, requireEmpresa)
 
 // 1) Extraer el texto (sin IA): el usuario lo revisa y ve los avisos de datos personales
 app.post('/api/asistente/extraer',
@@ -293,8 +302,8 @@ app.post('/api/asistente/extraer',
   }))
 
 // Errores de la IA comunes a las dos llamadas del asistente
-async function llamarAsistente(res, tipo, prompt) {
-  const sistema = await systemPrompt()
+async function llamarAsistente(req, res, tipo, prompt) {
+  const sistema = await systemPrompt(req)
   if (!sistema) {
     res.status(500).json(SIN_CONTEXTO)
     return null
@@ -316,7 +325,7 @@ app.post('/api/asistente/:id/rellenar', wrap(async (req, res) => {
   const { texto, nombre, ocultarDatos = true } = req.body || {}
   if (typeof texto !== 'string' || texto.trim().length < 40) return res.status(400).json({ error: 'texto', detalle: 'No hay texto suficiente para rellenar el formulario.' })
   const limpio = (ocultarDatos ? anonimizar(texto) : texto).slice(0, 60000)
-  const r = await llamarAsistente(res, 'extraccion', promptExtraccion(exp, { texto: limpio, nombre }))
+  const r = await llamarAsistente(req, res, 'extraccion', promptExtraccion(exp, { texto: limpio, nombre }))
   if (!r) return
   res.json({
     propuesta: aFormulario(r.json.campos),
@@ -335,7 +344,7 @@ app.post('/api/asistente/:id/entrevista', wrap(async (req, res) => {
   if (!Array.isArray(historial) || historial.length > 20) return res.status(400).json({ error: 'historial', detalle: 'La entrevista no es válida o es demasiado larga.' })
   // Las respuestas se envían a la IA sin datos personales
   const hist = historial.map(h => ({ pregunta: String(h?.pregunta || '').slice(0, 500), respuesta: anonimizar(String(h?.respuesta || '')).slice(0, 4000) }))
-  const r = await llamarAsistente(res, 'entrevista', promptEntrevista(exp, { campos: deFormulario(datos), historial: hist }))
+  const r = await llamarAsistente(req, res, 'entrevista', promptEntrevista(exp, { campos: deFormulario(datos), historial: hist }))
   if (!r) return
   const terminado = !!r.json.terminado || !r.json.siguiente_pregunta?.trim() || hist.length >= 12
   res.json({

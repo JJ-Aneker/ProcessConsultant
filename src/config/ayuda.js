@@ -12,7 +12,7 @@ export const TEMAS = {
         puntos: [
           '«Nuevo análisis» crea un análisis completo en seis pasos: datos, captura, diagnóstico, optimización, control y salidas.',
           '«Ver un ejemplo» abre el proceso «Preparar oferta a cliente» con los formularios ya rellenos. Es la forma más rápida de ver cómo funciona.',
-          '«Biblioteca de procesos» muestra tus análisis y los que han publicado otras personas, con un panel de indicadores.',
+          '«Biblioteca de procesos» muestra tus análisis y los que han publicado otras personas de tu empresa, con un panel de indicadores.',
           'En el menú, «Solo una parte del análisis» sirve si no necesitas los seis pasos: documentar un proceso, analizar un problema, optimizar o crear una checklist.'
         ]
       },
@@ -21,6 +21,14 @@ export const TEMAS = {
         puntos: [
           'Cuando tienes análisis, el inicio muestra cuántos llevas, las horas al año que se podrían liberar y los casos de uso de IA propuestos.',
           'Son estimaciones de la IA a partir de lo que contaste, no mediciones.'
+        ]
+      },
+      {
+        titulo: 'Tu empresa',
+        puntos: [
+          'Todo lo que ves es de tu empresa: tus análisis, la biblioteca, el contexto y las portadas. Otras empresas no ven nada de lo tuyo.',
+          'Su nombre aparece abajo a la izquierda, debajo de tu correo.',
+          'Si trabajas con varias empresas (por ejemplo, como consultor), cambia de una a otra pulsando tu correo y «Cambiar de empresa».'
         ]
       }
     ]
@@ -304,7 +312,7 @@ export const TEMAS = {
       {
         titulo: 'Quién lo edita',
         puntos: [
-          'Lo ve cualquier usuario. Solo los administradores del contexto pueden editarlo: para ellos aparece el botón «Editar». Los administradores se gestionan en «Administradores», en el menú.',
+          'Cada empresa tiene el suyo: lo ve cualquier persona de la empresa. Solo sus administradores pueden editarlo: para ellos aparece el botón «Editar». Los administradores se gestionan en «Administradores», en el menú.',
           'Se edita por secciones: texto con vista previa, o tablas en las que se añaden, quitan y reordenan filas.',
           'Al guardar hay que escribir un comentario breve del cambio. Se aplica desde el siguiente análisis, como mucho en un minuto.',
           'Si otra persona ha guardado mientras editabas, se avisa y no se pisa su cambio: carga la versión nueva y vuelve a aplicar el tuyo.',
@@ -339,20 +347,21 @@ export const TEMAS = {
 
   administradores: {
     titulo: 'Administradores',
-    resumen: 'Quién puede editar el contexto de la compañía. Esta pantalla solo la ven los administradores.',
+    resumen: 'Quién puede editar el contexto de tu empresa. Esta pantalla solo la ven sus administradores.',
     bloques: [
       {
         titulo: 'Qué puede hacer un administrador',
         puntos: [
           'Editar el contexto de la compañía, restaurar versiones anteriores y marcar las propuestas de cambio como aplicadas o descartadas.',
-          'Añadir y quitar otros administradores desde esta pantalla.'
+          'Añadir y quitar otros administradores desde esta pantalla.',
+          'Cada empresa tiene sus propios administradores: serlo en una no da permisos en otra.'
         ]
       },
       {
         titulo: 'Añadir y quitar',
         puntos: [
-          'Busca a la persona por nombre o correo y pulsa «Añadir administrador». Solo aparecen usuarios con la cuenta aprobada.',
-          'Para quitar a alguien, pulsa «Quitar» en su fila y confirma.',
+          'Busca a la persona por nombre o correo y pulsa «Añadir administrador». Solo aparecen personas de tu empresa con la cuenta aprobada.',
+          'Para quitar a alguien, pulsa «Quitar» en su fila y confirma. Sigue en la empresa, como usuario.',
           'No puedes quitarte a ti mismo: pídeselo a otro administrador. Y siempre tiene que quedar al menos uno.',
           'El cambio puede tardar unos minutos en notarse en la sesión de la otra persona: que recargue la página.'
         ]

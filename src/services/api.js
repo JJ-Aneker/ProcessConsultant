@@ -11,9 +11,23 @@ export function setUsuario(v) {
   try { localStorage.setItem(USER_KEY, v) } catch { /* sin persistencia */ }
 }
 
+// Empresa activa (plan multiempresa). Viaja en la cabecera X-Empresa; el servidor comprueba
+// que el usuario pertenece a ella. Vacía: la primera de las suyas.
+const EMPRESA_KEY = 'nagare-empresa'
+
+export function getEmpresa() {
+  try { return localStorage.getItem(EMPRESA_KEY) || '' } catch { return '' }
+}
+
+export function setEmpresa(id) {
+  try { id ? localStorage.setItem(EMPRESA_KEY, id) : localStorage.removeItem(EMPRESA_KEY) } catch { /* sin persistencia */ }
+}
+
 // Con Supabase: token de la sesión. Sin Supabase (local): email en X-Usuario.
 async function cabeceras() {
   const h = { 'Content-Type': 'application/json' }
+  const empresa = getEmpresa()
+  if (empresa) h['X-Empresa'] = empresa
   if (supabaseActivo) {
     const { data } = await supabase.auth.getSession()
     if (data?.session?.access_token) h.Authorization = `Bearer ${data.session.access_token}`
@@ -79,14 +93,15 @@ export const api = {
   proponerCambio: ({ seccionId, texto }) => request('POST', '/api/contexto/propuestas', { seccionId, texto }),
   propuestas: () => request('GET', '/api/contexto/propuestas'),
   resolverPropuesta: (id, estado) => request('POST', `/api/contexto/propuestas/${id}`, { estado }),
-  // Administradores del contexto
-  yo: () => request('GET', '/api/admins/yo'),
+  // Quién soy: mis empresas, la activa y si soy administrador de ella
+  yo: () => request('GET', '/api/yo'),
+  // Administradores de la empresa activa
   admins: () => request('GET', '/api/admins'),
   candidatosAdmin: () => request('GET', '/api/admins/candidatos'),
   anadirAdmin: (userId) => request('POST', '/api/admins', { userId }),
   quitarAdmin: (userId) => request('DELETE', `/api/admins/${userId}`),
   portadas: () => request('GET', '/api/portadas'),
-  // Sube un PNG de portada a Supabase Storage (bucket compartido con TheJTool)
+  // Sube un PNG de portada a Supabase Storage (carpeta de la empresa activa)
   subirPortada: async (file) => {
     const firma = await request('POST', '/api/portadas/subida', { nombre: file.name })
     const { error } = await supabase.storage.from('document-uploads').uploadToSignedUrl(firma.path, firma.token, file, { contentType: 'image/png' })

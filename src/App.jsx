@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, useNavigate, useLocation, useParams, useSearchParams } from 'react-router-dom'
-import { Layout, Menu, Dropdown, Spin, App as AntdApp } from 'antd'
+import { Layout, Menu, Dropdown, Spin, Result, App as AntdApp } from 'antd'
 import {
   HomeOutlined,
   FolderOpenOutlined,
@@ -18,7 +18,8 @@ import {
   TeamOutlined
 } from '@ant-design/icons'
 import { useTheme } from './hooks/useTheme'
-import { api, getUsuario, setUsuario } from './services/api'
+import { api, getUsuario, setUsuario, getEmpresa, setEmpresa } from './services/api'
+import { EMAIL_CONTACTO } from './pages/Landing/Marca'
 import { supabase, supabaseActivo } from './services/supabaseClient'
 import './styles/design-tokens.css'
 import './styles/analizador.css'
@@ -176,10 +177,25 @@ function AppContent({ usuario, onSalir }) {
     try { localStorage.setItem('sidebar_collapsed', JSON.stringify(value)) } catch { /* sin persistencia */ }
   }
 
-  // Los administradores del contexto ven además «Administradores»
-  const [esAdmin, setEsAdmin] = useState(false)
-  useEffect(() => { api.yo().then(r => setEsAdmin(!!r.esAdmin)).catch(() => setEsAdmin(false)) }, [usuario])
+  // Quién soy: mis empresas y la activa. Las pantallas esperan a saberlo, para que todas
+  // trabajen con la misma empresa. Los administradores de la empresa ven además «Administradores».
+  const [yo, setYo] = useState(null)
+  useEffect(() => {
+    let vivo = true
+    setYo(null)
+    api.yo()
+      .then(r => {
+        if (!vivo) return
+        // Si la empresa guardada ya no es suya, el servidor ha elegido otra: se recuerda esa
+        if (r.empresa?.id && r.empresa.id !== getEmpresa()) setEmpresa(r.empresa.id)
+        setYo(r)
+      })
+      .catch(() => vivo && setYo({ error: true, empresas: [] }))
+    return () => { vivo = false }
+  }, [usuario])
+  const esAdmin = !!yo?.esAdmin
   const menuItems = getMenuItems({ esAdmin })
+  const sinEmpresa = yo && !yo.error && yo.gestion && !yo.empresa
 
   const getSelectedKey = () => {
     if (location.pathname.startsWith('/biblioteca') || location.state?.desde === 'biblioteca') return ['biblioteca']
@@ -224,7 +240,33 @@ function AppContent({ usuario, onSalir }) {
     }
   })
 
+  // Cambiar de empresa recarga la app: así no queda nada a la vista de la anterior
+  const cambiarEmpresa = (id) => {
+    if (id === yo?.empresa?.id) return
+    const ir = () => { setEmpresa(id); window.location.assign('/inicio') }
+    const aviso = avisoSalida()
+    if (!aviso) return ir()
+    modal.confirm({ title: 'Tienes cambios sin guardar', content: aviso, okText: 'Cambiar sin guardar', okButtonProps: { danger: true }, cancelText: 'Seguir editando', onOk: ir })
+  }
+  const empresas = yo?.empresas || []
+  const menuEmpresas = empresas.length > 1 ? [{
+    key: 'empresa',
+    icon: <BankOutlined />,
+    label: 'Cambiar de empresa',
+    children: empresas.map(e => ({
+      key: `empresa-${e.id}`,
+      label: (
+        <span style={{ display: 'flex', alignItems: 'center', gap: 8, justifyContent: 'space-between', minWidth: 170 }}>
+          {e.nombre}
+          {yo?.empresa?.id === e.id && <CheckOutlined style={{ color: 'var(--accent-primary-text)' }} />}
+        </span>
+      ),
+      onClick: () => cambiarEmpresa(e.id)
+    }))
+  }] : []
+
   const footerMenuItems = [
+    ...menuEmpresas,
     { key: 'theme', icon: <BgColorsOutlined />, label: 'Apariencia', children: temas },
     { type: 'divider' },
     {
@@ -343,8 +385,15 @@ function AppContent({ usuario, onSalir }) {
               {usuario.substring(0, 1).toUpperCase()}
             </div>
             {(isMobile || !collapsed) && (
-              <div style={{ fontSize: '12px', color: 'var(--sidebar-fg)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1 }}>
-                {usuario}
+              <div style={{ flex: 1, minWidth: 0, lineHeight: 1.35 }}>
+                <div style={{ fontSize: '12px', color: 'var(--sidebar-fg)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {usuario}
+                </div>
+                {yo?.empresa && (
+                  <div style={{ fontSize: '11px', color: 'var(--sidebar-group)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    {yo.empresa.nombre}{empresas.length > 1 ? ' · cambiar' : ''}
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -393,6 +442,16 @@ function AppContent({ usuario, onSalir }) {
           minHeight: 0,
           overflow: 'auto'
         }}>
+          {!yo ? (
+            <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Spin size="large" /></div>
+          ) : sinEmpresa ? (
+            <Result
+              status="info"
+              title="Tu cuenta aún no está en ninguna empresa"
+              subTitle="Pide al administrador de tu empresa que te dé acceso a Nagare. Cuando lo haga, vuelve a entrar."
+              extra={<a className="ant-btn" href={`mailto:${EMAIL_CONTACTO}`}>Escribir a {EMAIL_CONTACTO}</a>}
+            />
+          ) : (
           <Routes>
             <Route path="/inicio" element={<Home />} />
             <Route path="/expedientes" element={<Expedientes key="completo" tipo="completo" />} />
@@ -406,6 +465,7 @@ function AppContent({ usuario, onSalir }) {
             <Route path="/ayuda" element={<Manual />} />
             <Route path="*" element={<Placeholder title="Página no encontrada" status="—" />} />
           </Routes>
+          )}
         </Content>
         <BotonAyuda />
       </div>
