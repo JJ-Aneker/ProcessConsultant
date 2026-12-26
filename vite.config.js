@@ -11,6 +11,14 @@ export default defineConfig(({ mode }) => {
 
   // En local, ENV_DESDE (p. ej. ../TheJTool/.env) también aporta la URL y la clave pública de Supabase
   const define = {}
+
+  // SUPABASE_PROYECTO=nagare: el proyecto Supabase propio de Nagare (ver server/env.js)
+  if (env.SUPABASE_PROYECTO === 'nagare') {
+    for (const [k, origen] of [['VITE_SUPABASE_URL', 'NAGARE_SUPABASE_URL'], ['VITE_SUPABASE_ANON_KEY', 'NAGARE_SUPABASE_ANON_KEY']]) {
+      if (env[origen]) { define[`import.meta.env.${k}`] = JSON.stringify(env[origen]); env[k] = env[origen] }
+    }
+  }
+
   const desde = env.ENV_DESDE || env.AWS_ENV_DESDE
   if (desde) {
     try {

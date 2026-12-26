@@ -87,6 +87,24 @@ El producto se presenta como **Nagare · The Process Consultant** (`nagare.aneke
   `supabase/migrations/20261215_process_consultant.sql` en Supabase → SQL Editor.
 - **Sin Supabase** (solo en local): se entra con el email y los análisis van a `data/`.
 - En Vercel el modo sin Supabase está bloqueado, para que la app no quede abierta.
+- Contraseña olvidada: `/recuperar` envía el enlace y `/nueva-contrasena` la guarda.
+
+### Proyecto Supabase propio (separación de TheJTool)
+
+Nagare se está pasando a su propio proyecto Supabase (base de datos, usuarios y Storage).
+
+- Esquema completo en `supabase/nagare/001_esquema.sql`: perfiles con alta automática
+  (sin aprobar), `is_user_approved`, análisis, demos, contexto, administradores y el bucket
+  de portadas. Sustituye a `supabase/migrations/`, que es del proyecto de TheJTool.
+- `npm run nagare:migrar` (o `-- --probar`) aplica el esquema y copia del proyecto de
+  TheJTool solo lo de Nagare: usuarios con algo en Nagare (mismo id, sin contraseña:
+  la eligen en `/recuperar`), perfiles, tablas y portadas PNG. Se puede repetir.
+- En local, `SUPABASE_PROYECTO=nagare` en `.env` hace que servidor y Vite usen las
+  variables `NAGARE_*`. En Vercel basta con cambiar `VITE_SUPABASE_URL`,
+  `VITE_SUPABASE_ANON_KEY` y `SUPABASE_SERVICE_KEY` a las del proyecto nuevo.
+- En el proyecto nuevo hay que configurar en Authentication: Site URL
+  `https://nagare.aneker.es`, Redirect URLs (`https://nagare.aneker.es/**`,
+  `http://localhost:5180/**`) y SMTP propio con `hola@aneker.es`.
 
 ## Publicar en Vercel
 

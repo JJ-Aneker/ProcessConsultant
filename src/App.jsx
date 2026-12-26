@@ -32,6 +32,7 @@ import { LISTA_HERRAMIENTAS, HERRAMIENTAS } from './config/herramientas'
 import Landing from './pages/Landing/Landing'
 import Entrar, { rutaSegura } from './pages/Acceso/Entrar'
 import CrearCuenta from './pages/Acceso/CrearCuenta'
+import { Recuperar, NuevaContrasena } from './pages/Acceso/Recuperar'
 import SolicitarDemo from './pages/Acceso/SolicitarDemo'
 import Placeholder from './views/Placeholder'
 import Manual from './views/Manual'
@@ -135,6 +136,9 @@ function Raiz() {
       <Route path="/" element={sesion ? <Navigate to="/inicio" replace /> : <Landing />} />
       <Route path="/entrar" element={comprobandoSesion ? <Cargando /> : sesion ? <YaDentro /> : <Entrar onListo={entrar} />} />
       <Route path="/crear-cuenta" element={comprobandoSesion ? <Cargando /> : sesion ? <Navigate to="/inicio" replace /> : <CrearCuenta />} />
+      <Route path="/recuperar" element={comprobandoSesion ? <Cargando /> : sesion ? <Navigate to="/inicio" replace /> : <Recuperar />} />
+      {/* Sin comprobar la sesión: el enlace del correo abre una de recuperación aquí mismo */}
+      <Route path="/nueva-contrasena" element={<NuevaContrasena />} />
       <Route path="/solicitar-demo" element={<SolicitarDemo />} />
       <Route path="/*" element={
         comprobandoSesion ? <Cargando />

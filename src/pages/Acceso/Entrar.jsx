@@ -123,7 +123,8 @@ export default function Entrar({ onListo }) {
 
         {supabaseActivo && (
           <p className="ng-form-help">
-            ¿Has olvidado tu contraseña? Escríbenos a <a href={`mailto:${EMAIL_CONTACTO}`} className="ng-inline-link">{EMAIL_CONTACTO}</a>.
+            <Link to="/recuperar" className="ng-inline-link">¿Has olvidado tu contraseña?</Link>
+            {' '}¿Otro problema? Escríbenos a <a href={`mailto:${EMAIL_CONTACTO}`} className="ng-inline-link">{EMAIL_CONTACTO}</a>.
           </p>
         )}
       </form>

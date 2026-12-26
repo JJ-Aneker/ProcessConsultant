@@ -16,6 +16,23 @@ export const CLAVES_COMPARTIDAS = [
   'VITE_SUPABASE_URL', 'VITE_SUPABASE_ANON_KEY', 'SUPABASE_SERVICE_KEY', 'SUPABASE_SERVICE_ROLE_KEY'
 ]
 
+// SUPABASE_PROYECTO=nagare (solo en local): usa el proyecto Supabase propio de Nagare
+// (variables NAGARE_*) en lugar del de TheJTool. En Vercel no hace falta: allí las
+// variables VITE_SUPABASE_* y SUPABASE_SERVICE_KEY ya apuntan al proyecto que toque.
+export const NAGARE_PROPIO = {
+  VITE_SUPABASE_URL: 'NAGARE_SUPABASE_URL',
+  VITE_SUPABASE_ANON_KEY: 'NAGARE_SUPABASE_ANON_KEY',
+  SUPABASE_SERVICE_KEY: 'NAGARE_SUPABASE_SERVICE_KEY'
+}
+if (process.env.SUPABASE_PROYECTO === 'nagare') {
+  for (const [k, origen] of Object.entries(NAGARE_PROPIO)) {
+    if (process.env[origen]) process.env[k] = process.env[origen]
+  }
+  delete process.env.SUPABASE_URL
+  delete process.env.SUPABASE_SERVICE_ROLE_KEY
+  console.log('Supabase: proyecto propio de Nagare')
+}
+
 const desde = process.env.ENV_DESDE || process.env.AWS_ENV_DESDE
 if (desde) {
   const origen = path.resolve(ROOT, desde)
