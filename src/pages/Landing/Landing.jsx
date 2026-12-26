@@ -52,7 +52,7 @@ function BotonDemo({ children = 'Solicitar una demo', className = '', onClick })
   )
 }
 
-// Landing pública de Nagare. Sin sesión: Crear cuenta / Iniciar sesión. Sin llamadas a la IA.
+// Landing pública de Nagare. Sin sesión: Solicitar acceso / Iniciar sesión. Sin llamadas a la IA.
 export default function Landing({ sesion = false }) {
   const [tema, setTema] = useNgTheme()
   const [menuAbierto, setMenuAbierto] = useState(false)
@@ -100,8 +100,8 @@ export default function Landing({ sesion = false }) {
   }, [menuAbierto])
 
   const cerrarMenu = () => setMenuAbierto(false)
-  const rutaCuenta = sesion ? '/inicio' : '/crear-cuenta'
-  const textoCuenta = sesion ? 'Ir a la aplicación' : 'Crear cuenta'
+  const rutaCuenta = sesion ? '/inicio' : '/solicitar-acceso'
+  const textoCuenta = sesion ? 'Ir a la aplicación' : 'Solicitar acceso'
 
   return (
     <div className="ng ng-landing" data-ng-theme={tema}>

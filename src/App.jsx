@@ -15,7 +15,8 @@ import {
   BookOutlined,
   QuestionCircleOutlined,
   BankOutlined,
-  TeamOutlined
+  TeamOutlined,
+  ApartmentOutlined
 } from '@ant-design/icons'
 import { useTheme } from './hooks/useTheme'
 import { YoContext } from './hooks/useYo'
@@ -39,7 +40,8 @@ import SolicitarDemo from './pages/Acceso/SolicitarDemo'
 import Placeholder from './views/Placeholder'
 import Manual from './views/Manual'
 import ContextoCompania from './views/ContextoCompania'
-import Administradores from './views/Administradores'
+import Usuarios from './views/Usuarios'
+import Empresas from './views/Empresas'
 import { avisoSalida } from './utils/salidaSinGuardar'
 import BotonAyuda from './components/Ayuda'
 
@@ -58,7 +60,7 @@ const LOGOS = {
 const LOGO_ALTO = 46
 const LOGO_ANCHO = Math.round(LOGO_ALTO * 992.3 / 294.5)
 
-const getMenuItems = ({ esAdmin = false } = {}) => [
+const getMenuItems = ({ esAdmin = false, superadmin = false } = {}) => [
   { key: 'home', icon: <HomeOutlined />, label: 'Inicio', path: '/inicio' },
   { type: 'divider' },
   { key: 'analisis-header', type: 'group', label: 'Análisis completo' },
@@ -70,7 +72,8 @@ const getMenuItems = ({ esAdmin = false } = {}) => [
   { type: 'divider' },
   { key: 'empresa-header', type: 'group', label: 'Empresa' },
   { key: 'contexto', icon: <BankOutlined />, label: 'Contexto de la compañía', path: '/contexto' },
-  ...(esAdmin ? [{ key: 'administradores', icon: <TeamOutlined />, label: 'Administradores', path: '/administradores' }] : []),
+  ...(esAdmin ? [{ key: 'usuarios', icon: <TeamOutlined />, label: 'Usuarios', path: '/usuarios' }] : []),
+  ...(superadmin ? [{ key: 'empresas', icon: <ApartmentOutlined />, label: 'Empresas', path: '/empresas' }] : []),
   { type: 'divider' },
   { key: 'ayuda', icon: <QuestionCircleOutlined />, label: 'Manual de uso', path: '/ayuda' }
 ]
@@ -137,7 +140,8 @@ function Raiz() {
       {/* La landing se pinta enseguida aunque se esté comprobando la sesión */}
       <Route path="/" element={sesion ? <Navigate to="/inicio" replace /> : <Landing />} />
       <Route path="/entrar" element={comprobandoSesion ? <Cargando /> : sesion ? <YaDentro /> : <Entrar onListo={entrar} />} />
-      <Route path="/crear-cuenta" element={comprobandoSesion ? <Cargando /> : sesion ? <Navigate to="/inicio" replace /> : <CrearCuenta />} />
+      <Route path="/solicitar-acceso" element={comprobandoSesion ? <Cargando /> : sesion ? <Navigate to="/inicio" replace /> : <CrearCuenta />} />
+      <Route path="/crear-cuenta" element={<Navigate to="/solicitar-acceso" replace />} />
       <Route path="/recuperar" element={comprobandoSesion ? <Cargando /> : sesion ? <Navigate to="/inicio" replace /> : <Recuperar />} />
       {/* Sin comprobar la sesión: el enlace del correo abre una de recuperación aquí mismo */}
       <Route path="/nueva-contrasena" element={<NuevaContrasena />} />
@@ -179,7 +183,7 @@ function AppContent({ usuario, onSalir }) {
   }
 
   // Quién soy: mis empresas y la activa. Las pantallas esperan a saberlo, para que todas
-  // trabajen con la misma empresa. Los administradores de la empresa ven además «Administradores».
+  // trabajen con la misma empresa. Los administradores de la empresa ven además «Usuarios», y los superadministradores «Empresas».
   const [yo, setYo] = useState(null)
   useEffect(() => {
     let vivo = true
@@ -195,7 +199,7 @@ function AppContent({ usuario, onSalir }) {
     return () => { vivo = false }
   }, [usuario])
   const esAdmin = !!yo?.esAdmin
-  const menuItems = getMenuItems({ esAdmin })
+  const menuItems = getMenuItems({ esAdmin, superadmin: !!yo?.superadmin })
   const sinEmpresa = yo && !yo.error && yo.gestion && !yo.empresa
 
   const getSelectedKey = () => {
@@ -463,7 +467,9 @@ function AppContent({ usuario, onSalir }) {
             <Route path="/herramientas/:tipo" element={<HerramientaRoute />} />
             <Route path="/consultas/:id" element={<Consulta />} />
             <Route path="/contexto" element={<ContextoCompania />} />
-            <Route path="/administradores" element={<Administradores />} />
+            <Route path="/usuarios" element={<Usuarios />} />
+            <Route path="/administradores" element={<Navigate to="/usuarios" replace />} />
+            <Route path="/empresas" element={<Empresas />} />
             <Route path="/ayuda" element={<Manual />} />
             <Route path="*" element={<Placeholder title="Página no encontrada" status="—" />} />
           </Routes>

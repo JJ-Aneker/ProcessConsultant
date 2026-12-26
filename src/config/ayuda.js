@@ -313,7 +313,7 @@ export const TEMAS = {
       {
         titulo: 'Quién lo edita',
         puntos: [
-          'Cada empresa tiene el suyo: lo ve cualquier persona de la empresa. Solo sus administradores pueden editarlo: para ellos aparece el botón «Editar». Los administradores se gestionan en «Administradores», en el menú.',
+          'Cada empresa tiene el suyo: lo ve cualquier persona de la empresa. Solo sus administradores pueden editarlo: para ellos aparece el botón «Editar». Los administradores se gestionan en «Usuarios», en el menú.',
           'Se edita por secciones: texto con vista previa, o tablas en las que se añaden, quitan y reordenan filas.',
           'Al guardar hay que escribir un comentario breve del cambio. Se aplica desde el siguiente análisis, como mucho en un minuto.',
           'Si otra persona ha guardado mientras editabas, se avisa y no se pisa su cambio: carga la versión nueva y vuelve a aplicar el tuyo.',
@@ -346,30 +346,62 @@ export const TEMAS = {
     ]
   },
 
-  administradores: {
-    titulo: 'Administradores',
-    resumen: 'Quién puede editar el contexto de tu empresa. Esta pantalla solo la ven sus administradores.',
+  usuarios: {
+    titulo: 'Usuarios',
+    resumen: 'Quién está en tu empresa y con qué papel. Esta pantalla solo la ven sus administradores.',
     bloques: [
       {
-        titulo: 'Qué puede hacer un administrador',
+        titulo: 'Usuarios y administradores',
         puntos: [
-          'Editar el contexto de la compañía, restaurar versiones anteriores y marcar las propuestas de cambio como aplicadas o descartadas.',
-          'Ver y editar todos los análisis de la empresa, publicados o no («Toda la empresa», en Mis análisis). Publicarlos y borrarlos sigue siendo cosa de su autor.',
-          'Añadir y quitar otros administradores desde esta pantalla.',
-          'Cada empresa tiene sus propios administradores: serlo en una no da permisos en otra.'
+          'Un usuario hace sus análisis, ve la biblioteca y el contexto de la empresa y propone cambios.',
+          'Un administrador, además, edita el contexto de la compañía, resuelve las propuestas, ve y edita todos los análisis de la empresa («Toda la empresa», en Mis análisis) y gestiona esta lista. Publicar y borrar un análisis sigue siendo cosa de su autor.',
+          'Cada empresa tiene sus propios usuarios y administradores: serlo en una no da acceso a otra.'
         ]
       },
       {
-        titulo: 'Añadir y quitar',
+        titulo: 'Invitar a alguien',
         puntos: [
-          'Busca a la persona por nombre o correo y pulsa «Añadir administrador». Solo aparecen personas de tu empresa con la cuenta aprobada.',
-          'Para quitar a alguien, pulsa «Quitar» en su fila y confirma. Sigue en la empresa, como usuario.',
-          'No puedes quitarte a ti mismo: pídeselo a otro administrador. Y siempre tiene que quedar al menos uno.',
-          'El cambio puede tardar unos minutos en notarse en la sesión de la otra persona: que recargue la página.'
+          'Escribe su correo y, si quieres, su nombre; elige el papel y pulsa «Invitar».',
+          'Si aún no tiene cuenta, le llega un correo de Nagare para elegir su contraseña y entra directamente en tu empresa.',
+          'Si ya tiene cuenta (por ejemplo, un consultor que trabaja con otra empresa), se la añade al momento: verá tu empresa en «Cambiar de empresa».'
+        ]
+      },
+      {
+        titulo: 'Cambiar el papel o sacar a alguien',
+        puntos: [
+          'Cambia el papel en el desplegable de su fila.',
+          '«Sacar» le quita el acceso a la empresa. No borra su cuenta ni sus análisis, que se quedan en la empresa.',
+          'No puedes cambiar tu propio papel ni sacarte a ti mismo: pídeselo a otro administrador. Y siempre tiene que quedar al menos uno.',
+          'Los cambios pueden tardar unos minutos en notarse en la sesión de la otra persona: que recargue la página.'
+        ]
+      }
+    ]
+  },
+
+  empresas: {
+    titulo: 'Empresas',
+    resumen: 'Las empresas que usan Nagare y las solicitudes de acceso. Solo para superadministradores.',
+    bloques: [
+      {
+        titulo: 'Empresas',
+        puntos: [
+          '«Nueva empresa» la crea con su nombre y un identificador (no se puede cambiar después). Si indicas el correo de su primer administrador, se le invita y él invita al resto.',
+          'El icono de persona añade a alguien a una empresa sin entrar en ella. El de la flecha entra en la empresa y abre sus «Usuarios».',
+          'Desactivar una empresa impide entrar en ella, pero no borra nada: se puede volver a activar.',
+          'Como superadministrador entras en cualquier empresa como administrador.'
+        ]
+      },
+      {
+        titulo: 'Solicitudes de acceso',
+        puntos: [
+          'Son las personas que han pulsado «Solicitar acceso» en la web y aún no están en ninguna empresa. Se ve la empresa que indicaron.',
+          'Elige su empresa y su papel y pulsa el visto para darles acceso; quedan aprobadas.',
+          'La cruz rechaza la solicitud y borra la cuenta, que no tiene nada. Podrán volver a pedir acceso.'
         ]
       }
     ]
   }
+
 }
 
 // Temas generales: aparecen en el manual y al final del panel de ayuda.
@@ -381,7 +413,7 @@ export const GENERALES = {
       {
         titulo: 'En cinco minutos',
         puntos: [
-          'Entra con tu cuenta en «Entrar». Si aún no tienes, pulsa «Crear cuenta», confirma tu correo con el enlace que te llega y espera a que la activemos: cada cuenta se revisa a mano.',
+          'Entra con tu cuenta en «Entrar». Si aún no tienes, lo normal es que el administrador de tu empresa te invite: te llega un correo para elegir la contraseña. También puedes pulsar «Solicitar acceso», confirmar tu correo y esperar a que te demos acceso a tu empresa.',
           'Pulsa «Ver un ejemplo» en el inicio y recorre los seis pasos para ver qué devuelve la IA en cada uno.',
           'Elige un proceso tuyo que te quite tiempo cada semana y crea un «Nuevo análisis».',
           'Si ya tienes el proceso escrito, en el paso 1 pulsa «Subir un documento»; si no, «Entrevista guiada».',
@@ -460,7 +492,8 @@ export const MANUAL = [
   { id: 'modulo', tema: TEMAS.modulo },
   { id: 'consulta', tema: TEMAS.consulta },
   { id: 'contexto', tema: TEMAS.contexto },
-  { id: 'administradores', tema: TEMAS.administradores },
+  { id: 'usuarios', tema: TEMAS.usuarios },
+  { id: 'empresas', tema: TEMAS.empresas },
   { id: 'ia-datos', tema: GENERALES['ia-datos'] },
   { id: 'preguntas', tema: GENERALES.preguntas }
 ]
@@ -477,6 +510,7 @@ export function temaDeRuta(pathname, search) {
   if (pathname.startsWith('/herramientas/')) return 'modulo'
   if (pathname.startsWith('/consultas/')) return 'consulta'
   if (pathname === '/contexto') return 'contexto'
-  if (pathname === '/administradores') return 'administradores'
+  if (pathname === '/usuarios' || pathname === '/administradores') return 'usuarios'
+  if (pathname === '/empresas') return 'empresas'
   return 'primeros-pasos'
 }

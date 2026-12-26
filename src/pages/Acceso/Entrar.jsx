@@ -86,7 +86,7 @@ export default function Entrar({ onListo }) {
       entradilla={supabaseActivo
         ? 'Entra en tu espacio de Nagare para seguir con tus análisis, mapas de proceso y planes de mejora.'
         : 'Modo local: tus análisis se guardan en este equipo con tu correo.'}
-      alternativa={supabaseActivo && <>¿Aún no tienes cuenta? <Link to="/crear-cuenta" className="ng-inline-link">Crea una cuenta</Link>.</>}
+      alternativa={supabaseActivo && <>¿Aún no tienes acceso? <Link to="/solicitar-acceso" className="ng-inline-link">Solicítalo</Link>.</>}
       pasos={PASOS}
       enlace={{ to: RUTA_DEMO, texto: 'Solicitar una demo', corto: 'Pedir demo' }}
     >

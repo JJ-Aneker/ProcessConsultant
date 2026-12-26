@@ -15,7 +15,8 @@ import { aFormulario, deFormulario } from './captura-form.js'
 import { detectarDatosSensibles, anonimizar } from '../src/utils/datosSensibles.js'
 import { solicitarDemo } from './demo.js'
 import { obtenerContexto, rutas as rutasContexto } from './contexto.js'
-import { rutas as rutasAdmins } from './admins.js'
+import { rutas as rutasMiembros } from './miembros.js'
+import { rutas as rutasPlataforma } from './plataforma.js'
 import { requireEmpresa, quienSoy, esAdminEmpresa, EMPRESA_POR_DEFECTO } from './empresas.js'
 
 // Instrucciones de sistema con el contexto vigente de la empresa activa (Supabase o, para
@@ -103,7 +104,10 @@ app.get('/api/yo', requireUsuario, wrap(async (req, res) => res.json(await quien
 // ---- Contexto de la compañía (ver, proponer y, los administradores, editar) ----
 // Todo lo que sigue trabaja dentro de la empresa activa (cabecera X-Empresa)
 app.use('/api/contexto', requireUsuario, requireEmpresa, rutasContexto)
-app.use('/api/admins', requireUsuario, requireEmpresa, rutasAdmins)
+app.use('/api/miembros', requireUsuario, requireEmpresa, rutasMiembros)
+
+// ---- Plataforma: empresas y solicitudes de acceso (solo superadministradores) ----
+app.use('/api/plataforma', requireUsuario, rutasPlataforma)
 
 // ---- Expedientes ----
 app.use('/api/expedientes', requireUsuario, requireEmpresa)

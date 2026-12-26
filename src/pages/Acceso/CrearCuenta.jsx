@@ -18,19 +18,21 @@ const traducir = (err) => {
 }
 
 const PASOS = {
-  titulo: 'Cómo es el alta',
+  titulo: 'Cómo es el acceso',
   items: [
-    ['Confirma tu correo', 'Te enviamos un enlace en cuanto crees la cuenta.'],
-    ['Revisamos la solicitud', 'Activamos cada cuenta a mano y te avisamos.'],
+    ['Confirma tu correo', 'Te enviamos un enlace en cuanto envíes la solicitud.'],
+    ['Te damos acceso a tu empresa', 'Revisamos cada solicitud a mano y te avisamos.'],
     ['Empieza con un proceso real', 'Nagare te pregunta como lo haría un consultor.']
   ]
 }
 
-// Crear cuenta con Supabase. La cuenta queda pendiente de aprobación: el perfil se crea
-// con approved = false (trigger handle_new_user, compartido con TheJTool) y no se puede
-// entrar hasta que un administrador la apruebe.
+// Solicitar acceso con Supabase. La cuenta queda pendiente: el perfil se crea sin aprobar y
+// sin empresa (trigger nagare_nuevo_usuario, que guarda también la empresa indicada) y no se
+// puede entrar hasta que un superadministrador la asigna a una empresa en «Empresas».
+// Si tu empresa ya usa Nagare, lo normal es que su administrador te invite.
 export default function CrearCuenta() {
   const [nombre, setNombre] = useState('')
+  const [empresa, setEmpresa] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [errores, setErrores] = useState({})
@@ -50,6 +52,7 @@ export default function CrearCuenta() {
   const validar = () => {
     const e = {}
     if (nombre.trim().length < 2) e.nombre = 'Escribe tu nombre y apellidos.'
+    if (empresa.trim().length < 2) e.empresa = 'Escribe el nombre de tu empresa.'
     if (!correo) e.email = 'Escribe tu correo de trabajo.'
     else if (!EMAIL_RE.test(correo)) e.email = 'Revisa el correo: debe tener el formato nombre@empresa.com.'
     if (!password) e.password = 'Elige una contraseña.'
@@ -62,7 +65,7 @@ export default function CrearCuenta() {
     if (enviando) return
     const encontrados = validar()
     setErrores(encontrados)
-    const primero = ['nombre', 'email', 'password'].find(k => encontrados[k])
+    const primero = ['nombre', 'empresa', 'email', 'password'].find(k => encontrados[k])
     if (primero) { refs.current[primero]?.focus(); return }
 
     setError(null)
@@ -74,7 +77,7 @@ export default function CrearCuenta() {
         password,
         options: {
           emailRedirectTo: `${window.location.origin}/entrar`,
-          data: { name: partes[0] || '', surname: partes.slice(1).join(' ') }
+          data: { name: partes[0] || '', surname: partes.slice(1).join(' '), empresa: empresa.trim().slice(0, 160) }
         }
       })
       if (err) throw err
@@ -100,8 +103,8 @@ export default function CrearCuenta() {
 
   return (
     <MarcoAcceso
-      titulo={hecho ? 'Cuenta creada' : 'Crear cuenta'}
-      titular="Crea tu cuenta"
+      titulo={hecho ? 'Solicitud enviada' : 'Solicitar acceso'}
+      titular="Solicita acceso"
       entradilla="Ordena tus procesos antes de automatizarlos: Nagare te devuelve el mapa, los atascos y un plan de mejora que tu equipo puede aplicar."
       alternativa={<>¿Ya tienes cuenta? <Link to="/entrar" className="ng-inline-link">Inicia sesión</Link>.</>}
       pasos={PASOS}
@@ -112,13 +115,13 @@ export default function CrearCuenta() {
           <h2 ref={hechoRef} tabIndex={-1}>Revisa tu correo</h2>
           <p>Te hemos enviado un enlace a <strong>{correo}</strong> para confirmar tu correo.</p>
           <p className="ng-alert ng-alert-ok">
-            Tu cuenta queda pendiente de aprobación. Cuando la activemos podrás iniciar sesión con tu correo y tu contraseña.
+            Tu solicitud queda pendiente. Cuando te demos acceso a tu empresa podrás iniciar sesión con tu correo y tu contraseña.
           </p>
           <p className="ng-form-help">¿Dudas? Escríbenos a <a href={`mailto:${EMAIL_CONTACTO}`} className="ng-inline-link">{EMAIL_CONTACTO}</a>.</p>
           <Link to="/" className="ng-btn ng-btn-outline">Volver al inicio</Link>
         </div>
       ) : (
-        <form className="ng-form" onSubmit={enviar} noValidate aria-label="Crear cuenta">
+        <form className="ng-form" onSubmit={enviar} noValidate aria-label="Solicitar acceso">
           <PestanasAcceso />
 
           <div className="ng-field">
@@ -126,6 +129,12 @@ export default function CrearCuenta() {
             <input {...props('nombre')} type="text" autoComplete="name" maxLength={120} required
               value={nombre} onChange={e => { setNombre(e.target.value); limpiarError('nombre') }} />
             <ErrorCampo campo="nombre" />
+          </div>
+          <div className="ng-field">
+            <label htmlFor="ng-empresa">Empresa</label>
+            <input {...props('empresa')} type="text" autoComplete="organization" maxLength={160} required
+              value={empresa} onChange={e => { setEmpresa(e.target.value); limpiarError('empresa') }} />
+            <ErrorCampo campo="empresa" />
           </div>
           <div className="ng-field">
             <label htmlFor="ng-email">Correo de trabajo</label>
@@ -149,9 +158,9 @@ export default function CrearCuenta() {
           </div>
 
           <button type="submit" className="ng-btn ng-btn-primary ng-btn-lg" disabled={enviando} aria-busy={enviando || undefined}>
-            {enviando ? 'Creando la cuenta…' : 'Crear cuenta'}
+            {enviando ? 'Enviando la solicitud…' : 'Solicitar acceso'}
           </button>
-          <p className="ng-form-help">Tras confirmar tu correo, revisamos la solicitud y activamos la cuenta.</p>
+          <p className="ng-form-help">Si tu empresa ya usa Nagare, pide a su administrador que te invite: es más rápido.</p>
         </form>
       )}
     </MarcoAcceso>

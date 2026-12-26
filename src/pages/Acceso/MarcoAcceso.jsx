@@ -73,13 +73,13 @@ export default function MarcoAcceso({ titulo, titular, entradilla, alternativa, 
   )
 }
 
-// Selector «Iniciar sesión / Crear cuenta» de la tarjeta: son dos páginas, así que
+// Selector «Iniciar sesión / Solicitar acceso» de la tarjeta: son dos páginas, así que
 // cada pestaña es un enlace y la activa lleva aria-current.
 export function PestanasAcceso() {
   return (
     <nav className="ng-seg" aria-label="Acceso">
       <NavLink to="/entrar" replace className={({ isActive }) => (isActive ? 'is-active' : '')}>Iniciar sesión</NavLink>
-      <NavLink to="/crear-cuenta" replace className={({ isActive }) => (isActive ? 'is-active' : '')}>Crear cuenta</NavLink>
+      <NavLink to="/solicitar-acceso" replace className={({ isActive }) => (isActive ? 'is-active' : '')}>Solicitar acceso</NavLink>
     </nav>
   )
 }

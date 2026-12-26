@@ -99,7 +99,7 @@ export default function SolicitarDemo() {
       titulo={estado === 'hecho' ? 'Solicitud enviada' : 'Solicitar una demo'}
       titular="Solicita una demo"
       entradilla="Te enseñamos Nagare con un proceso real de tu empresa: lo analizamos juntos y ves el mapa, los atascos y el plan de mejora que te devuelve. Déjanos tus datos y te contactamos para fijar una fecha."
-      alternativa={<>¿Prefieres probar por tu cuenta? <Link to="/crear-cuenta" className="ng-inline-link">Crea una cuenta</Link>.</>}
+      alternativa={<>¿Prefieres probar por tu cuenta? <Link to="/solicitar-acceso" className="ng-inline-link">Solicita acceso</Link>.</>}
       pasos={PASOS}
       enlace={{ to: '/entrar', texto: 'Iniciar sesión' }}
       ancho

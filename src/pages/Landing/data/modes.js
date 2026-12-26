@@ -1,5 +1,5 @@
 // Modos de la sección «Qué puedes hacer». Ejemplos genéricos: ningún cliente real.
-// ruta: formulario de la app al que lleva el modo si hay sesión (si no, a Crear cuenta).
+// ruta: formulario de la app al que lleva el modo si hay sesión (si no, a Solicitar acceso).
 // items: [marca, título, nota]
 export const MODES = [
   {

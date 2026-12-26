@@ -122,12 +122,19 @@ Storage), también en Vercel. Las tablas de Nagare se borraron del proyecto de T
 - El superadministrador entra en cualquier empresa activa, como administrador.
 - Una empresa sin contexto analiza solo con su nombre; sus administradores lo escriben
   en «Contexto de la compañía».
-- Altas de empresas y miembros, de momento a mano en SQL:
-  ```sql
-  insert into nagare_empresas (id, nombre) values ('acme', 'Acme');
-  insert into nagare_miembros (user_id, empresa, rol)
-  select id, 'acme', 'admin' from auth.users where email = 'persona@acme.com';
-  ```
+- Los administradores de una empresa ven y editan todos sus análisis («Toda la empresa»
+  en Mis análisis); publicar y borrar sigue siendo del autor.
+- Pantallas:
+  - **Usuarios** (`/usuarios`, administradores): invitar por correo (si ya tiene cuenta se
+    añade; si no, invitación de Supabase con la plantilla en castellano, que lleva a
+    `/nueva-contrasena`), cambiar el papel y sacar de la empresa. API `/api/miembros`.
+  - **Empresas** (`/empresas`, superadministradores): crear (con su primer administrador),
+    renombrar, activar o desactivar, añadir personas y entrar; y las **solicitudes de
+    acceso** (cuentas de «Solicitar acceso» sin empresa: dar acceso o rechazar). API
+    `/api/plataforma`.
+- «Crear cuenta» es ahora «Solicitar acceso» (`/solicitar-acceso`; `/crear-cuenta`
+  redirige): pide también la empresa (`profiles.empresa_solicitada`,
+  `supabase/nagare/003_solicitudes_acceso.sql`). Invitar implica aprobar la cuenta.
 
 ## Publicar en Vercel
 

@@ -159,3 +159,11 @@
 @media (prefers-reduced-motion: reduce) {
   .ctx-tamano-barra > span { transition: none; }
 }
+
+/* Gestión de usuarios y empresas */
+.gestion { max-width: 1000px; }
+.gestion-ancha { max-width: 1200px; }
+.gestion-titulo { margin: 24px 0 10px; font-size: 15px; font-weight: 600; color: var(--text-primary); }
+.gestion-titulo-modal { margin: 8px 0 12px; font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+.gestion-invitar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.gestion-fila { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }

@@ -108,8 +108,8 @@ export default function ModesTabs({ sesion = false }) {
           ))}
         </ol>
         <p className="ng-modes-out">{modo.out}</p>
-        <Link to={sesion ? modo.ruta : '/crear-cuenta'} className="ng-link-caps ng-modes-cta">
-          {sesion ? 'Abrir el formulario' : 'Crear cuenta para probarlo'}
+        <Link to={sesion ? modo.ruta : '/solicitar-acceso'} className="ng-link-caps ng-modes-cta">
+          {sesion ? 'Abrir el formulario' : 'Solicitar acceso para probarlo'}
           <span className="ng-sr">: {modo.title}</span>
           <IconoFlecha />
         </Link>

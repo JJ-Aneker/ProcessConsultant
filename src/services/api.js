@@ -101,11 +101,20 @@ export const api = {
   resolverPropuesta: (id, estado) => request('POST', `/api/contexto/propuestas/${id}`, { estado }),
   // Quién soy: mis empresas, la activa y si soy administrador de ella
   yo: () => request('GET', '/api/yo'),
-  // Administradores de la empresa activa
-  admins: () => request('GET', '/api/admins'),
-  candidatosAdmin: () => request('GET', '/api/admins/candidatos'),
-  anadirAdmin: (userId) => request('POST', '/api/admins', { userId }),
-  quitarAdmin: (userId) => request('DELETE', `/api/admins/${userId}`),
+  // Usuarios de la empresa activa (solo sus administradores)
+  miembros: () => request('GET', '/api/miembros'),
+  // Invita por correo (o añade, si ya tiene cuenta). Devuelve { invitado }
+  invitarMiembro: ({ email, nombre, rol }) => request('POST', '/api/miembros', { email, nombre, rol }),
+  cambiarRol: (userId, rol) => request('PATCH', `/api/miembros/${userId}`, { rol }),
+  quitarMiembro: (userId) => request('DELETE', `/api/miembros/${userId}`),
+  // Plataforma (solo superadministradores): empresas y solicitudes de acceso
+  empresasPlataforma: () => request('GET', '/api/plataforma/empresas'),
+  crearEmpresa: ({ id, nombre, adminEmail, adminNombre }) => request('POST', '/api/plataforma/empresas', { id, nombre, adminEmail, adminNombre }),
+  actualizarEmpresa: (id, cambios) => request('PATCH', `/api/plataforma/empresas/${id}`, cambios),
+  anadirAEmpresa: (id, { email, nombre, rol }) => request('POST', `/api/plataforma/empresas/${id}/miembros`, { email, nombre, rol }),
+  solicitudes: () => request('GET', '/api/plataforma/solicitudes'),
+  asignarSolicitud: (userId, { empresa, rol }) => request('POST', `/api/plataforma/solicitudes/${userId}`, { empresa, rol }),
+  rechazarSolicitud: (userId) => request('DELETE', `/api/plataforma/solicitudes/${userId}`),
   portadas: () => request('GET', '/api/portadas'),
   // Sube un PNG de portada a Supabase Storage (carpeta de la empresa activa)
   subirPortada: async (file) => {
