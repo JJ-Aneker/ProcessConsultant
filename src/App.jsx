@@ -45,8 +45,15 @@ const { Content } = Layout
 const MOBILE_BREAKPOINT = 768
 const APP_NAME = 'Nagare'
 const APP_SUBTITLE = 'The Process Consultant'
-// Icono de la marca (placa azul con el símbolo): se lee igual sobre la barra clara y la oscura
-const APP_ICON = '/brand/nagare-icono.svg'
+// Logotipo de la landing (public/brand/LEEME.md), sin marco. El original tiene el texto claro,
+// para la barra oscura (temas oscuro e informe ejecutivo); en el tema claro se usa la variante
+// con el texto azul marino.
+const LOGOS = {
+  oscuro: { logotipo: '/brand/nagare-logotipo-horizontal-transparente.svg', simbolo: '/brand/nagare-simbolo.svg' },
+  claro: { logotipo: '/brand/nagare-logotipo-horizontal-claro.svg', simbolo: '/brand/nagare-simbolo-claro.svg' }
+}
+const LOGO_ALTO = 46
+const LOGO_ANCHO = Math.round(LOGO_ALTO * 992.3 / 294.5)
 
 const getMenuItems = ({ esAdmin = false } = {}) => [
   { key: 'home', icon: <HomeOutlined />, label: 'Inicio', path: '/inicio' },
@@ -148,6 +155,7 @@ function AppContent({ usuario, onSalir }) {
   const navigate = useNavigate()
   const location = useLocation()
   const { themeMode, setThemeMode } = useTheme()
+  const logo = themeMode === 'light' ? LOGOS.claro : LOGOS.oscuro
 
   useEffect(() => {
     const onResize = () => {
@@ -260,26 +268,26 @@ function AppContent({ usuario, onSalir }) {
           minHeight: '48px',
           flexShrink: 0
         }}>
-          <div
-            onClick={() => !isMobile && collapsed && handleSidebarToggle(false)}
-            style={{ cursor: (!isMobile && collapsed) ? 'pointer' : 'default' }}
-          >
-            <img
-              src={APP_ICON}
-              alt={APP_NAME}
-              width={36}
-              height={36}
-              style={{ width: '36px', height: '36px', display: 'block', flexShrink: 0 }}
-            />
-          </div>
-          {(isMobile || !collapsed) && (
+          {(!isMobile && collapsed) ? (
+            // Menú contraído: solo el símbolo de las ondas (sin marco); al pulsarlo se despliega
+            <button
+              type="button"
+              onClick={() => handleSidebarToggle(false)}
+              aria-label="Desplegar menú"
+              style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'flex' }}
+            >
+              <img src={logo.simbolo} alt={APP_NAME} width={30} height={26} style={{ width: 30, height: 26, display: 'block' }} />
+            </button>
+          ) : (
             <>
-              {/* Como el logotipo: «Nagare» grande y el subtítulo en una sola línea, espaciado
-                  y espaciado (medido con Outfit: nombre ~101 px, subtítulo ~115 px). */}
-              <div style={{ flex: 1, minWidth: 0, marginLeft: '12px', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '5px', fontFamily: "'Outfit', var(--font-sans, sans-serif)" }}>
-                <span style={{ color: 'var(--sidebar-fg-active)', fontSize: '30px', fontWeight: 600, lineHeight: '1.05', letterSpacing: '-0.01em' }}>{APP_NAME}</span>
-                <span style={{ color: 'var(--accent-primary-text)', fontSize: '7.5px', fontWeight: 600, letterSpacing: '0.1em', lineHeight: '1', textTransform: 'uppercase', whiteSpace: 'nowrap' }}>{APP_SUBTITLE}</span>
-              </div>
+              {/* El mismo logotipo que la landing (ondas + «Nagare» + subtítulo, sin marco) */}
+              <img
+                src={logo.logotipo}
+                alt={`${APP_NAME} · ${APP_SUBTITLE}`}
+                width={LOGO_ANCHO}
+                height={LOGO_ALTO}
+                style={{ width: LOGO_ANCHO, height: LOGO_ALTO, display: 'block', flexShrink: 0 }}
+              />
               <button
                 onClick={() => isMobile ? setMobileOpen(false) : handleSidebarToggle(true)}
                 className="sidebar-icon-btn"
@@ -368,8 +376,7 @@ function AppContent({ usuario, onSalir }) {
             >
               <MenuOutlined style={{ fontSize: 20 }} />
             </button>
-            <img src={APP_ICON} alt="" width={28} height={28} style={{ width: 28, height: 28, display: 'block' }} />
-            <span style={{ color: 'var(--sidebar-fg-active)', fontSize: 18, fontWeight: 600 }}>{APP_NAME}</span>
+            <img src={logo.logotipo} alt={`${APP_NAME} · ${APP_SUBTITLE}`} width={Math.round(30 * 992.3 / 294.5)} height={30} style={{ height: 30, width: 'auto', display: 'block' }} />
           </div>
         )}
 
