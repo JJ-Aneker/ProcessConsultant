@@ -7,7 +7,8 @@ import * as store from './store.js'
 import { requireUsuario, modoAuth } from './auth.js'
 import { EJEMPLOS, ejemploHerramienta, adaptarEjemplo } from './ejemplos.js'
 import { buildSystemPrompt, buildUserPrompt, buildUserPromptHerramienta, promptExtraccion, promptEntrevista, HERRAMIENTAS, PASOS_IA, REQUISITOS, ORDEN } from './prompts.js'
-import { ejecutarPaso, ValidacionError, isMock, modelId, credencialesOk } from './bedrock.js'
+import { ValidacionError, isMock, modelId, credencialesOk } from './bedrock.js'
+import { llamarIA, LimiteError } from './consumo.js'
 import portadas from './portadas.js'
 import { resumen as resumenBiblioteca, publicado } from './biblioteca.js'
 import { extraerTexto, DocumentoError, MAX_BYTES } from './documentos.js'
@@ -277,8 +278,9 @@ app.post('/api/analisis/:id/paso/:paso', wrap(async (req, res) => {
 
   let resultado
   try {
-    resultado = await ejecutarPaso(paso, sistema, userPrompt)
+    resultado = await llamarIA(req, { paso, sistema, prompt: userPrompt, expedienteId: exp.id })
   } catch (e) {
+    if (e instanceof LimiteError) return res.status(429).json({ error: 'limite', detalle: e.detalle })
     if (e instanceof ValidacionError) return res.status(422).json({ error: 'validacion', detalle: e.detalle })
     console.error(e)
     return res.status(502).json({ error: 'ia', detalle: e.message })
@@ -333,8 +335,9 @@ async function llamarAsistente(req, res, tipo, prompt) {
     return null
   }
   try {
-    return await ejecutarPaso(tipo, sistema, prompt)
+    return await llamarIA(req, { paso: tipo, sistema, prompt, expedienteId: req.params.id })
   } catch (e) {
+    if (e instanceof LimiteError) { res.status(429).json({ error: 'limite', detalle: e.detalle }); return null }
     if (e instanceof ValidacionError) { res.status(422).json({ error: 'validacion', detalle: e.detalle }); return null }
     console.error(e)
     res.status(502).json({ error: 'ia', detalle: e.message })

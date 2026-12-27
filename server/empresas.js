@@ -30,7 +30,13 @@ export async function empresas({ fresco = false } = {}) {
   // «*»: la columna config llega con 004_config_empresa.sql; sin ella, la plantilla
   const { data, error } = await db().from('nagare_empresas').select('*').order('nombre')
   if (error) throw new Error(`No se pudieron leer las empresas: ${error.message}`)
-  const lista = data.map(({ id, nombre, activa, config }) => ({ id, nombre, activa, config: config || {} }))
+  // limite_mensual_usd, perfil_inferencia y perfil_modelo llegan con 006_consumo.sql
+  const lista = data.map(({ id, nombre, activa, config, limite_mensual_usd, perfil_inferencia, perfil_modelo }) => ({
+    id, nombre, activa, config: config || {},
+    limite_mensual_usd: limite_mensual_usd == null ? null : Number(limite_mensual_usd),
+    perfil_inferencia: perfil_inferencia || null,
+    perfil_modelo: perfil_modelo || null
+  }))
   catalogo = { lista, t: Date.now() }
   return lista
 }

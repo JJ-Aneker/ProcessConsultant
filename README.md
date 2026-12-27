@@ -158,6 +158,25 @@ Storage), también en Vercel. Las tablas de Nagare se borraron del proyecto de T
 - Los campos de datos `requiere_emea` y el tipo de rol `emea` se mantienen para no romper
   los análisis ya hechos; en otras empresas la IA recibe a qué se refieren.
 
+### Consumo de IA, límite y perfil de inferencia
+
+- Cada llamada a la IA queda en `nagare_consumo` (empresa, persona, paso, análisis,
+  tokens, tiempo, coste estimado con precios de lista y si fue por el perfil). Las que
+  fallan también, porque gastan tokens. Vista `nagare_consumo_mensual`. Esquema en
+  `supabase/nagare/006_consumo.sql`.
+- `server/consumo.js` (`llamarIA`) comprueba el límite mensual de la empresa
+  (`nagare_empresas.limite_mensual_usd`; al llegar responde 429 `limite`), llama a Bedrock
+  y apunta la llamada.
+- Perfil de inferencia de aplicación por empresa (`server/perfiles.js`): copia del perfil
+  del modelo actual con las etiquetas `app=nagare` y `nagare-empresa=<id>`. Las llamadas
+  de la empresa van por él si es del modelo actual. Para ver el gasto separado en Cost
+  Explorer hay que activar la etiqueta `nagare-empresa` en Billing → Cost allocation tags.
+  Permisos IAM: `bedrock:GetInferenceProfile`, `CreateInferenceProfile`,
+  `DeleteInferenceProfile`, `TagResource` e `InvokeModel` sobre los perfiles.
+- Ficha de empresa en **Empresas** (`/empresas?ficha=<id>`): consumo por mes, persona y
+  paso, últimas llamadas, límite y perfil. API `/api/plataforma/empresas/:id/consumo` y
+  `POST|DELETE /api/plataforma/empresas/:id/perfil`.
+
 ### Poner en marcha una empresa nueva
 
 1. El superadministrador la crea en **Empresas** con su primer administrador.

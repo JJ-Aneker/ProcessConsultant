@@ -47,7 +47,7 @@ const PRICING = {
   'eu.anthropic.claude-haiku-4-5-20251001-v1:0': { input: 1.00, output: 5.00 }
 }
 
-const costeUsd = (modelo, tin, tout) => {
+export const costeUsd = (modelo, tin, tout) => {
   const p = PRICING[modelo]
   return p ? Number(((tin * p.input + tout * p.output) / 1_000_000).toFixed(5)) : undefined
 }
@@ -79,13 +79,14 @@ function validar(paso, data) {
   return ajv.errorsText(validators[paso].errors, { separator: '; ', dataVar: 'json' })
 }
 
-async function converse(system, messages, maxTokens) {
+async function converse(system, messages, maxTokens, perfil) {
   const systemBlocks = [{ text: system }]
   if (String(process.env.BEDROCK_PROMPT_CACHE).toLowerCase() === 'true') {
     systemBlocks.push({ cachePoint: { type: 'default' } })
   }
   const out = await getClient().send(new ConverseCommand({
-    modelId: resolverModelo(),
+    // Perfil de inferencia de la empresa (ARN), si tiene; si no, el modelo de Nagare
+    modelId: perfil || resolverModelo(),
     system: systemBlocks,
     messages,
     // Sin temperature: los modelos actuales (Sonnet/Opus 5.5) la rechazan. Igual que TheJTool.
@@ -100,17 +101,20 @@ async function converse(system, messages, maxTokens) {
 }
 
 export class ValidacionError extends Error {
-  constructor(detalle) {
+  constructor(detalle, uso) {
     super('validacion')
     this.detalle = detalle
+    this.uso = uso
   }
 }
 
 /**
  * Ejecuta un paso: llama al modelo, valida y reintenta una vez si hace falta.
- * Devuelve { json, uso: { in, out, ms } }.
+ * Devuelve { json, uso: { in, out, ms, modelo, coste_usd, perfil } }. Si falla la
+ * validación, el ValidacionError lleva también el uso (los tokens se han gastado igual).
+ * opciones.perfil: ARN del perfil de inferencia de la empresa.
  */
-export async function ejecutarPaso(paso, system, userPrompt) {
+export async function ejecutarPaso(paso, system, userPrompt, { perfil } = {}) {
   const t0 = Date.now()
 
   if (isMock()) {
@@ -120,8 +124,8 @@ export async function ejecutarPaso(paso, system, userPrompt) {
     const json = structuredClone(typeof base === 'function' ? base(userPrompt) : base)
     const err = validar(paso, json)
     if (err) throw new Error(`El ejemplo simulado de "${paso}" no cumple el esquema: ${err}`)
-    const uso = { in: 0, out: 0, ms: Date.now() - t0 }
-    logLlamada({ paso, modelo: 'mock', ...uso, validacion: 'ok' })
+    const uso = { in: 0, out: 0, ms: Date.now() - t0, modelo: 'mock', coste_usd: 0, perfil: false }
+    logLlamada({ paso, ...uso, validacion: 'ok' })
     return { json, uso }
   }
 
@@ -133,18 +137,20 @@ export async function ejecutarPaso(paso, system, userPrompt) {
   const messages = [{ role: 'user', content: [{ text: userPrompt }] }]
   let usoIn = 0
   let usoOut = 0
+  // El coste se calcula con el modelo de base: el perfil de la empresa apunta a él
+  const usoDe = () => ({ in: usoIn, out: usoOut, ms: Date.now() - t0, modelo: modelId(), coste_usd: costeUsd(modelId(), usoIn, usoOut) ?? 0, perfil: !!perfil })
 
   for (let intento = 1; intento <= 2; intento++) {
-    const { text, usage, stopReason } = await converse(system, messages, maxTokens)
+    const { text, usage, stopReason } = await converse(system, messages, maxTokens, perfil)
     usoIn += usage.inputTokens || 0
     usoOut += usage.outputTokens || 0
 
     // Respuesta cortada por el límite: reintentar no sirve (se cortaría igual)
     if (stopReason === 'max_tokens') {
-      const uso = { in: usoIn, out: usoOut, ms: Date.now() - t0 }
-      logLlamada({ paso, modelo: modelId(), intento, ...uso, coste_usd: costeUsd(modelId(), usoIn, usoOut), validacion: 'cortada' })
+      const uso = usoDe()
+      logLlamada({ paso, intento, ...uso, validacion: 'cortada' })
       logRespuestaBruta(paso, text, `Cortada al llegar a ${maxTokens} tokens`)
-      throw new ValidacionError(`La respuesta se cortó al llegar al límite de ${maxTokens} tokens. Sube BEDROCK_MAX_TOKENS en el .env o reduce el detalle de los datos.`)
+      throw new ValidacionError(`La respuesta se cortó al llegar al límite de ${maxTokens} tokens. Sube BEDROCK_MAX_TOKENS en el .env o reduce el detalle de los datos.`, uso)
     }
 
     let json = null
@@ -156,14 +162,14 @@ export async function ejecutarPaso(paso, system, userPrompt) {
       error = `JSON no válido: ${e.message}`
     }
 
-    const uso = { in: usoIn, out: usoOut, ms: Date.now() - t0 }
-    logLlamada({ paso, modelo: modelId(), intento, ...uso, coste_usd: costeUsd(modelId(), usoIn, usoOut), validacion: error ? 'error' : 'ok', error: error || undefined })
+    const uso = usoDe()
+    logLlamada({ paso, intento, ...uso, validacion: error ? 'error' : 'ok', error: error || undefined })
 
     if (!error) return { json, uso }
 
     if (intento === 2) {
       logRespuestaBruta(paso, text, error)
-      throw new ValidacionError(error)
+      throw new ValidacionError(error, uso)
     }
 
     // Reintento: se le devuelve su respuesta y el error de validación

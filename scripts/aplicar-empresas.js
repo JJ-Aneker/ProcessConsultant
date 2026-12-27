@@ -1,5 +1,5 @@
-// Plan multiempresa: aplica supabase/nagare/002_empresas.sql, 003_solicitudes_acceso.sql y
-// 004_config_empresa.sql, y nombra superadministradores.
+// Plan multiempresa: aplica supabase/nagare/002_empresas.sql, 003_solicitudes_acceso.sql,
+// 004_config_empresa.sql y 006_consumo.sql, y nombra superadministradores.
 //
 //   npm run nagare:empresas -- --superadmin jj@canon.es
 //   npm run nagare:empresas -- --mover-portadas     (al publicar el código multiempresa)
@@ -57,7 +57,7 @@ async function main() {
   const db = new pg.Client({ connectionString: process.env.NAGARE_DATABASE_URL, ssl: { rejectUnauthorized: false } })
   await db.connect()
   try {
-    const archivos = ['002_empresas.sql', '003_solicitudes_acceso.sql', '004_config_empresa.sql', ...(QUITAR_ADMINS ? ['005_quitar_nagare_admins.sql'] : [])]
+    const archivos = ['002_empresas.sql', '003_solicitudes_acceso.sql', '004_config_empresa.sql', '006_consumo.sql', ...(QUITAR_ADMINS ? ['005_quitar_nagare_admins.sql'] : [])]
     for (const f of archivos) {
       await db.query(fs.readFileSync(path.join(ROOT, 'supabase/nagare', f), 'utf8'))
     }

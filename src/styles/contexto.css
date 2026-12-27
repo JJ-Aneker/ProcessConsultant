@@ -181,3 +181,18 @@
 .cfg-propio { font-weight: 400; margin-inline-start: 0; }
 .cfg textarea.ant-input { min-height: 0; }
 .ctx-vacio-texto { margin: 0 0 10px; }
+
+/* Ficha de empresa (pantalla Empresas) */
+.ficha { display: flex; flex-direction: column; gap: 16px; }
+.ficha-titulo { margin: 4px 0 0; font-size: 14px; font-weight: 600; color: var(--text-primary); }
+.ficha-nota { margin: 0 0 8px; font-size: 12px; line-height: 1.5; color: var(--text-secondary); }
+.ficha-fila { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.ficha-bloque { padding-top: 14px; border-top: 1px solid var(--border-default); }
+.ficha-dos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.ficha-arn { font-size: 11px; word-break: break-all; color: var(--text-secondary); }
+.gestion-consumo { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-variant-numeric: tabular-nums; }
+@media (max-width: 700px) { .ficha-dos { grid-template-columns: minmax(0, 1fr); } }
+.gestion .gestion-enlace { padding: 0; height: auto; font-weight: 600; }
+.gestion-enlace-bloque { margin-left: auto; padding: 2px 4px; border: none; background: none; color: inherit; font: inherit; cursor: pointer; border-radius: var(--radius-sm); }
+.gestion-enlace-bloque:hover { background: var(--bg-hover); }
+.gestion-enlace-bloque:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }

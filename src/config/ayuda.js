@@ -424,6 +424,15 @@ export const TEMAS = {
         ]
       },
       {
+        titulo: 'Ficha: consumo de IA, límite y perfil',
+        puntos: [
+          'El nombre de la empresa, la columna «IA este mes» o el icono del velocímetro abren su ficha.',
+          'Consumo: coste estimado, llamadas y tokens del mes; los últimos 6 meses; por persona y por paso, y las últimas llamadas. Arriba se elige el mes. El coste se calcula con los precios de lista; la factura real está en AWS.',
+          'Límite mensual: al llegar, la IA deja de responder en esa empresa hasta el mes siguiente y sus usuarios ven un aviso. Vacío, sin límite.',
+          'Perfil de inferencia: con él, las llamadas de la empresa llevan su etiqueta en AWS y su gasto sale separado en la factura (Cost Explorer). Si se cambia el modelo de Nagare, hay que volver a crearlo.'
+        ]
+      },
+      {
         titulo: 'Poner en marcha una empresa nueva',
         puntos: [
           'Su administrador ve en Inicio «Pon en marcha»: revisar la configuración, escribir el contexto (con la plantilla o importando un .md) e invitar a su equipo. Cuando está en marcha pasa a llamarse «Tu empresa» y sigue ahí, con el estado de cada parte y el acceso para editarla.',

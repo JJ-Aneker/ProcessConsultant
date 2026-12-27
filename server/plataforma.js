@@ -8,6 +8,9 @@ import express from 'express'
 import { supabaseConfigurado, getAdmin } from './supabase.js'
 import { membresias, invalidarEmpresas, invalidarMembresias } from './empresas.js'
 import { GestionError, anadirPersona, nombreDe } from './miembros.js'
+import { consumoDelMes, fichaConsumo, mesActual } from './consumo.js'
+import { crearPerfil, borrarPerfil, PerfilError } from './perfiles.js'
+import { modelId } from './bedrock.js'
 
 const ID_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/
 const uuid = (v) => /^[0-9a-f-]{36}$/i.test(String(v || ''))
@@ -31,16 +34,18 @@ export const rutas = express.Router()
 
 const manejar = (fn) => (req, res) => fn(req, res).catch(e => {
   if (e instanceof GestionError) return res.status(e.status).json({ error: 'plataforma', detalle: e.message })
+  if (e instanceof PerfilError) return res.status(502).json({ error: 'perfil', detalle: e.message })
   console.error(e)
   res.status(500).json({ error: 'interno', detalle: e.message })
 })
 
 rutas.get('/empresas', manejar(async (req, res) => {
   await exigirSuperadmin(req)
-  const [empresas, miembros, analisis] = await Promise.all([
-    leer('nagare_empresas', 'id, nombre, activa, created_at', q => q.order('nombre')),
+  const [empresas, miembros, analisis, consumo] = await Promise.all([
+    leer('nagare_empresas', 'id, nombre, activa, created_at, limite_mensual_usd, perfil_inferencia, perfil_modelo', q => q.order('nombre')),
     leer('nagare_miembros', 'empresa, rol'),
-    leer('pc_expedientes', 'empresa')
+    leer('pc_expedientes', 'empresa'),
+    consumoDelMes()
   ])
   const cuenta = (lista, f) => lista.filter(f).length
   res.json(empresas.map(e => ({
@@ -50,7 +55,10 @@ rutas.get('/empresas', manejar(async (req, res) => {
     creada: e.created_at,
     usuarios: cuenta(miembros, m => m.empresa === e.id),
     administradores: cuenta(miembros, m => m.empresa === e.id && m.rol === 'admin'),
-    analisis: cuenta(analisis, a => a.empresa === e.id)
+    analisis: cuenta(analisis, a => a.empresa === e.id),
+    consumoMes: consumo[e.id] || { coste_usd: 0, llamadas: 0 },
+    limite: e.limite_mensual_usd == null ? null : Number(e.limite_mensual_usd),
+    perfil: !!e.perfil_inferencia
   })))
 }))
 
@@ -88,6 +96,11 @@ rutas.patch('/empresas/:id', manejar(async (req, res) => {
     cambios.nombre = nombre
   }
   if (req.body?.activa !== undefined) cambios.activa = !!req.body.activa
+  if (req.body?.limite !== undefined) {
+    const l = req.body.limite
+    if (l !== null && !(typeof l === 'number' && Number.isFinite(l) && l >= 0 && l <= 100000)) throw new GestionError(400, 'El límite tiene que ser un importe en dólares entre 0 y 100 000, o ninguno.')
+    cambios.limite_mensual_usd = l === null ? null : Math.round(l * 100) / 100
+  }
   if (!Object.keys(cambios).length) throw new GestionError(400, 'No hay cambios.')
   const { data, error } = await db().from('nagare_empresas').update(cambios).eq('id', req.params.id).select('id, nombre, activa').maybeSingle()
   if (error) throw new Error(error.message)
@@ -95,6 +108,63 @@ rutas.patch('/empresas/:id', manejar(async (req, res) => {
   invalidarEmpresas()
   invalidarMembresias()
   res.json(data)
+}))
+
+// ---- Ficha de una empresa: consumo de IA, límite y perfil de inferencia ----
+const MES_RE = /^\d{4}-\d{2}-01$/
+
+async function empresaDe(id) {
+  const { data, error } = await db().from('nagare_empresas')
+    .select('id, nombre, activa, created_at, limite_mensual_usd, perfil_inferencia, perfil_modelo').eq('id', id).maybeSingle()
+  if (error) throw new Error(error.message)
+  if (!data) throw new GestionError(404, 'Esa empresa no existe.')
+  return data
+}
+
+const perfilDe = (e) => (e.perfil_inferencia
+  ? { arn: e.perfil_inferencia, modelo: e.perfil_modelo, vigente: e.perfil_modelo === modelId() }
+  : null)
+
+rutas.get('/empresas/:id/consumo', manejar(async (req, res) => {
+  await exigirSuperadmin(req)
+  const e = await empresaDe(req.params.id)
+  const mes = MES_RE.test(String(req.query.mes || '')) ? req.query.mes : mesActual()
+  const ficha = await fichaConsumo(e.id, { mes })
+  res.json({
+    empresa: { id: e.id, nombre: e.nombre, activa: e.activa, creada: e.created_at },
+    limite: e.limite_mensual_usd == null ? null : Number(e.limite_mensual_usd),
+    perfil: perfilDe(e),
+    modeloActual: modelId(),
+    mesActual: mesActual(),
+    ...ficha
+  })
+}))
+
+// Crea (o vuelve a crear, p. ej. tras cambiar de modelo) el perfil de inferencia
+rutas.post('/empresas/:id/perfil', manejar(async (req, res) => {
+  await exigirSuperadmin(req)
+  const e = await empresaDe(req.params.id)
+  const nuevo = await crearPerfil(e.id)
+  const { error } = await db().from('nagare_empresas').update({ perfil_inferencia: nuevo.arn, perfil_modelo: nuevo.modelo }).eq('id', e.id)
+  if (error) {
+    await borrarPerfil(nuevo.arn).catch(() => {})
+    throw new Error(error.message)
+  }
+  // El anterior ya no se usa
+  if (e.perfil_inferencia) await borrarPerfil(e.perfil_inferencia).catch(err => console.error('[perfil] no se pudo borrar el anterior:', err.message))
+  invalidarEmpresas()
+  res.status(201).json({ perfil: { arn: nuevo.arn, modelo: nuevo.modelo, vigente: true } })
+}))
+
+// Deja de usar el perfil (las llamadas vuelven a ir por el modelo de Nagare) y lo borra en AWS
+rutas.delete('/empresas/:id/perfil', manejar(async (req, res) => {
+  await exigirSuperadmin(req)
+  const e = await empresaDe(req.params.id)
+  const { error } = await db().from('nagare_empresas').update({ perfil_inferencia: null, perfil_modelo: null }).eq('id', e.id)
+  if (error) throw new Error(error.message)
+  invalidarEmpresas()
+  if (e.perfil_inferencia) await borrarPerfil(e.perfil_inferencia).catch(err => console.error('[perfil] no se pudo borrar:', err.message))
+  res.status(204).end()
 }))
 
 // Personas de una empresa cualquiera (para añadir su primer administrador desde aquí)

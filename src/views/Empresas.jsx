@@ -1,13 +1,14 @@
 // Gestión de la plataforma (solo superadministradores): solicitudes de acceso pendientes y
 // empresas (crear con su primer administrador, renombrar, activar o desactivar, entrar).
 import { useCallback, useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { App as AntdApp, Alert, Button, Form, Input, Modal, Popconfirm, Result, Select, Spin, Switch, Table, Tag, Tooltip } from 'antd'
-import { PlusOutlined, LoginOutlined, EditOutlined, CheckOutlined, CloseOutlined, UserAddOutlined } from '@ant-design/icons'
+import { PlusOutlined, LoginOutlined, EditOutlined, CheckOutlined, CloseOutlined, UserAddOutlined, DashboardOutlined, CloudServerOutlined } from '@ant-design/icons'
 import { api, setEmpresa } from '../services/api'
 import { useYo } from '../hooks/useYo'
 import { avisoSalida } from '../utils/salidaSinGuardar'
 import { FormInvitar } from './Usuarios'
+import FichaEmpresa, { usd } from './FichaEmpresa'
 import '../styles/contexto.css'
 
 const fecha = (d) => (d ? new Date(d).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' }) : '—')
@@ -136,6 +137,10 @@ export default function Empresas() {
   const [nueva, setNueva] = useState(false)
   const [renombrando, setRenombrando] = useState(null)
   const [invitandoEn, setInvitandoEn] = useState(null)
+  // La ficha abierta va en la dirección (?ficha=<id>), para poder enlazarla
+  const [params, setParams] = useSearchParams()
+  const enFicha = empresas?.find(e => e.id === params.get('ficha')) || null
+  const setEnFicha = (e) => setParams(e ? { ficha: e.id } : {}, { replace: true })
 
   const cargar = useCallback(async () => {
     try {
@@ -181,7 +186,10 @@ export default function Empresas() {
       title: 'Empresa', key: 'nombre',
       render: (_v, e) => (
         <div className="cell-stack">
-          <span className="cell-title">{e.nombre} {activa?.id === e.id && <Tag>Activa ahora</Tag>} {!e.activa && <Tag color="default">Desactivada</Tag>}</span>
+          <span className="cell-title">
+            <Button type="link" className="gestion-enlace" onClick={() => setEnFicha(e)}>{e.nombre}</Button>
+            {' '}{activa?.id === e.id && <Tag>Activa ahora</Tag>} {!e.activa && <Tag color="default">Desactivada</Tag>}
+          </span>
           <span className="cell-sub">{e.id} · desde {fecha(e.creada)}</span>
         </div>
       )
@@ -192,6 +200,21 @@ export default function Empresas() {
       render: (v) => v || <Tooltip title="Sin administradores: añade uno"><Tag color="warning">0</Tag></Tooltip>
     },
     { title: 'Análisis', dataIndex: 'analisis', key: 'analisis', width: 90, align: 'right' },
+    {
+      title: 'IA este mes', key: 'consumo', width: 150, align: 'right',
+      render: (_v, e) => {
+        const pct = e.limite ? (e.consumoMes.coste_usd / e.limite) * 100 : null
+        return (
+          <button type="button" className="gestion-consumo gestion-enlace-bloque" onClick={() => setEnFicha(e)} aria-label={`Consumo de ${e.nombre}`}>
+            <span>{usd(e.consumoMes.coste_usd)} {e.perfil && <Tooltip title="Con perfil de inferencia propio"><CloudServerOutlined /></Tooltip>}</span>
+            <span className="cell-sub">
+              {e.consumoMes.llamadas} {e.consumoMes.llamadas === 1 ? 'llamada' : 'llamadas'}
+              {pct !== null && <> · {pct >= 100 ? <Tag color="error">Límite</Tag> : `${Math.round(pct)} % del límite`}</>}
+            </span>
+          </button>
+        )
+      }
+    },
     {
       title: 'Activa', key: 'activa', width: 90, align: 'center',
       render: (_v, e) => (
@@ -206,9 +229,10 @@ export default function Empresas() {
       )
     },
     {
-      title: '', key: 'acciones', width: 150, align: 'right',
+      title: '', key: 'acciones', width: 190, align: 'right',
       render: (_v, e) => (
         <span style={{ display: 'inline-flex', gap: 2 }}>
+          <Tooltip title="Ficha: consumo, límite y perfil"><Button type="text" icon={<DashboardOutlined />} onClick={() => setEnFicha(e)} aria-label={`Ficha de ${e.nombre}`} /></Tooltip>
           <Tooltip title="Añadir una persona"><Button type="text" icon={<UserAddOutlined />} onClick={() => setInvitandoEn(e)} aria-label={`Añadir una persona a ${e.nombre}`} /></Tooltip>
           <Tooltip title="Renombrar"><Button type="text" icon={<EditOutlined />} onClick={() => setRenombrando({ ...e, nuevo: e.nombre })} aria-label={`Renombrar ${e.nombre}`} /></Tooltip>
           <Tooltip title={e.activa ? 'Entrar y gestionar sus usuarios' : 'Actívala para entrar'}>
@@ -244,6 +268,8 @@ export default function Empresas() {
 
       <h2 className="gestion-titulo">Empresas · {empresas.length}</h2>
       <Table rowKey="id" columns={columnas} dataSource={empresas} pagination={false} className="admins-tabla" />
+
+      <FichaEmpresa empresa={enFicha} cerrar={() => setEnFicha(null)} cambiada={cargar} />
 
       <NuevaEmpresa abierta={nueva} cerrar={() => setNueva(false)} creada={() => { setNueva(false); cargar() }} />
 

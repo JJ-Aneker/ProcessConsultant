@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@ant-design/icons": "^5.2.6",
+    "@aws-sdk/client-bedrock": "^3.1197.0",
     "@aws-sdk/client-bedrock-runtime": "^3.1190.0",
     "@supabase/supabase-js": "^2.120.0",
     "@xyflow/react": "^13.1.0",
