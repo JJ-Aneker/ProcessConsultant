@@ -426,7 +426,7 @@ export const TEMAS = {
       {
         titulo: 'Poner en marcha una empresa nueva',
         puntos: [
-          'Su administrador ve en Inicio «Pon en marcha»: revisar la configuración, escribir el contexto (con la plantilla o importando un .md) e invitar a su equipo.',
+          'Su administrador ve en Inicio «Pon en marcha»: revisar la configuración, escribir el contexto (con la plantilla o importando un .md) e invitar a su equipo. Cuando está en marcha pasa a llamarse «Tu empresa» y sigue ahí, con el estado de cada parte y el acceso para editarla.',
           'Hasta que tenga contexto, la IA analiza cada proceso solo con el nombre de la empresa y lo que escribe el usuario.'
         ]
       },

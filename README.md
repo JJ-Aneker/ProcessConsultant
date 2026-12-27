@@ -161,8 +161,10 @@ Storage), también en Vercel. Las tablas de Nagare se borraron del proyecto de T
 ### Poner en marcha una empresa nueva
 
 1. El superadministrador la crea en **Empresas** con su primer administrador.
-2. Ese administrador ve en Inicio «Pon en marcha» (hasta que la empresa tenga contexto y
-   alguien más): **Configuración**, **Contexto de la compañía** e **Invitar**.
+2. Sus administradores ven siempre en Inicio el panel de la empresa: «Pon en marcha»
+   mientras falte contexto o equipo, y después «Tu empresa», con el estado de
+   **Configuración**, **Contexto de la compañía** y **Usuarios** y el acceso a editarlos.
+   Se puede plegar.
 3. Contexto: «Empezar con la plantilla» (`src/config/plantillaContexto.js`) o «Importar
    .md» (también desde la consola:
    `npm run contexto:importar -- --empresa acme --archivo "ruta.md"`).

@@ -290,6 +290,6 @@
 .home .home-marcha-paso:hover { border-color: var(--border-hover); }
 .home .home-marcha-paso:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
 .home-marcha-paso .cell-sub { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.45; }
-.home-marcha-pasos li.is-hecho .cell-title { color: var(--text-secondary); }
+
 .home-marcha-check { font-size: 20px; color: var(--accent-success); }
 @media (max-width: 900px) { .home-marcha-pasos { grid-template-columns: minmax(0, 1fr); } }

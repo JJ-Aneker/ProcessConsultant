@@ -76,18 +76,20 @@ function Ilustracion() {
   )
 }
 
-// Puesta en marcha de una empresa nueva: solo para sus administradores, hasta que tenga
-// contexto, configuración propia y alguien más en la empresa. Se puede ocultar.
-const CLAVE_OCULTA = (id) => `nagare-puesta-en-marcha-${id}`
+// Tu empresa: para sus administradores, siempre en Inicio. Mientras falta algo
+// (contexto, equipo) se presenta como «Pon en marcha»; después muestra el estado de cada
+// parte y sigue llevando a editarla. Se puede plegar, pero no desaparece.
+const CLAVE_PLEGADA = (id) => `nagare-tu-empresa-plegada-${id}`
+const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`
 
 function PuestaEnMarcha() {
   const navigate = useNavigate()
   const { empresa, esAdmin } = useYo() || {}
   const [pasos, setPasos] = useState(null)
-  const [oculta, setOculta] = useState(() => !!empresa?.id && localStorage.getItem(CLAVE_OCULTA(empresa.id)) === '1')
+  const [plegada, setPlegada] = useState(() => !!empresa?.id && localStorage.getItem(CLAVE_PLEGADA(empresa.id)) === '1')
 
   useEffect(() => {
-    if (!esAdmin || oculta) return
+    if (!esAdmin) return
     let vivo = true
     Promise.all([
       api.contexto().catch(() => null),
@@ -95,44 +97,75 @@ function PuestaEnMarcha() {
       api.miembros().catch(() => null)
     ]).then(([ctx, cfg, miembros]) => {
       if (!vivo || !ctx || !cfg || !miembros) return
-      // Una empresa que ya tiene contexto y equipo está en marcha (la configuración sola no cuenta)
-      if (ctx.origen !== 'vacio' && miembros.length > 1) return
+      const conContexto = ctx.origen !== 'vacio'
+      const admins = miembros.filter(m => m.rol === 'admin').length
       setPasos([
-        { k: 'config', hecho: cfg.cambiados.length > 0, titulo: 'Revisa la configuración', texto: 'De quién depende la empresa, qué IA tiene aprobada y las listas de los formularios.', ruta: '/configuracion' },
-        { k: 'contexto', hecho: ctx.origen !== 'vacio', titulo: 'Escribe el contexto', texto: 'A qué se dedica, cómo se organiza y con qué sistemas trabaja. Hay una plantilla para empezar.', ruta: '/contexto' },
-        { k: 'usuarios', hecho: miembros.length > 1, titulo: 'Invita a tu equipo', texto: 'Por correo. Elige quién más será administrador.', ruta: '/usuarios' }
+        {
+          k: 'config', hecho: cfg.cambiados.length > 0, ruta: '/configuracion',
+          titulo: 'Configuración',
+          pendiente: 'De quién depende la empresa, qué IA tiene aprobada y las listas de los formularios.',
+          estado: cfg.cambiados.length
+            ? `${cfg.cambiados.length === 1 ? '1 apartado propio' : `${cfg.cambiados.length} apartados propios`}. Revísala cuando cambie algo.`
+            : 'La inicial de la empresa. Ajústala si algo no encaja: listas, IA aprobada, Word.',
+          // La configuración inicial es válida: no cuenta como pendiente
+          opcional: true
+        },
+        {
+          k: 'contexto', hecho: conContexto, ruta: '/contexto',
+          titulo: conContexto ? 'Contexto de la compañía' : 'Escribe el contexto',
+          pendiente: 'A qué se dedica, cómo se organiza y con qué sistemas trabaja. Hay una plantilla para empezar.',
+          estado: `${ctx.version ? `Versión ${ctx.version}` : 'Archivo del servidor'} · ${plural(ctx.secciones?.length || 0, 'sección', 'secciones')}. Edítalo cuando cambie la empresa.`
+        },
+        {
+          k: 'usuarios', hecho: miembros.length > 1, ruta: '/usuarios',
+          titulo: miembros.length > 1 ? 'Usuarios' : 'Invita a tu equipo',
+          pendiente: 'Por correo. Elige quién más será administrador.',
+          estado: `${plural(miembros.length, 'persona', 'personas')}, ${plural(admins, 'administrador', 'administradores')}. Invita o cambia papeles.`
+        }
       ])
     })
     return () => { vivo = false }
-  }, [esAdmin, oculta])
+  }, [esAdmin])
 
-  if (!esAdmin || oculta || !pasos || pasos.every(p => p.hecho)) return null
-  const ocultar = () => { localStorage.setItem(CLAVE_OCULTA(empresa.id), '1'); setOculta(true) }
+  if (!esAdmin || !pasos) return null
+  const enMarcha = pasos.every(p => p.hecho || p.opcional)
   const hechos = pasos.filter(p => p.hecho).length
+  const plegar = (v) => { localStorage.setItem(CLAVE_PLEGADA(empresa.id), v ? '1' : '0'); setPlegada(v) }
+  const verPasos = !plegada || !enMarcha
 
   return (
     <section className="home-marcha" aria-labelledby="home-marcha-titulo">
       <div className="home-marcha-cab">
         <div>
-          <h2 id="home-marcha-titulo" className="home-section-title">Pon en marcha {empresa?.nombre}</h2>
-          <p className="home-marcha-sub">{hechos} de {pasos.length} hechos. Con esto, la IA analiza cada proceso conociendo tu empresa.</p>
+          <h2 id="home-marcha-titulo" className="home-section-title">{enMarcha ? `Tu empresa · ${empresa?.nombre}` : `Pon en marcha ${empresa?.nombre}`}</h2>
+          <p className="home-marcha-sub">
+            {enMarcha
+              ? 'Lo que la IA sabe de la empresa y quién la usa. Mantenlo al día: se aplica a los análisis siguientes.'
+              : `${hechos} de ${pasos.length} hechos. Con esto, la IA analiza cada proceso conociendo tu empresa.`}
+          </p>
         </div>
-        <Button type="text" size="small" onClick={ocultar}>Ocultar</Button>
+        {enMarcha && <Button type="text" size="small" onClick={() => plegar(!plegada)} aria-expanded={!plegada}>{plegada ? 'Mostrar' : 'Plegar'}</Button>}
       </div>
-      <ol className="home-marcha-pasos">
-        {pasos.map((p, i) => (
-          <li key={p.k} className={p.hecho ? 'is-hecho' : ''}>
-            <button type="button" className="home-marcha-paso" onClick={() => navigate(p.ruta)}>
-              {p.hecho ? <CheckCircleFilled className="home-marcha-check" aria-label="Hecho" /> : <span className="home-paso-n">{i + 1}</span>}
-              <span className="cell-stack" style={{ flex: 1, textAlign: 'left' }}>
-                <span className="cell-title">{p.titulo}</span>
-                <span className="cell-sub">{p.texto}</span>
-              </span>
-              <RightOutlined className="home-action-chevron" aria-hidden="true" />
-            </button>
-          </li>
-        ))}
-      </ol>
+      {verPasos && (
+        <ol className="home-marcha-pasos">
+          {pasos.map((p, i) => {
+            // En marcha, la configuración inicial también vale
+            const hecho = p.hecho || (enMarcha && p.opcional)
+            return (
+            <li key={p.k} className={hecho ? 'is-hecho' : ''}>
+              <button type="button" className="home-marcha-paso" onClick={() => navigate(p.ruta)}>
+                {hecho ? <CheckCircleFilled className="home-marcha-check" aria-label="Hecho" /> : <span className="home-paso-n">{i + 1}</span>}
+                <span className="cell-stack" style={{ flex: 1, textAlign: 'left' }}>
+                  <span className="cell-title">{p.titulo}</span>
+                  <span className="cell-sub">{hecho ? p.estado : p.pendiente}</span>
+                </span>
+                <RightOutlined className="home-action-chevron" aria-hidden="true" />
+              </button>
+            </li>
+            )
+          })}
+        </ol>
+      )}
     </section>
   )
 }
