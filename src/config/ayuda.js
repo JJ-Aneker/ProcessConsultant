@@ -44,7 +44,7 @@ export const TEMAS = {
           'Los puntos de avance indican el estado de cada paso: gris pendiente, rojo generado sin aprobar, verde aprobado y naranja desactualizado.',
           'El icono de compartir junto al nombre indica que el análisis está publicado en la biblioteca.',
           'Busca por proceso, área o función con el buscador.',
-          'Si eres administrador de la empresa, «Toda la empresa» muestra los análisis de todas las personas, con su autor. Puedes abrirlos y editarlos aunque no estén publicados; publicarlos y borrarlos sigue siendo cosa de su autor.'
+          'Si eres administrador de la empresa, «Toda la empresa» muestra los análisis de todas las personas, con su autor. Puedes abrirlos, editarlos y borrarlos aunque no estén publicados; publicarlos o retirarlos de la biblioteca sigue siendo cosa de su autor.'
         ]
       },
       {
@@ -250,7 +250,7 @@ export const TEMAS = {
         titulo: 'Publicar un análisis',
         puntos: [
           'Dentro de tu análisis, activa «Publicar en la biblioteca».',
-          'El resto de usuarios lo verá y podrá editarlo o duplicarlo en sus análisis. Solo tú puedes retirarlo o borrarlo.',
+          'El resto de usuarios lo verá y podrá editarlo o duplicarlo en sus análisis. Solo tú puedes retirarlo; borrarlo, tú o un administrador de la empresa.',
           'Si abres uno de otra persona, «Duplicar en mis análisis» crea una copia tuya para adaptarla sin tocar el original.'
         ]
       }
@@ -386,7 +386,7 @@ export const TEMAS = {
         titulo: 'Usuarios y administradores',
         puntos: [
           'Un usuario hace sus análisis, ve la biblioteca y el contexto de la empresa y propone cambios.',
-          'Un administrador, además, edita el contexto de la compañía, resuelve las propuestas, ve y edita todos los análisis de la empresa («Toda la empresa», en Mis análisis) y gestiona esta lista. Publicar y borrar un análisis sigue siendo cosa de su autor.',
+          'Un administrador, además, edita el contexto de la compañía, resuelve las propuestas, ve, edita y borra todos los análisis de la empresa («Toda la empresa», en Mis análisis) y gestiona esta lista. Publicar un análisis o retirarlo de la biblioteca sigue siendo cosa de su autor.',
           'Cada empresa tiene sus propios usuarios y administradores: serlo en una no da acceso a otra.'
         ]
       },

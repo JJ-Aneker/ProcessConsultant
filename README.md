@@ -123,7 +123,7 @@ Storage), también en Vercel. Las tablas de Nagare se borraron del proyecto de T
 - Una empresa sin contexto analiza solo con su nombre; sus administradores lo escriben
   en «Contexto de la compañía».
 - Los administradores de una empresa ven y editan todos sus análisis («Toda la empresa»
-  en Mis análisis); publicar y borrar sigue siendo del autor.
+  en Mis análisis) y pueden borrarlos; publicar y retirar sigue siendo del autor.
 - Pantallas:
   - **Usuarios** (`/usuarios`, administradores): invitar por correo (si ya tiene cuenta se
     añade; si no, invitación de Supabase con la plantilla en castellano, que lleva a

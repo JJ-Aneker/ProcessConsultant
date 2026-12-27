@@ -40,7 +40,8 @@ const owner = (req) => ({ email: req.usuario, id: req.userId, empresa: req.empre
 // Permisos sobre un expediente (siempre dentro de la empresa activa):
 // - 'editar': su autor, los administradores de la empresa y, si es un análisis completo
 //   publicado en la biblioteca, cualquier miembro.
-// - 'autor': solo su autor (publicar, retirar y borrar).
+// - 'autor': solo su autor (publicar y retirar de la biblioteca).
+// - 'borrar': su autor y los administradores de la empresa.
 async function cargar(req, res, permiso = 'editar') {
   let exp
   try {
@@ -53,8 +54,14 @@ async function cargar(req, res, permiso = 'editar') {
   if (!exp || !store.deLaEmpresa(exp, owner(req), EMPRESA_POR_DEFECTO)) { res.status(404).json({ error: 'no_encontrado' }); return null }
   const propio = store.esPropio(exp, owner(req))
   const compartido = store.tipoDe(exp) === 'completo' && publicado(exp)
-  if (!propio && (permiso === 'autor' || !(compartido || esAdminEmpresa(req)))) {
-    res.status(403).json({ error: 'prohibido', detalle: permiso === 'autor' ? 'Solo el autor del análisis puede hacer esto.' : 'Este análisis no es tuyo ni está publicado en la biblioteca.' })
+  const permitido = permiso === 'autor' ? false
+    : permiso === 'borrar' ? esAdminEmpresa(req)
+      : compartido || esAdminEmpresa(req)
+  if (!propio && !permitido) {
+    const detalle = permiso === 'autor' ? 'Solo el autor del análisis puede hacer esto.'
+      : permiso === 'borrar' ? 'Solo su autor o un administrador de la empresa puede borrar este análisis.'
+        : 'Este análisis no es tuyo ni está publicado en la biblioteca.'
+    res.status(403).json({ error: 'prohibido', detalle })
     return null
   }
   return exp
@@ -233,7 +240,7 @@ app.get('/api/biblioteca', wrap(async (req, res) => {
 }))
 
 app.delete('/api/expedientes/:id', wrap(async (req, res) => {
-  const exp = await cargar(req, res, 'autor')
+  const exp = await cargar(req, res, 'borrar')
   if (!exp) return
   await store.borrar(exp.id)
   res.status(204).end()

@@ -100,7 +100,9 @@ export default function Expedientes({ tipo = 'completo' }) {
   const borrar = (item) => {
     modal.confirm({
       title: `¿Borrar «${item.nombre}»?`,
-      content: 'Se borrará el análisis completo. No se puede deshacer.',
+      content: item.propio === false
+        ? `Es de ${item.autor || 'otra persona'}: lo borras como administrador. Se borrará entero, también para su autor y de la biblioteca. No se puede deshacer.`
+        : 'Se borrará el análisis completo. No se puede deshacer.',
       okText: 'Borrar',
       okButtonProps: { danger: true },
       cancelText: 'Cancelar',
@@ -163,7 +165,7 @@ export default function Expedientes({ tipo = 'completo' }) {
       render: (_v, r) => (
         <span onClick={e => e.stopPropagation()} style={{ display: 'inline-flex', gap: 2 }}>
           <Tooltip title="Duplicar en mis análisis"><Button type="text" icon={<CopyOutlined />} onClick={() => duplicar(r.id)} aria-label="Duplicar" /></Tooltip>
-          {r.propio !== false && <Tooltip title="Borrar"><Button type="text" danger icon={<DeleteOutlined />} onClick={() => borrar(r)} aria-label="Borrar" /></Tooltip>}
+          {(r.propio !== false || esAdmin) && <Tooltip title="Borrar"><Button type="text" danger icon={<DeleteOutlined />} onClick={() => borrar(r)} aria-label="Borrar" /></Tooltip>}
         </span>
       )
     }
